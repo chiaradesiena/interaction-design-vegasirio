@@ -2,9 +2,18 @@
 //  DISEGNO STELLA — disegna la stella halftone (griglia di puntini) leggendo "aspetto".
 // =====================================================================
 
+// Quanto è larga la stella vista mentre gira attorno all'asse verticale: 1 = di fronte, quasi 0 = di taglio,
+// negativa = vista da dietro (la forma si specchia). Non arriva mai a 0, così resta una linea sottile.
+float larghezzaVista(const AspettoStella& a) {
+  float l = cosf(a.giroVerticale * PI / 180.0f);
+  if (fabsf(l) < VEGA_LARGHEZZA_MIN) l = l < 0 ? -VEGA_LARGHEZZA_MIN : VEGA_LARGHEZZA_MIN;
+  return l;
+}
+
 // Quanto un punto (dx, dy) dal centro è "dentro" la stella:
 // 1 al centro, 0 sul bordo e fuori. Il bordo è una forma a punte curve.
 float densitaStella(float dx, float dy, const AspettoStella& a) {
+  dx /= larghezzaVista(a);                            // giro attorno all'asse verticale (Vega): la stella si stringe di lato
   float distanza = sqrtf(dx * dx + dy * dy);
   float angolo = atan2f(dy, dx) - a.rotazione * PI / 180.0f;
   float onda = powf(fabsf(cosf(a.numeroPunte * angolo / 2)), a.affilatura);   // 1 sulle punte, 0 fra le punte
@@ -28,10 +37,12 @@ void disegnaStella(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
   int n = (int)(a.raggio * max(STELLA_ALONE, 1.0f) / passo) + 1;
   int nMax = (LARGHEZZA + ALTEZZA) / passo + 1;       // oltre questo i puntini sarebbero comunque fuori dallo schermo
   if (n > nMax) n = nMax;
+  const float lVista = larghezzaVista(a);
   for (int i = -n; i <= n; i++) {
     for (int j = -n; j <= n; j++) {
       float bucoPx = a.buco * a.raggio;                // il buco lascia vedere il cielo: qui non si disegna niente
-      if (bucoPx > 0 && (float)(i * i + j * j) * passo * passo < bucoPx * bucoPx) continue;
+      float iVista = i / lVista;                       // anche il buco si stringe di lato col giro (Vega)
+      if (bucoPx > 0 && (iVista * iVista + j * j) * passo * passo < bucoPx * bucoPx) continue;
       float densita = densitaStellaOCane(i * passo, j * passo, a);
       int x = cx + i * passo, y = cy - j * passo;
       if (grigliaCane) { disegnaPuntinoCane(c, x, y, passo, densita, a.colore, a.cane >= 1); continue; }   // cane: puntini tutti uguali

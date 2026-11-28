@@ -7,6 +7,7 @@
 // =====================================================================
 
 const int RAGGI_MAX = 128;                       // massimo di raggi che si disegnano (sicurezza, non serve cambiarlo)
+float raggiLarghezza = 1;                        // larghezza della stella vista mentre gira attorno all'asse verticale (Vega; 1 = di fronte)
 
 // Numero fra 0 e 1 sempre uguale per lo stesso raggio / puntino: così ogni raggio ha la sua lunghezza,
 // il suo spessore e i suoi "vuoti", ma sempre gli stessi (non tremano a caso a ogni fotogramma)
@@ -33,7 +34,7 @@ void disegnaNucleoRaggi(M5Canvas& c, int cx, int cy, float rNucleo, float rBuco,
     int quanti = k == 0 ? 1 : (int)(2 * PI * r / RAGGI_PASSO_PX);
     for (int i = 0; i < quanti; i++) {
       float angolo = giro + i * 2 * PI / quanti + k * 0.5f;   // ogni cerchio un po' sfasato
-      puntinoRaggi(c, cx + r * cosf(angolo), cy - r * sinf(angolo), r, rBuco, colore);
+      puntinoRaggi(c, cx + r * cosf(angolo) * raggiLarghezza, cy - r * sinf(angolo), r, rBuco, colore);
     }
   }
 }
@@ -50,6 +51,7 @@ void disegnaStellaRaggi(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
 void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, const CarattereRaggi& carattere, float vitaNormale) {
   if (a.luminosita <= 0) return;                      // fase "spenta" del lampeggio
   if (!isfinite(a.raggio) || a.raggio <= 0) return;   // grandezza sbagliata: meglio non disegnare
+  raggiLarghezza = larghezzaVista(a);                 // giro attorno all'asse verticale (Vega, disegno_stella.ino)
 
   float R = a.raggio * carattere.lunghezza;
   float rNucleo = a.raggio * a.vita * carattere.nucleo;
@@ -83,7 +85,7 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
       int passo = 0;
       for (float r = rNucleo + RAGGI_PASSO_PX; r <= fineColonna; r += RAGGI_PASSO_PX, passo++) {
         if (casualeRaggio(i, col * 1000 + passo, 6) < RAGGI_VUOTI) continue;   // qualche puntino manca, come nell'immagine
-        float x = cx + r * ca - scostamento * sa;
+        float x = cx + (r * ca - scostamento * sa) * raggiLarghezza;
         float y = cy - r * sa - scostamento * ca;
         puntinoRaggi(c, x, y, sqrtf(r * r + scostamento * scostamento), rBuco, a.colore);
       }

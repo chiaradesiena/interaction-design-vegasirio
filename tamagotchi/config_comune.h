@@ -360,6 +360,27 @@ const uint32_t BRANO_RITARDO_MS = 0;             // il brano parte tanti ms dopo
 
 // Stato proprio: con salute pari o sopra la soglia la stella, ogni tanto e da sola, fa una sua animazione. Si sceglie con STATO_PROPRIO_TIPO
 const float STATO_PROPRIO_SOGLIA_SALUTE = 60;  // salute (0-100) da cui in su si è nello stato proprio (più basso = ci entra più facilmente)
+// PROPRIO_VEGA (nato per Vega): gira veloce attorno all'asse verticale, come una moneta, e intanto scivola di lato,
+// esce dallo schermo, rientra dall'altra parte e torna al centro, lasciando una scia di puntini. Non si interrompe.
+const float VEGA_ATTESA_MIN_S = 10;           // l'animazione parte a caso fra questo numero di secondi...
+const float VEGA_ATTESA_MAX_S = 15;           // ...e questo (contati da quando entra nello stato proprio o dalla fine dell'ultima)
+const float VEGA_DURATA_S = 5;                // durata dell'animazione, in secondi
+const float VEGA_AVVIO_S = 1;                 // secondi in cui prende velocità all'inizio (giro e scivolata); poi resta costante
+const float VEGA_GIRO_GRADI_S = 360;          // velocità del giro, in gradi al secondo (360 = un giro al secondo; si arrotonda per finire di fronte)
+const float VEGA_DERIVA_TRAVERSATE = 1;       // quante volte attraversa tutto lo schermo nei VEGA_DURATA_S secondi (più alto = scivola più veloce)
+const float VEGA_DERIVA_VERSO = 1;            // 1 = scivola verso destra, -1 = verso sinistra
+const float VEGA_DERIVA_FRENATA_S = 0.8;      // secondi in cui frena per fermarsi al centro alla fine (0 = si ferma di colpo)
+// Scia: puntini che si staccano dal retro della stella, vanno avanti ancora un po' per inerzia e si spengono verso il nero
+const uint32_t VEGA_SCIA_OGNI_MS = 40;        // ogni quanti ms si stacca un puntino (più basso = scia più fitta)
+const uint32_t VEGA_SCIA_DURATA_MS = 900;     // quanto resta visibile ogni puntino, in ms (più alto = scia più lunga)
+const float VEGA_SCIA_INERZIA = 0.25;         // velocità iniziale del puntino rispetto alla stella (0 = resta fermo dove nasce, 1 = la segue)
+const float VEGA_SCIA_FRENO_S = 0.4;          // secondi in cui il puntino perde quasi tutta la spinta (più alto = scivola più a lungo)
+const float VEGA_SCIA_PARTENZA = 0.5;         // dove nasce, dietro al centro, rispetto al raggio della stella (0 = al centro, 1 = sulla punta)
+const float VEGA_SCIA_ALTEZZA = 0.35;         // quanto in alto/in basso può nascere, rispetto al raggio (più alto = scia più larga)
+const int   VEGA_SCIA_PUNTINO_PX = 2;         // raggio dei puntini della scia, in px
+const int   VEGA_SCIA_MAX = 48;               // non va tarato: quanti puntini possono esserci insieme
+const float VEGA_LARGHEZZA_MIN = 0.06;        // non va tarato: vista di taglio la stella resta una linea sottile invece di sparire
+
 // PROPRIO_CANE (nato per Sirio): gira su se stessa, diventa un cane, poi gira di nuovo e torna stella.
 // Si interrompe quando un bisogno sale davvero (carezza o scossa abbastanza lunghe); la voce non la interrompe
 const float SIRIO_CANE_ATTESA_MIN_S = 30;      // il cane parte a caso fra questo numero di secondi...

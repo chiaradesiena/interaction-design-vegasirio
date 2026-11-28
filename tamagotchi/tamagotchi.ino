@@ -97,6 +97,9 @@ void loop() {
     stampaRadio();
     Serial.printf("stato proprio %d   cane %d   forma %.2f   prossimo cane fra %d s\n",
                   statoProprio, caneAttivo, caneForma, (int)((int32_t)(prossimoCaneMs - millis()) / 1000));
+    if (STATO_PROPRIO_TIPO == PROPRIO_VEGA)
+      Serial.printf("vega attiva %d   giro %.0f gradi   spostamento %.0f px   prossima fra %d s\n",
+                    vegaAttiva, vegaGiro, vegaX, (int)((int32_t)(prossimaVegaMs - millis()) / 1000));
     fotogrammi = 0;
     ultimaStampa = millis();
   }

@@ -59,6 +59,7 @@ struct AspettoStella {
   float caneAngolo;      // gradi di giro della sagoma del cane (0 = dritto)
   float caneVerso;       // 1 = il cane guarda a destra, -1 = a sinistra (in mezzo = si sta girando)
   float caneZampe;       // gradi di cui sono piegate le zampe (avanti e indietro mentre zompetta)
+  float giroVerticale;   // gradi di giro attorno all'asse verticale, come una moneta che gira (0 = di fronte, 90 = di taglio; Vega, stato proprio)
 };
 
 // Un pezzo della sagoma del cane: un ovale (centro, mezza larghezza, mezza altezza, inclinazione)
@@ -137,7 +138,7 @@ enum TipoAscolto  { ASCOLTO_PALLINO, ASCOLTO_RAGGI };        // voce: la stella 
 enum TipoCrescita { CRESCITA_TRATTI, CRESCITA_CONTINUA };    // carezza: cresce a tratti / cresce di continuo
 enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: disegna un 8 / orbite casuali con profondità
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
-enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_CANE };     // salute alta: nessuna animazione propria / diventa un cane (Sirio)
+enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_CANE, PROPRIO_VEGA };   // salute alta: nessuna animazione propria / diventa un cane (Sirio) / gira come una trottola e scivola via (Vega)
 enum TipoMusica   { MUSICA_RITMO, MUSICA_BRANO };            // Unisono: il vecchio ritmo di 0 e 1 / il brano scritto in brano.h
 enum ParteBrano   { PARTE_ALTA, PARTE_BASSA };               // quale parte del brano suona la stella: le note alte (Vega) / le note basse (Sirio)
 
