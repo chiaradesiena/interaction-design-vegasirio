@@ -8,7 +8,7 @@
 //  - Solo sensori.ino parla con i sensori.
 //  - I file disegno_*.ino disegnano quello che ricevono,
 //    non leggono mai i sensori.
-//  - Tutti i numeri da tarare sono in config_comune.h, config_sirio.h, config_vega.h.
+//  - Tutti i numeri da tarare sono nei file config_*.h (uno per tema), config_sirio.h e config_vega.h.
 //
 //  Scheda:   M5CoreS3      Librerie: M5CoreS3 (+ M5Unified, M5GFX)
 //  Monitor seriale: 115200 baud

@@ -1,0 +1,92 @@
+# Architettura di `tamagotchi/` (mappa per Claude)
+
+Leggi questa mappa prima di cercare nel codice: dice in quali 2–3 file mettere le mani.
+Va aggiornata quando si aggiunge, toglie o rinomina un file, una schermata o un punto di aggancio.
+
+## Come gira
+
+`tamagotchi.ino`: `setup()` carica la memoria (`caricaStato`, `caricaMalata`, `caricaStile`), calibra e avvia la radio.
+Ogni giro di `loop()`: **LEGGI** `leggiSensori()` + `aggiornaRadio()` → **AGGIORNA** `aggiornaStato()` → **DISEGNA** `switch (schermataCorrente)` → `tela.pushSprite`. Poi la diagnostica: le righe al secondo sul Monitor seriale, nel `loop` stesso.
+
+Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno in `tipi.h`, le costanti nei `config_*.h`, le variabili condivise in `dati.h`: tutti inclusi in cima a `tamagotchi.ino`.
+
+## Punti di aggancio (dove si collega una cosa nuova)
+
+| Cosa | Dove |
+|---|---|
+| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
+| Aspetto base della stella | `aggiornaAspettoStella()` in `logica_stato.ino`: colore dalla salute, pulsazione, buco, lampeggio, tremolio, punte/vita/affilatura da config |
+| Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO`) |
+| Chi cambia schermata | `logica_menu.ino` (MENU), `logica_animazione_costellazione.ino`, `logica_unisono.ino` |
+| Comportamento diverso fra Sirio e Vega | enum `Tipo*` in `tipi.h` + costante `*_TIPO` in `config_sirio.h` / `config_vega.h` + `if`/`switch` sul tipo nel modulo |
+| Memoria permanente | `logica_memoria.ino` (oggetto `memoria`, `Preferences`, spazio "stella"). Chiavi: `bisogni` (tutta la struct `Bisogni` in blocco), `malata`, `stile`, `cost_stelle`, `cost_ultima` |
+| Hardware | solo `sensori.ino` (scrive `Sensi sensi`; `suona`, `suonaSuCanale`, `impostaVolume*`) e `radio.ino` (ESP-NOW). Eccezioni rimaste: `setup()` chiama `CoreS3.Speaker.setVolume` |
+
+## Dati condivisi principali
+
+- `Sensi sensi` (`tipi.h`): giroscopio, tocco/swipe/clic, `volumeVoce`, `scossa`, orologio, batteria. Lo scrive `sensori.ino`; il menu ci spegne i tocchi quando è aperto.
+- `Bisogni bisogni` (`tipi.h`): `nutrimento, socialita, energia, umore, salute` (0–100). La scrive `logica_bisogni.ino`; `salute` oggi è la media di **3** bisogni (nutrimento, socialità, energia). **`umore` esiste ma nessuno lo aggiorna** (parte da `BISOGNO_MAX`). **Non aggiungere campi a `Bisogni`**: si salva in blocco con `putBytes` e, se cambia la dimensione, i valori già salvati sulla board non si caricano più. Per un valore nuovo da ricordare usa una chiave di memoria a parte.
+- `AspettoStella aspetto` (`tipi.h`): colore, raggio, punte, vita, affilatura, rotazione, spostamento, buco, luminosità, passo griglia, giro verticale. La scrive la logica, la legge solo il disegno. Uno stato nuovo cambia questi numeri; un campo nuovo si aggiunge solo se serve un effetto grafico che oggi non c'è (e allora va letto in `disegno_stella.ino` e `disegno_raggi.ino`).
+- `schermataCorrente`, `stileStella`, `festaAttiva`, `malata`, `statoProprio`, `costellazioneStelle`, `carezzando`/`tempoContinuoS`, `voceAttiva`, `scossaRecente`, `dragX/dragY`: in `dati.h`.
+
+## Moduli
+
+| File | Cosa fa | Legge → Scrive |
+|---|---|---|
+| `sensori.ino` | IMU, tocco, microfono, altoparlante, orologio, batteria | hardware → `sensi` |
+| `radio.ino` | ESP-NOW: chiamate di Unisono, elenco stelle vicine | radio, `aspetto.colore` → `stelleVicine` |
+| `logica_orientamento.ino` | cielo che ruota, molle (`aggiornaMolla`), drag, respiro del cielo | `sensi` → `orientamento`, `dragX/Y` |
+| `logica_bisogni.ino` | nutrimento, socialità, energia, salute, colore della salute, buco, lampeggio | `sensi`, carezza → `bisogni`, `coloreStellaRGB`, `bucoCorrente`, `luminositaStella` |
+| `logica_memoria.ino` | salva e riprende i bisogni, reset | `bisogni` ↔ memoria |
+| `logica_carezza.ino` | carezza, crescita (`CRESCITA_TIPO`), tremolio | `sensi` → `carezzando`, `scalaCarezza`, `tremolio*` |
+| `logica_ascolto.ino` | reazione alla voce (`ASCOLTO_TIPO`) | `voceAttiva` → `aspetto` |
+| `logica_movimento.ino` | statica con energia bassa, orbite (`ORBITA_TIPO`), festa al 100% di energia (`FESTA_TIPO`) | `bisogni.energia`, `sensi.scossa` → `attivita`, `festaAttiva`, `aspetto` |
+| `logica_suoni.ino` | richiamo della fame, melodia del pieno, battito della carezza | bisogni, carezza → `suona()` |
+| `logica_stile.ino` | versione della stella con lo swipe verticale | `sensi.swipe` → `stileStella` (+ memoria) |
+| `logica_malata.ino` | stato MALATA: entrata, lampeggio affannoso, guarigione nel bianco | `bisogni.salute` → `malata`, `coloreFondo`, colori del cielo, `aspetto` |
+| `logica_vega.ino` | stato proprio di Vega (`STATO_PROPRIO_TIPO`): trottola, scivolata, scia | bisogni, festa, carezza → `statoProprio`, `vega*`, `scia*`, `aspetto` |
+| `logica_costellazione.ino` | nuova stella con salute al 100%, cerchio, zoom | `bisogni`, orologio → `costellazioneStelle` (+ memoria), `aspettoPiccola` |
+| `logica_animazione_costellazione.ino` | i 10 s dell'animazione della stella nuova | → `anim*`, `aspetto`, `schermataCorrente` |
+| `logica_unisono.ino` | incontro, attesa, galassia, fine (socialità al 100%) | `stelleVicine`, `bisogni` → `galassia`, `aspettoUnisono`, `schermataCorrente` |
+| `logica_orchestra.ino` / `logica_brano.ino` | musica di Unisono (`MUSICA_TIPO`: ritmo / brano di `brano.h`) | galassia → `suona*`, luci delle stelle |
+| `logica_menu.ino` | menu (volume, numero di stelle) e pagina della batteria | `sensi` → `menu*`, `volumeLivello`, `schermataCorrente` |
+| `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
+| `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
+| `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
+| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino` | disegno delle rispettive parti | i dati del modulo logico corrispondente |
+| `schermate.ino` | compone le schermate | — |
+
+## Configurazione (dove sta un numero)
+
+| File | Temi |
+|---|---|
+| `personaggio.h` | quale stella caricare (una riga) |
+| `config.h` | include tutti i config nell'ordine giusto; niente da tarare |
+| `config_sirio.h`, `config_vega.h` | tutto ciò che è diverso fra le due stelle: `*_TIPO`, punte, scala, colori, note, costellazione, bisogni iniziali |
+| `config_cielo.h` | schermo, punti del cielo, giroscopio, `SEGNO_ASSE_*`, elasticità, respiro, drag, conversioni |
+| `config_stella.h` | forma halftone, pulsazione, rotazione, stili con lo swipe, raggi (`RAGGI_SIRIO`, `RAGGI_VEGA`), buco |
+| `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia, `MOLTIPLICATORE_TEMPO` |
+| `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega), malata |
+| `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
+| `config_menu.h` | menu, pagina della batteria, livelli del volume |
+| `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |
+| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, brano |
+| `colori.h` | `rgb()` e palette (anche i colori della malata) |
+| `brano.h` | lo spartito di Unisono |
+
+## Ricette
+
+**Nuovo stato dell'automa o nuovo effetto sulla stella** (es. NOTTE, BRILLARE)
+1. Nuovo file `logica_<stato>.ino` con commento di testa (cosa fa, legge, scrive), con le sue variabili interne in testa al file.
+2. Costanti in `config_stati.h`; se è diverso fra Sirio e Vega, in `config_sirio.h`/`config_vega.h` (con un `*_TIPO` se cambia il comportamento).
+3. In `logica_stato.ino`: `aggiornaX(ora, dt)` prima di `aggiornaAspettoStella`, `applicaX()` dopo (attento all'ordine: l'ultimo `applica` vince; `applicaMalata` è in fondo apposta).
+4. Se va ricordato da spenta: chiave nuova in `memoria` (vedi `logica_malata.ino`), non un campo in `Bisogni`.
+5. Se serve: variabili condivise in `dati.h`, una riga di diagnostica nel `loop`.
+
+**Nuovo comportamento solo per una stella**: valore nuovo nell'enum `Tipo*` di `tipi.h`, costante `*_TIPO` in **tutti e due** `config_sirio.h` e `config_vega.h`, ramo nel modulo.
+
+**Nuova costante**: nel `config_<tema>.h` giusto (tabella qui sopra), con commento a destra (cosa fa, unità, cosa succede se sale o scende). Se ha un valore diverso per ogni stella, va in tutti e due i config di Sirio e di Vega.
+
+**Nuova schermata**: voce nell'`enum Schermata` (`tipi.h`), funzione `schermataX` in `schermate.ino`, `case` nel `loop`; se ha una logica propria, un `if (schermataCorrente == X)` in cima ad `aggiornaStato()`.
+
+**Bisogno che cambia** (es. l'umore che sale o scende): funzione `aggiornaUmore` in `logica_bisogni.ino` (o in un file proprio se è lunga), chiamata vicino ad `aggiornaEnergia` in `aggiornaStato()`; decidere con Chiara se entra nella media di `aggiornaSalute()`.
