@@ -229,6 +229,22 @@ bool malataAccesa = true;                 // nel lampeggio affannoso: la stella 
 uint32_t malataProssimoLampoMs = 0;       // a che ora il lampeggio cambia (da acceso a spento o viceversa)
 uint32_t statoCasualeMalata = MALATA_SEME;   // numeri "casuali" ripetibili per il ritmo dei lampi
 
+// Stato proprio di Vega: giro come una trottola, scivolata e scia (logica_vega.ino)
+uint32_t prossimaVegaMs = 0;              // a che ora può partire la prossima animazione
+bool vegaAttiva = false;                  // è in corso l'animazione
+uint32_t vegaInizioMs = 0;                // quando è partita
+float vegaGiro = 0;                       // gradi di giro attorno all'asse verticale
+float vegaX = 0;                          // spostamento orizzontale dal centro, in px (già "riavvolto" dentro lo schermo)
+float vegaStrada = 0;                     // strada fatta in orizzontale, in px, senza riavvolgere (serve a sapere la velocità)
+float vegaVelocita = 0;                   // velocità orizzontale della stella, in px al secondo
+uint32_t vegaUltimaSciaMs = 0;            // quando si è staccato l'ultimo puntino della scia
+float sciaX[VEGA_SCIA_MAX], sciaY[VEGA_SCIA_MAX];   // dove sta ogni puntino della scia, in px sullo schermo
+float sciaVel[VEGA_SCIA_MAX];             // velocità orizzontale di ogni puntino, in px al secondo
+uint32_t sciaNatoMs[VEGA_SCIA_MAX];       // quando è nato ogni puntino
+bool sciaViva[VEGA_SCIA_MAX];             // il puntino c'è ancora
+uint16_t sciaColore[VEGA_SCIA_MAX];       // colore della stella quando è nato
+int sciaProssimo = 0;                     // quale posto usare per il prossimo puntino
+
 // Tempo e disegno
 uint32_t ultimoAggiornamento = 0;
 // Numeri "casuali" ripetibili: con lo stesso seme esce sempre lo stesso cielo

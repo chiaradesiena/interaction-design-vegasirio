@@ -17,6 +17,7 @@ void aggiornaAspettoStella(uint32_t ora) {
   aspetto.vita        = STELLA_VITA;
   aspetto.affilatura  = STELLA_AFFILATURA;
   aspetto.rotazione   = fmodf(ora / 1000.0f * STELLA_ROTAZIONE_GRADI_S, 360);
+  aspetto.giroVerticale = 0;                         // di fronte; lo cambia solo l'animazione di Vega (logica_vega.ino)
 }
 
 void aggiornaStato() {
@@ -47,6 +48,7 @@ void aggiornaStato() {
   aggiornaSuonoCarezza(ora);
   aggiornaFesta(ora);
   aggiornaCane(ora, dt);
+  aggiornaVega(ora, dt);                             // stato proprio di Vega: giro come una trottola e scivolata (logica_vega.ino)
   aggiornaAbbaio(ora);
   aggiornaAttivita(dt);
   aggiornaMovimento(ora);
@@ -58,8 +60,10 @@ void aggiornaStato() {
   aggiornaZoomCostellazione(dt);                     // più stelle = scena più piccola (logica_costellazione.ino)
   applicaCostellazione();
   applicaCane();
+  applicaVega();
   applicaZoomCostellazione();                        // anche la stella principale rimpicciolisce con la scena
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
+  aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
   salvaStato(ora);
   suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || abbaioUfRimasti > 0 || sliderInUso;   // il microfono aspetta finché c'è un suono
 }
