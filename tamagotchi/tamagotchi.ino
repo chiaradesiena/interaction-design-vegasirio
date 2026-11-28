@@ -95,8 +95,7 @@ void loop() {
     Serial.printf("malata %d   guarigione %.2f   uscita %d   rosso %.2f   bianco %.2f   (si ammala sotto %.0f, guarisce da %.0f)\n",
                   malata, malataGuarigione, malataInUscita, malataRosso, malataBianco, MALATA_SOGLIA_ENTRATA, MALATA_SOGLIA_USCITA);
     stampaRadio();
-    Serial.printf("stato proprio %d   cane %d   forma %.2f   prossimo cane fra %d s\n",
-                  statoProprio, caneAttivo, caneForma, (int)((int32_t)(prossimoCaneMs - millis()) / 1000));
+    Serial.printf("stato proprio %d\n", statoProprio);
     if (STATO_PROPRIO_TIPO == PROPRIO_VEGA)
       Serial.printf("vega attiva %d   giro %.0f gradi   spostamento %.0f px   prossima fra %d s\n",
                     vegaAttiva, vegaGiro, vegaX, (int)((int32_t)(prossimaVegaMs - millis()) / 1000));

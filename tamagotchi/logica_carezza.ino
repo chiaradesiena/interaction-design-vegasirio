@@ -61,7 +61,7 @@ void aggiornaCarezza(uint32_t ora, float dt) {
   float dx = sensi.toccoX - (LARGHEZZA / 2 + dragX.valore + movimentoX);
   float dy = sensi.toccoY - (ALTEZZA / 2 + dragY.valore + movimentoY);
   float r = aspetto.raggio * CAREZZA_AREA_STELLA;
-  bool sullaStella = sensi.premuto && !sliderInUso && !festaAttiva && dx * dx + dy * dy <= r * r;   // durante la festa la carezza non conta
+  bool sullaStella = sensi.premuto && !festaAttiva && dx * dx + dy * dy <= r * r;   // durante la festa la carezza non conta
   carezzando = sullaStella && fabsf(carezzaVelX) >= CAREZZA_VELOCITA_MIN_PX_S
                            && fabsf(carezzaVelX) >= fabsf(carezzaVelY);
 
