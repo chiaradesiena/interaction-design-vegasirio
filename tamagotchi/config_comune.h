@@ -54,6 +54,30 @@ const float PULSAZIONE_AMPIEZZA   = 0.10;       // la stella cresce e cala del 6
 const uint32_t PULSAZIONE_PERIODO_MS = 3500;    // durata di un respiro di luce completo
 const float STELLA_ROTAZIONE_GRADI_S = 0.5;       // rotazione lenta della stella su sé stessa (0 = ferma)
 
+// Versioni della stella, si cambiano con lo swipe: puntini di sempre -> puntini fitti (solo con STILE_FITTO_ATTIVO) -> raggi di puntini.
+// Swipe verso l'alto = versione successiva, verso il basso = precedente.
+// Puntini fitti: la stessa stella halftone, ma con più puntini e più piccoli.
+const int   STILE_SWIPE_MIN_PX = 60;            // px che il dito deve percorrere in verticale perché lo swipe conti (più alto = serve uno swipe più lungo)
+const float STILE_SWIPE_VERTICALE = 1.5;        // lo swipe deve essere tante volte più verticale che orizzontale (più alto = deve essere più dritto)
+const int   FITTO_PASSO_GRIGLIA = 4;            // px fra un puntino e l'altro nella versione fitta (il puntino più grande è largo quanto il passo: più basso = più puntini e più piccoli; quella di sempre usa STELLA_PASSO_GRIGLIA = 8)
+
+// Stella a raggi di puntini (la terza versione, disegno_raggi.ino): nucleo di puntini e raggi fatti di colonne di puntini.
+// Il carattere dei raggi di ogni stella (numero, addensamento, giro, lunghezza, nucleo) è qui sotto in RAGGI_SIRIO e RAGGI_VEGA:
+// servono tutti e due perché in Unisono si disegna anche l'altra stella coi suoi raggi (la si riconosce dal nome).
+// In ordine: numero di raggi (massimo 128) | quanto si raccolgono verso le punte (0 = tutti alla stessa distanza; 1 = moltissimo)
+//   | giro in gradi al secondo (positivo = antiorario, negativo = orario, 0 = fermi) | lunghezza rispetto al raggio della stella (più alto = più lunghi)
+//   | nucleo rispetto al centro della stella a puntini (più alto = più grande)
+const CarattereRaggi RAGGI_SIRIO = { 21, 0.55,   4, 0.70, 1.2 };   // Sirio: pochi raggi corti, raccolti verso le 4 punte, girano piano in senso antiorario, nucleo grande
+const CarattereRaggi RAGGI_VEGA  = { 96, 0.3,  -12, 1.0,  1.0 };   // Vega: tanti raggi, cerchio pieno, girano veloci in senso orario
+const int   RAGGI_PASSO_PX = 4;                 // px fra un puntino e l'altro lungo il raggio e fra le colonne (più basso = puntini più fitti)
+const int   RAGGI_PUNTINO_PX = 1;               // raggio di ogni puntino in px (1 = puntino largo 3 px; 0 = un pixel)
+const int   RAGGI_COLONNE_MAX = 3;              // un raggio può avere da 1 a tante colonne di puntini affiancate (1 = tutti sottili)
+const float RAGGI_VARIAZIONE = 0.2;             // quanto i raggi hanno lunghezze diverse (0 = tutti uguali, 0.5 = alcuni lunghi la metà)
+const float RAGGI_RESPIRO_AMPIEZZA = 0.08;      // quanto i raggi si allungano e si accorciano (0 = fermi)
+const uint32_t RAGGI_RESPIRO_PERIODO_MS = 3000; // durata media di un respiro dei raggi, in ms (più alto = più lento)
+const float RAGGI_VUOTI = 0.12;                 // parte dei puntini dei raggi che manca, per un effetto più irregolare (0 = raggi pieni, 0.3 = molti vuoti)
+const uint32_t RAGGI_SEME = 202;                // cambia questo numero per avere raggi con altre lunghezze e altri vuoti
+
 // Buco al centro della stella: più il nutrimento è basso, più è grande (lascia vedere il cielo dietro)
 const float BUCO_SOGLIE[5] = { 91, 80, 60, 40, 20 };               // nutrimento da cui in su: 91 = nessun buco, 80 = livello 1, 60 = 2, 40 = 3, 20 = 4; sotto 20 = livello 5
 const float BUCO_RAGGIO[6] = { 0, 0.15, 0.25, 0.35, 0.45, 0.55 };  // grandezza del buco per livello, come frazione del raggio della stella (0.55 = più della metà)
@@ -81,6 +105,7 @@ const uint32_t MIC_FREQUENZA_HZ = 16000;        // frequenza di campionamento de
 const float SIRIO_ASCOLTO_RAGGIO_PX = 30;       // raggio del pallino durante l'ascolto, in px (più alto = pallino più grande; 64 = grande quanto la stella)
 // ASCOLTO_RAGGI (nato per Vega): mentre qualcuno parla il nucleo resta uguale e i raggi si allungano fino ai bordi dello schermo
 const float VEGA_ASCOLTO_RAGGIO_PX = 200;       // lunghezza dei raggi durante l'ascolto, in px (200 = arrivano agli angoli dello schermo; 120 = solo ai lati corti; più alto = vanno oltre)
+const float VEGA_ASCOLTO_RAGGIO_RAGGI_PX = 140;  // come sopra, ma per la versione a raggi (swipe): lunghezza dei raggi durante l'ascolto, in px (120 = si fermano al bordo sopra e sotto; più alto = vanno oltre)
 const float ASCOLTO_VELOCITA_SALITA = 6;        // quanto in fretta la stella diventa pallino quando inizia la voce (più alto = più rapido, 6 = circa mezzo secondo)
 const float ASCOLTO_VELOCITA_DISCESA = 2.5;     // quanto in fretta torna normale quando la voce finisce (più basso = ritorno più lento)
 
@@ -121,6 +146,23 @@ const int   MENU_PARAMETRI_INTERLINEA_PX = 30;  // px fra la prima e la seconda 
 const int   MENU_PARAMETRI_COLONNA_SINISTRA_X = 90;   // px dal bordo sinistro, centro della colonna di sinistra (salute, socialita)
 const int   MENU_PARAMETRI_COLONNA_DESTRA_X = 230;    // px dal bordo sinistro, centro della colonna di destra (nutrimento, energia)
 const float MENU_PARAMETRI_DIMENSIONE_TESTO = 1;      // grandezza del testo dei parametri (1 = piccolo, 2 = doppio: allora allarga le colonne)
+
+// Pagina della batteria: si raggiunge con un altro swipe verso sinistra dal menu delle impostazioni
+const uint32_t BATTERIA_INTERVALLO_MS = 2000;   // ogni quanti ms si legge la batteria (non serve cambiarlo)
+const int   BATTERIA_SOGLIA_BASSA = 20;         // da questa percentuale in giù il riempimento diventa rosso
+const int   BATTERIA_X = 74;                    // px dal bordo sinistro, lato sinistro della batteria
+const int   BATTERIA_Y = 50;                    // px dal bordo alto, lato alto della batteria
+const int   BATTERIA_LARGHEZZA_PX = 160;        // larghezza del corpo della batteria, in px
+const int   BATTERIA_ALTEZZA_PX = 84;           // altezza della batteria, in px
+const int   BATTERIA_BORDO_PX = 4;              // spessore del contorno, in px
+const int   BATTERIA_MARGINE_PX = 5;            // spazio fra il contorno e il riempimento, in px
+const int   BATTERIA_PUNTA_LARGHEZZA_PX = 12;   // sporgenza a destra della batteria (il "polo"), in px
+const int   BATTERIA_PUNTA_ALTEZZA_PX = 34;     // altezza del polo, in px
+const int   BATTERIA_SAETTA_PX = 30;            // grandezza della saetta mentre è in carica (mezza altezza), in px
+const int   BATTERIA_PERCENTO_Y = 170;          // px dal bordo alto, altezza della percentuale scritta
+const int   BATTERIA_PERCENTO_TESTO = 4;        // grandezza della percentuale (1 = piccolo, 4 = grande)
+const int   BATTERIA_CARICA_Y = 212;            // px dal bordo alto, altezza della scritta "in carica"
+const int   BATTERIA_CARICA_TESTO = 2;          // grandezza della scritta "in carica"
 // Volume: 10 livelli; il livello 1 è muto, il 10 è il massimo (il livello di partenza è VOLUME_LIVELLO_INIZIALE in config_sirio.h / config_vega.h)
 const int   VOLUME_NUMERO_LIVELLI = 10;
 const uint8_t VOLUME_LIVELLI[VOLUME_NUMERO_LIVELLI] = { 0, 28, 57, 85, 113, 142, 170, 198, 227, 255 };   // volume dell'altoparlante per ogni livello (0-255)
@@ -230,6 +272,16 @@ const int   COSTELLAZIONE_PASSO_GRIGLIA = 3;     // px fra i puntini delle stell
 const float COSTELLAZIONE_RAGGIO_CERCHIO_PX = 95;   // distanza delle stelle piccole dal centro della principale, in px
 const float COSTELLAZIONE_GIRO_S = 60;           // secondi per un giro completo del cerchio (più alto = più lento; negativo = gira al contrario)
 const float COSTELLAZIONE_LUCE_TRATTO = 0.6;     // luminosità dei tratti rispetto al colore della stella (0-1)
+// Costellazione disegnata (COSTELLAZIONE_DISEGNATA = true, per ora Sirio): più stelle ci sono, più la scena rimpicciolisce
+const float COSTELLAZIONE_SPAZIO_PX = 106;       // distanza massima dal centro della stella più lontana, in px (120 = bordo alto e basso; più basso = scena più piccola, con più margine)
+const float COSTELLAZIONE_ZOOM_VELOCITA = 1.5;   // quanto in fretta la scena rimpicciolisce quando cambia il numero di stelle dal menu (più alto = più rapido)
+// Stelle piccole a pallino (COSTELLAZIONE_PALLINI = true, per ora Sirio): un pallino pieno e intorno un anello fermo di puntini
+const int   COSTELLAZIONE_PALLINO_PX = 5;        // raggio del pallino delle stelle più grandi (grandezza 1 in COSTELLAZIONE_GRANDEZZE), in px; le altre in proporzione
+const float COSTELLAZIONE_ANELLO_PX = 10;        // distanza dell'anello dal centro, per le stelle più grandi, in px (le altre in proporzione; più alto = anello più largo)
+const float COSTELLAZIONE_ANELLO_STACCO_MIN_PX = 3;  // spazio minimo fra il pallino e l'anello, in px (così sulle stelle piccole non si toccano)
+const int   COSTELLAZIONE_ANELLO_PUNTINI = 12;   // quanti puntini ha l'anello delle stelle più grandi (le altre ne hanno meno, in proporzione; più alto = anello più pieno)
+const int   COSTELLAZIONE_ANELLO_PUNTINO_PX = 1; // raggio dei puntini dell'anello, in px (0 = un solo pixel)
+const float COSTELLAZIONE_ANELLO_LUCE = 0.7;     // luminosità dell'anello rispetto al pallino (0-1; più basso = più scuro)
 // Animazione quando si aggiunge una stella (10 secondi). Ogni numero è il secondo in cui FINISCE quel passaggio
 const float ANIM_COST_FINE_SCOMPARSA_S = 1;      // 0-1 s: la stella si rimpicciolisce e scompare
 const float ANIM_COST_FINE_BIANCO_S = 2;         // 1-2 s: lo schermo diventa bianco
@@ -254,10 +306,10 @@ const float UNISONO_ATTESA_S = 10;               // dopo l'incontro si aspetta t
 const float UNISONO_SALUTE_MINIMA = 20;          // la stella è "in salute" (disponibile per Unisono) da questa salute in su (0-100)
 const int   UNISONO_MAX_STELLE = 8;              // quante stelle vicine si possono ricordare insieme
 const uint8_t UNISONO_CANALE_RADIO = 1;          // canale radio: deve essere uguale su tutti i dispositivi (1-13)
-const uint8_t UNISONO_VERSIONE_MESSAGGIO = 1;    // non va tarato: cambia solo se cambia la forma del messaggio
+const uint8_t UNISONO_VERSIONE_MESSAGGIO = 2;    // non va tarato: cambia solo se cambia la forma del messaggio (2 = con l'inizio dell'attesa, per partire insieme)
 
 // Unisono — lo stato: attesa di UNISONO_ATTESA_S, galassia per UNISONO_DURATA_S, poi socialità al 100% e pausa
-const float UNISONO_DURATA_S = 20;               // secondi di animazione della galassia (dopo l'attesa)
+const float UNISONO_DURATA_S = 30;               // secondi di animazione della galassia (dopo l'attesa); il brano dura circa 26 s e deve starci dentro
 const float UNISONO_PAUSA_DOPO_S = 300;          // secondi dopo la fine di Unisono prima di poterci rientrare (300 = 5 minuti; per le prove si può abbassare, es. 30)
 const float UNISONO_ARRIVO_S = 1.5;              // secondi che una stella impiega ad arrivare dal bordo al suo posto (e a ripartire alla fine)
 const float UNISONO_GRANDEZZA_PROPRIA = 0.5;     // grandezza della propria stella al centro, rispetto al normale (0.5 = metà)
@@ -289,31 +341,9 @@ const float UNISONO_LUCE_SPEGNIMENTO_S = 0.8;    // secondi in cui una stella il
 const float UNISONO_LUCE_CRESCITA = 0.5;         // quanto cresce una stella illuminata (0.5 = 50% più grande)
 const float UNISONO_LUCE_BIANCO = 0.6;           // quanto diventa bianca una stella illuminata (0 = resta del suo colore, 1 = bianca)
 
-// Unisono — stella finta, solo per provare con un dispositivo. Normalmente è spenta (0): Sirio e Vega vanno in Unisono
-// solo quando si trovano davvero vicine (radio), e nella galassia compaiono solo le stelle vere.
-// Per una prova con la sola Sirio si può mettere 1: compare una Vega finta (sulla board di Vega non ha senso usarla).
-const int   UNISONO_MAX_FINTE = 1;               // non va tarato: quante stelle finte sono descritte qui sotto
-const int   UNISONO_STELLE_FINTE = 0;            // quante stelle finte usare (0 = nessuna: si usano solo le stelle vere)
-const float UNISONO_FINTE_PRIMA_S = 30;          // la stella finta "arriva vicino" tanti secondi dopo l'accensione
-const float UNISONO_FINTE_INTERVALLO_S = 4;      // se ce ne fossero più d'una, arriverebbero a tanti secondi l'una dall'altra
-const char* const UNISONO_FINTE_NOMI[UNISONO_MAX_FINTE] = { "Vega" };
-const uint8_t UNISONO_FINTE_COLORI[UNISONO_MAX_FINTE][3] =   // colore della stella finta (rosso, verde, blu: 0-255)
-  { {150, 230, 255} };
-const uint8_t UNISONO_FINTE_PUNTE[UNISONO_MAX_FINTE] = { 7 };
-const float UNISONO_FINTE_VITA[UNISONO_MAX_FINTE] = { 0.3 };
-const float UNISONO_FINTE_AFFILATURA[UNISONO_MAX_FINTE] = { 5 };
-// La voce della stella finta: copia della voce di config_vega.h (ORCHESTRA_RITMO e ORCHESTRA_NOTE_HZ)
-const char* const UNISONO_FINTE_RITMO[UNISONO_MAX_FINTE] = {
-  "10110101" "10101101" "10110101" "11011011" };
-const int   UNISONO_FINTE_MAX_NOTE = 8;          // non va tarato: posti per le note della stella finta
-const int   UNISONO_FINTE_NUMERO_NOTE[UNISONO_MAX_FINTE] = { 8 };   // quante note usa davvero
-const float UNISONO_FINTE_NOTE_HZ[UNISONO_MAX_FINTE][UNISONO_FINTE_MAX_NOTE] = {
-  { 880.00, 1046.50, 1318.51, 1174.66, 1567.98, 1318.51, 1174.66, 1046.50 } };
-const uint16_t UNISONO_FINTE_DURATA_MS[UNISONO_MAX_FINTE] = { 70 };   // durata delle note della stella finta, in ms
-const bool  UNISONO_FINTE_SUONANO = true;        // true = con un solo dispositivo si sentono anche le stelle finte, ognuna sul suo canale; false = si illuminano ma restano mute
-const int   ORCHESTRA_CANALE_MIO = 0;            // non va tarato: canale dell'altoparlante (0-7) per la propria voce; la stella finta usa il canale dopo
+// Unisono — l'altoparlante durante l'orchestra
+const int   ORCHESTRA_CANALE_MIO = 0;            // non va tarato: canale dell'altoparlante (0-7) per la propria voce
 const uint8_t ORCHESTRA_VOLUME_MIO = 255;        // volume della propria voce (0-255), rispetto al volume scelto nel menu
-const uint8_t ORCHESTRA_VOLUME_FINTE = 170;      // volume delle stelle finte (0-255): più basso = la propria stella si sente di più
 
 // Unisono — l'orchestra: tutte le stelle vanno a tempo con un "direttore" (la stella con l'indirizzo radio più basso).
 // Ogni dispositivo suona solo la voce della propria stella (l'altoparlante fa una nota alla volta): l'orchestra nasce nella stanza
@@ -321,5 +351,107 @@ const int   ORCHESTRA_PASSI = 32;                // non va tarato: caselle di un
 const uint32_t ORCHESTRA_PASSO_MS = 125;         // durata di una casella del ritmo, in ms (125 x 32 = una battuta di 4 s = un giro del braccio di luce; più alto = musica più lenta)
 const float ORCHESTRA_FINE_PRIMA_S = 1;          // l'orchestra smette tanti secondi prima della fine della galassia, mentre le stelle ripartono
 
+// Unisono — il brano (con MUSICA_TIPO = MUSICA_BRANO): ogni stella suona la sua parte di brano.h dall'inizio della galassia
+const int   BRANO_VOCI = 3;                      // non va tarato: quante note della propria parte possono suonare insieme (brano.h ne usa al massimo 3)
+const int   BRANO_CANALE_PRIMO = 2;              // non va tarato: primo canale dell'altoparlante per il brano (usa questo e i BRANO_VOCI - 1 dopo)
+const float BRANO_LEGATO = 0.92;                 // ogni nota suona per questa parte della sua durata (1 = note attaccate; più basso = note più staccate)
+const float BRANO_FORZA_MINIMA = 0.55;           // volume delle note più deboli rispetto alle più forti (0-1; 1 = tutte uguali, più basso = più differenza)
+const uint32_t BRANO_RITARDO_MS = 0;             // il brano parte tanti ms dopo l'inizio della galassia (più alto = parte più tardi)
+
+// Stato proprio: con salute pari o sopra la soglia la stella, ogni tanto e da sola, fa una sua animazione. Si sceglie con STATO_PROPRIO_TIPO
+const float STATO_PROPRIO_SOGLIA_SALUTE = 60;  // salute (0-100) da cui in su si è nello stato proprio (più basso = ci entra più facilmente)
+// PROPRIO_CANE (nato per Sirio): gira su se stessa, diventa un cane, poi gira di nuovo e torna stella.
+// Si interrompe quando un bisogno sale davvero (carezza o scossa abbastanza lunghe); la voce non la interrompe
+const float SIRIO_CANE_ATTESA_MIN_S = 30;      // il cane parte a caso fra questo numero di secondi...
+const float SIRIO_CANE_ATTESA_MAX_S = 60;      // ...e questo (contati da quando entra nello stato proprio o dalla fine dell'ultimo cane)
+const float SIRIO_CANE_DURATA_S = 15;          // durata di tutta l'animazione, in secondi (al massimo 15)
+const float SIRIO_CANE_GIRO_INIZIO_S = 2;      // secondi in cui gira e diventa cane (più alto = trasformazione più lenta)
+const float SIRIO_CANE_GIRO_FINE_S = 2;        // secondi in cui gira e torna stella alla fine
+const float SIRIO_CANE_RITORNO_S = 1;          // secondi della giravolta veloce quando lo si interrompe
+const float SIRIO_CANE_GIRO_GRADI_S = 360;     // velocità massima del giro della stella, in gradi al secondo (360 = un giro al secondo)
+const float SIRIO_CANE_GIRI_SAGOMA = 1;        // quanti giri fa la sagoma del cane mentre appare o sparisce (0 = appare dritta senza girare)
+// Movimento del cane: zompetta avanti e indietro, si allontana e si avvicina (Sirio è lento e un po' impacciato)
+const int   SIRIO_CANE_TRAVERSATE = 3;         // quante volte va da una parte all'altra (3 = destra, sinistra, destra; più alto = più veloce)
+const float SIRIO_CANE_CORSA_X_PX = 80;        // quanto si allontana dal centro verso i lati, in px
+const float SIRIO_CANE_PROFONDITA = 0.35;      // quanto rimpicciolisce lontano e cresce vicino (0.35 = da 65% a 135%; 0 = niente)
+const float SIRIO_CANE_PROFONDITA_Y_PX = 25;   // quanto sale quando è lontano (e scende quando è vicino), in px
+const float SIRIO_CANE_SALTO_S = 0.5;          // durata di un saltello, in secondi (più alto = saltelli più lenti)
+const float SIRIO_CANE_SALTO_PX = 8;           // altezza di un saltello, in px
+const float SIRIO_CANE_ZAMPE_GRADI = 25;       // quanto si piegano le zampe avanti e indietro, in gradi (0 = zampe ferme)
+const float SIRIO_CANE_GIRATA_S = 0.5;         // secondi per girarsi quando cambia direzione (più alto = si gira più goffo e lento)
+const float SIRIO_CANE_AVVIO_S = 0.4;          // secondi in cui comincia e smette di zompettare piano (evita scatti)
+const int   SIRIO_CANE_INCIAMPO_OGNI = 6;      // ogni quanti saltelli inciampa (0 = non inciampa mai)
+const float SIRIO_CANE_INCIAMPO_GRADI = 15;    // quanto va giù col muso quando inciampa, in gradi
+const float SIRIO_CANE_INCIAMPO_SALTO = 0.4;   // altezza del saltello inciampato rispetto a uno normale (0-1)
+
+// Abbaio del cane: un "bau" grave e pieno (il tono sale un poco e poi scende), con un po' di fruscio e di ruvidezza.
+// Sirio è timido: abbaia piano e poco
+const int   SIRIO_ABBAI_NUMERO = 2;            // quante volte abbaia durante la passeggiata (deve corrispondere all'elenco qui sotto)
+const float SIRIO_ABBAI_MOMENTI[SIRIO_ABBAI_NUMERO] = { 0.3, 0.75 };   // quando abbaia, come frazione della passeggiata (0 = inizio, 1 = fine)
+const int   SIRIO_ABBAIO_RIPETIZIONI = 2;      // quanti "bau" di fila ogni volta che abbaia (2 = "bau bau")
+const uint16_t SIRIO_ABBAIO_PAUSA_MS = 200;    // silenzio fra un "bau" e l'altro, in ms
+const uint16_t SIRIO_ABBAIO_DURATA_MS = 340;   // durata di un "bau", in ms (al massimo 400; più corto = sembra un guaito)
+const float SIRIO_ABBAIO_TONO_INIZIO_HZ = 260; // tono all'inizio del "bau"
+const float SIRIO_ABBAIO_TONO_PICCO_HZ = 340;  // tono più alto, raggiunto subito dopo l'inizio (più alto = cane più piccolo e acuto)
+const float SIRIO_ABBAIO_TONO_FINE_HZ = 230;   // tono alla fine (più vicino al picco = "bau" più piatto e calmo)
+const float SIRIO_ABBAIO_PICCO = 0.25;         // a che punto del "bau" (0-1) il tono è più alto
+const float SIRIO_ABBAIO_TENUTA = 0.55;        // fino a che punto (0-1) il "bau" resta forte prima di spegnersi (più alto = più prolungato)
+const float SIRIO_ABBAIO_FRUSCIO = 0.3;        // quanto soffio c'è nel suono (0 = solo tono, come un fischio; 1 = solo soffio)
+const float SIRIO_ABBAIO_RUVIDEZZA = 0.35;     // quanto è "graffiato" il suono (0 = liscio; più alto = più ringhioso)
+const float SIRIO_ABBAIO_RUVIDEZZA_HZ = 32;    // velocità della ruvidezza (più basso = più "brontolato")
+const uint16_t SIRIO_ABBAIO_ATTACCO_MS = 30;   // ms in cui il suono arriva al massimo (più basso = più secco, come un colpo)
+const float SIRIO_ABBAIO_VOLUME = 0.7;         // forza dell'abbaio rispetto al volume generale (0-1)
+const uint32_t SIRIO_ABBAIO_CAMPIONI_HZ = 16000;   // qualità del suono (campioni al secondo; non serve cambiarlo)
+const int   SIRIO_ABBAIO_MAX_CAMPIONI = 6400;  // spazio per il suono: 400 ms a 16000 campioni al secondo (non serve cambiarlo)
+
+// Forma del cane: puntini più fitti della stella, così la sagoma si riconosce meglio
+const int   SIRIO_CANE_PASSO_GRIGLIA = 5;      // px fra un puntino e l'altro nel cane (più basso = più dettaglio ma più lento; la stella usa 8)
+const float SIRIO_CANE_PUNTINO_MAX_PX = 2;     // raggio dei puntini del cane, in px (tutti uguali; più alto = cane più "pieno", 1 = più puntinato)
+const float SIRIO_CANE_SOGLIA_BORDO = 0.5;     // cane formato: un puntino c'è se è "dentro" almeno così (0-1; più alto = cane più magro, più basso = più grasso)
+const float SIRIO_CANE_LUCE_MIN = 0.08;        // durante la trasformazione i puntini più scuri di così non si disegnano (0-1)
+const float SIRIO_CANE_SOGLIA_GRIGLIA = 0.3;   // a che punto della trasformazione (0-1) i puntini diventano fitti (si nasconde nel giro veloce)
+const float SIRIO_CANE_GRANDEZZA = 1.0;        // grandezza del cane (1 = largo circa quanto la stella; 1.3 = +30%)
+const float SIRIO_CANE_SFUMATURA_PX = 5;       // px in cui i puntini si scuriscono verso il bordo (più alto = bordo più sfumato)
+const float SIRIO_CANE_MORBIDEZZA_PX = 4;      // quanto si "fondono" i pezzi fra loro (0 = attaccature nette; più alto = cane più tondo)
+// La sagoma: ovali uniti fra loro (x, y, mezza larghezza, mezza altezza, inclinazione in gradi), cane girato verso destra.
+// Le ultime 4 righe sono le zampe: zompettando si piegano attorno alla loro cima.
+const int SIRIO_CANE_NUMERO_PEZZI = 12;        // quanti pezzi ha la sagoma (deve corrispondere all'elenco qui sotto)
+const int SIRIO_CANE_PRIMA_ZAMPA = 8;          // da quale pezzo cominciano le zampe
+const PezzoCane SIRIO_CANE_PEZZI[SIRIO_CANE_NUMERO_PEZZI] = {
+  { -10,  -6, 36, 16,   0 },   // corpo
+  {  16,  -2, 16, 16,   0 },   // petto
+  {  28,  14,  8, 15, -35 },   // collo
+  {  36,  30, 14, 12,   0 },   // testa
+  {  54,  25, 13,  6,  -8 },   // muso
+  {  28,  45,  5, 11,  15 },   // orecchio (dritto, un po' all'indietro)
+  { -52,   8,  4, 14,  45 },   // coda
+  { -36, -12, 13, 14,   0 },   // coscia
+  {  22, -34,  5, 15,   0 },   // zampa davanti
+  {   6, -34,  5, 15,   0 },   // zampa davanti (dietro l'altra)
+  { -30, -34,  5, 15,   0 },   // zampa dietro
+  { -46, -34,  5, 15,   0 },   // zampa dietro (dietro l'altra)
+};
+
 // Conversioni fisse (non vanno tarate)
 const float GRADI_A_RADIANTI = PI / 180.0;
+
+// Stato MALATA (in decadenza): sotto MALATA_SOGLIA_ENTRATA lo schermo diventa rosso e la stella nera lampeggia affannata;
+// si guarisce solo quando la salute torna a MALATA_SOGLIA_USCITA (in mezzo resta malata anche se migliora). I colori sono in colori.h.
+const float MALATA_SOGLIA_ENTRATA = 20;         // salute (0-100) sotto la quale si ammala (più alto = si ammala prima)
+const float MALATA_SOGLIA_USCITA = 60;          // salute (0-100) da raggiungere per guarire (più alto = guarire è più lungo)
+const uint32_t MALATA_ENTRATA_DURATA_MS = 2000; // durata della sfumatura dal nero al rosso quando si ammala, in ms (0 = cambio netto)
+// Guarigione: quando la salute torna a MALATA_SOGLIA_USCITA lo schermo va dal rosso al bianco, resta bianco, poi torna al cielo nero
+const uint32_t MALATA_USCITA_BIANCO_MS = 2500;  // durata della sfumatura dal rosso al bianco, in ms (più alto = più lenta)
+const uint32_t MALATA_USCITA_TENUTA_MS = 1000;  // quanto resta tutto bianco, in ms (0 = riparte subito verso il nero)
+const uint32_t MALATA_USCITA_NERO_MS = 3000;    // durata della sfumatura dal bianco al cielo nero, in ms; intanto la stella riprende il suo colore
+// Lampeggio affannoso: ogni acceso e ogni spento dura un tempo a caso fra il minimo e il massimo, così il ritmo è irregolare
+const uint32_t MALATA_ACCESO_MIN_MS = 80;       // acceso più breve, in ms (più basso = lampi più nervosi)
+const uint32_t MALATA_ACCESO_MAX_MS = 450;      // acceso più lungo, in ms (più alto = a tratti resta accesa più a lungo)
+const uint32_t MALATA_SPENTO_MIN_MS = 50;       // spento più breve, in ms
+const uint32_t MALATA_SPENTO_MAX_MS = 280;      // spento più lungo, in ms (più alto = buio più lungo fra un lampo e l'altro)
+const uint32_t MALATA_SEME = 777;               // cambia questo numero per avere un'altra sequenza di lampi
+// Mentre guarisce (salute da MALATA_SOGLIA_ENTRATA a MALATA_SOGLIA_USCITA) il lampeggio diventa piano piano regolare e lento,
+// fino a questi tempi quando è quasi guarita; intanto il rosso si attenua (i colori sono in colori.h)
+const uint32_t MALATA_CALMO_ACCESO_MS = 1100;   // acceso quando è quasi guarita, in ms (più alto = lampeggio più calmo)
+const uint32_t MALATA_CALMO_SPENTO_MS = 700;    // spento quando è quasi guarita, in ms
+const float MALATA_GUARIGIONE_VELOCITA = 1;     // quanto in fretta lampeggio e rosso seguono la salute (più alto = più rapido, 1 = circa 2 secondi)

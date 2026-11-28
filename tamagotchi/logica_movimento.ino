@@ -8,7 +8,7 @@
 void aggiornaAttivita(float dt) {
   if (bisogni.energia <= ENERGIA_SOGLIA_STATICA) staticaEnergia = true;
   else if (bisogni.energia > ENERGIA_SOGLIA_USCITA_STATICA) staticaEnergia = false;
-  float bersaglio = (staticaEnergia || festaAttiva) ? 0.0f : 1.0f;
+  float bersaglio = (staticaEnergia || festaAttiva || caneAttivo) ? 0.0f : 1.0f;   // anche durante il cane l'orbita si ferma
   float k = ENERGIA_ATTIVITA_VELOCITA * dt;
   if (k > 1.0f) k = 1.0f;
   attivita += (bersaglio - attivita) * k;
@@ -111,7 +111,7 @@ void aggiornaFesta(uint32_t ora) {
   if (bisogni.energia < FESTA_RIARMO_SOGLIA) festaPronta = true;
   bool arrivata = scossaRecente && energiaPrecedente < BISOGNO_MAX && bisogni.energia >= BISOGNO_MAX;
   energiaPrecedente = bisogni.energia;
-  if (arrivata && festaPronta && !festaAttiva) {
+  if (arrivata && festaPronta && !festaAttiva && !malataVisibile()) {   // da malata niente festa (logica_malata.ino)
     festaPronta = false;
     festaAttiva = true;
     festaInizioMs = ora;

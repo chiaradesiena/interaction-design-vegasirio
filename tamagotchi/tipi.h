@@ -38,6 +38,8 @@ struct Sensi {
   float scossa;                   // quanto si sta scuotendo il dispositivo, in g oltre la gravità normale (0 = fermo)
   bool  orologioOk;               // l'orologio della board (RTC) risponde
   uint32_t orologioS;             // ora dell'orologio, in secondi dal 1° gennaio 2000 (va avanti anche da spento)
+  int   batteriaPercento;         // carica della batteria, da 0 a 100
+  bool  inCarica;                 // vero = il cavo è collegato e la batteria si sta caricando
 };
 
 // Aspetto della stella: la logica (sezione 5) cambia questi numeri,
@@ -53,6 +55,17 @@ struct AspettoStella {
   float buco;            // frazione del raggio lasciata vuota al centro (0 = nessun buco)
   float luminosita;      // 1 = stella accesa, 0 = spenta (serve al lampeggio)
   int   passoGriglia;    // px fra un puntino e l'altro (0 = STELLA_PASSO_GRIGLIA; le stelle piccole della costellazione ne usano uno più fitto)
+  float cane;           // 0 = stella, 1 = cane (Sirio, stato proprio); in mezzo = sta cambiando forma
+  float caneAngolo;      // gradi di giro della sagoma del cane (0 = dritto)
+  float caneVerso;       // 1 = il cane guarda a destra, -1 = a sinistra (in mezzo = si sta girando)
+  float caneZampe;       // gradi di cui sono piegate le zampe (avanti e indietro mentre zompetta)
+};
+
+// Un pezzo della sagoma del cane: un ovale (centro, mezza larghezza, mezza altezza, inclinazione)
+struct PezzoCane {
+  float x, y;            // px dal centro del cane (y verso l'alto), cane girato verso destra
+  float rx, ry;          // px, mezza larghezza e mezza altezza dell'ovale
+  float angoloGradi;     // inclinazione (positivo = gira in senso antiorario)
 };
 
 // I bisogni della stella e la sua salute, tutti da 100 (al massimo) a 0 (per niente)
@@ -78,6 +91,7 @@ struct __attribute__((packed)) MessaggioUnisono {
   uint32_t contatore;    // quanti messaggi ha mandato (serve a riconoscere un riavvio)
   uint32_t accesaDaMs;   // da quanti ms è accesa: il suo orologio, per andare a tempo col "direttore"
   char ritmo[32];        // il suo ritmo di 0 e 1 (lungo ORCHESTRA_PASSI = 32), così le altre la illuminano a tempo
+  uint32_t attesaDaMs;   // quando (sul suo orologio) è iniziata la sua attesa di Unisono (0 = non è in Unisono): serve a partire insieme
 };
 
 // Una stella vicina sentita dalla radio
@@ -94,12 +108,12 @@ struct StellaVicina {
   uint32_t confermataMs; // quando ha raggiunto UNISONO_CONFERME (0 = non ancora)
   int32_t differenzaMs;  // quanto il suo orologio è avanti rispetto al nostro, in ms
   char ritmo[32];        // il suo ritmo di 0 e 1
+  uint32_t attesaDaMs;   // quando (sul suo orologio) è iniziata la sua attesa di Unisono (0 = non è in Unisono)
 };
 
-// Una stella della galassia di Unisono (vera, sentita dalla radio, oppure finta per le prove)
+// Una stella della galassia di Unisono (sentita dalla radio)
 struct StellaGalassia {
-  uint8_t mac[6];        // indirizzo della sua radio (le finte hanno tutti zeri)
-  bool finta;
+  uint8_t mac[6];        // indirizzo della sua radio
   char nome[10];
   uint16_t colore;
   uint8_t punte;
@@ -107,8 +121,6 @@ struct StellaGalassia {
   uint32_t arrivoMs;     // quando si è aggiunta alla galassia
   float posto;           // dove sta adesso lungo il suo braccio (0 = inizio, 1 = la stella più lontana); si sposta piano quando ne arriva un'altra
   float luce;            // 1 = appena illuminata (suona, o ci passa il braccio di luce), 0 = normale
-  int indiceFinta;       // per le finte: quale delle UNISONO_FINTE_* (-1 = stella vera)
-  int notaCorrente;      // per le finte: quale delle sue note suona la prossima volta
   char ritmo[32];        // il suo ritmo di 0 e 1
 };
 
@@ -125,3 +137,26 @@ enum TipoAscolto  { ASCOLTO_PALLINO, ASCOLTO_RAGGI };        // voce: la stella 
 enum TipoCrescita { CRESCITA_TRATTI, CRESCITA_CONTINUA };    // carezza: cresce a tratti / cresce di continuo
 enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: disegna un 8 / orbite casuali con profondità
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
+enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_CANE };     // salute alta: nessuna animazione propria / diventa un cane (Sirio)
+enum TipoMusica   { MUSICA_RITMO, MUSICA_BRANO };            // Unisono: il vecchio ritmo di 0 e 1 / il brano scritto in brano.h
+enum ParteBrano   { PARTE_ALTA, PARTE_BASSA };               // quale parte del brano suona la stella: le note alte (Vega) / le note basse (Sirio)
+
+// Una nota del brano di Unisono (le tabelle sono in brano.h)
+struct NotaBrano {
+  uint32_t inizioMs;     // quando parte, in ms dall'inizio del brano
+  uint16_t durataMs;     // quanto dura, in ms
+  uint16_t hz;           // altezza, in Hz
+  uint8_t forza;         // quanto è forte nell'originale (0-100)
+};
+
+// Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Si cambia con uno swipe verticale.
+enum StileStella { STILE_PUNTINI, STILE_FITTO, STILE_RAGGI, STILI_NUMERO };   // STILI_NUMERO = quante versioni ci sono (va sempre per ultimo)
+
+// Il carattere della versione a raggi di una stella (i numeri sono in config_comune.h: RAGGI_SIRIO, RAGGI_VEGA)
+struct CarattereRaggi {
+  int   numero;          // quanti raggi
+  float addensamento;    // quanto si raccolgono verso le punte (0 = tutti alla stessa distanza)
+  float giroGradiS;      // gradi al secondo intorno al nucleo (positivo = antiorario, negativo = orario)
+  float lunghezza;       // lunghezza rispetto al raggio della stella
+  float nucleo;          // grandezza del nucleo rispetto al centro della stella a puntini
+};

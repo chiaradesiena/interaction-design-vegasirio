@@ -26,6 +26,7 @@ Molla elasticoX = {0, 0}, elasticoY = {0, 0}, elasticoZ = {0, 0};
 Molla dragX = {0, 0}, dragY = {0, 0};
 
 AspettoStella aspetto;
+StileStella stileStella = STILE_PUNTINI;          // come si disegna la stella (logica_stile.ino); all'accensione si riprende dalla memoria
 
 // Bisogni (per ora scendono nutrimento, socialità ed energia) e colore della stella legato alla salute
 Bisogni bisogni = { NUTRIMENTO_INIZIALE, SOCIALITA_INIZIALE, ENERGIA_INIZIALE, BISOGNO_MAX, BISOGNO_MAX };
@@ -86,6 +87,8 @@ float costellazioneAngolo = 0;                   // radianti, a che punto del gi
 float costellazioneVisibile = 1;                 // 1 = stelle piccole visibili, 0 = nascoste (durante la festa)
 AspettoStella aspettoPiccola;                    // aspetto delle stelle piccole (lo calcola la logica, lo usa il disegno)
 int costellazioneStelleMostrate = 1;             // quante stelle si disegnano (durante l'animazione la nuova arriva solo alla fine)
+float costellazioneZoom = -1;                  // grandezza della scena della costellazione, Sirio compreso (1 = normale; -1 = non ancora calcolata)
+float animZoomInizio = 1;                        // grandezza della scena quando è partita l'animazione della stella nuova
 // Animazione della nuova stella
 uint32_t animInizioMs = 0;                       // quando è partita
 float animBianco = 0;                            // 0 = schermo nero, 1 = bianco
@@ -96,6 +99,36 @@ bool animCielo = true;                           // si disegna il cielo
 bool animStelle = true;                          // si disegnano le stelle
 int animCentroX = 0, animCentroY = 0;            // dove sta la stella principale durante l'animazione, in px
 float cieloFrazione = 1;                         // quanti punti del cielo si disegnano (1 = tutti; serve quando il cielo ritorna)
+// Stato proprio e animazione del cane (Sirio)
+bool statoProprio = false;                       // salute alta: si è nello stato proprio
+uint32_t prossimoCaneMs = 0;                     // a che ora può partire il prossimo cane
+bool caneAttivo = false;                         // è in corso l'animazione del cane
+bool caneInRitorno = false;                      // è stata interrotta: sta facendo la giravolta per tornare stella
+uint32_t caneInizioMs = 0;                       // quando è partito il cane
+uint32_t caneRitornoMs = 0;                      // quando è iniziata la giravolta di ritorno
+float caneForma = 0;                             // 0 = stella, 1 = cane
+float caneGiro = 0;                              // 0 = non gira, 1 = gira al massimo
+float caneFormaRitorno = 0, caneGiroRitorno = 0; // forma e giro nel momento dell'interruzione
+float caneRotazione = 0;                         // gradi di giro aggiunti alla stella
+float caneAngolo = 0, caneAngoloRitorno = 0;     // giro della sagoma del cane (0 = dritta) e quello al momento dell'interruzione
+float caneX = 0, caneY = 0;                      // spostamento del cane dal centro, in px
+float caneProfondita = 1;                        // grandezza dovuta alla distanza (meno di 1 = lontano, più di 1 = vicino)
+float caneVerso = 1;                             // 1 = guarda a destra, -1 = a sinistra
+float caneZampe = 0;                             // gradi di piega delle zampe
+float caneInclinazione = 0;                      // gradi di inclinazione quando inciampa
+float caneXRitorno = 0, caneYRitorno = 0, caneProfonditaRitorno = 1;   // dove era al momento dell'interruzione
+// Calcoli del disegno del cane fatti una volta per fotogramma invece che per ogni puntino (più veloce)
+float caneXPezzo[SIRIO_CANE_NUMERO_PEZZI], caneYPezzo[SIRIO_CANE_NUMERO_PEZZI];
+float caneCosPezzo[SIRIO_CANE_NUMERO_PEZZI], caneSinPezzo[SIRIO_CANE_NUMERO_PEZZI];
+float caneCosGiro = 1, caneSinGiro = 0, caneScala = 1, caneVersoDisegno = 1;
+float caneRaggioSagoma = 0;                      // px, cerchio che contiene tutto il cane (fuori non si fanno i calcoli)
+float caneUPasso = -1;                           // a che punto della passeggiata (0-1); -1 = non sta passeggiando
+// Abbaio
+int16_t abbaioCampioni[SIRIO_ABBAIO_MAX_CAMPIONI];   // il suono del "bau", creato una volta sola
+size_t abbaioNumeroCampioni = 0;                 // quanti campioni del suono si usano (0 = non ancora creato)
+int abbaioProssimo = 0;                          // quale abbaio della passeggiata tocca adesso
+int abbaioUfRimasti = 0;                         // quanti "bau" mancano in questo abbaio
+uint32_t abbaioProssimoUfMs = 0;                 // a che ora suona il prossimo "bau"
 
 // Sensori
 uint32_t ultimaLetturaOrologioMs = 0;            // quando si è letto l'orologio l'ultima volta
@@ -124,6 +157,10 @@ Molla menuApertura = {0, 0};              // 0 = menu fuori dallo schermo, 1 = m
 int volumeLivello = VOLUME_LIVELLO_INIZIALE;   // livello del volume scelto nel menu (1 = muto ... VOLUME_NUMERO_LIVELLI = massimo)
 TastoMenu menuTastoAcceso = TASTO_NESSUNO;     // il tasto appena toccato, che si illumina per un attimo
 uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
+// Pagina della batteria (dopo il menu)
+bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
+Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
 
 // Suoni
 int suonoNotaCorrente = -1;               // -1 = fermo, altrimenti numero della prossima nota
@@ -156,13 +193,18 @@ float luceMia = 0;                        // 1 = la propria stella ha appena suo
 int32_t differenzaDirettoreMs = 0;        // quanto l'orologio del direttore è avanti rispetto al nostro (0 = siamo noi il direttore)
 bool sonoDirettore = true;                // vero = è questa stella a dare il tempo
 
+// Brano di Unisono
+int branoProssimaMia = 0;                 // la prossima nota della propria parte da suonare
+int branoProssimaAltra = 0;               // la prossima nota dell'altra parte (non si suona: serve a illuminare l'altra stella)
+uint32_t branoFineVoceMs[BRANO_VOCI] = { 0 };   // quando finisce la nota di ogni voce (per scegliere una voce libera)
+
 // Unisono
 FaseUnisono unisonoFase = UNISONO_NO;     // a che punto è Unisono
 uint32_t unisonoInizioMs = 0;             // quando è iniziata l'attesa
 uint32_t unisonoAnimazioneMs = 0;         // quando è iniziata l'animazione della galassia
 uint32_t unisonoFineMs = 0;               // quando è finito l'ultimo Unisono (0 = mai, niente pausa)
 bool unisonoInvitata = false;             // per il futuro stato ESPLOSIONE: vero = la stella può entrare in Unisono anche senza salute
-StellaGalassia galassia[UNISONO_MAX_STELLE + UNISONO_MAX_FINTE];   // le altre stelle della galassia
+StellaGalassia galassia[UNISONO_MAX_STELLE];   // le altre stelle della galassia
 int numeroGalassia = 0;                   // quante ce ne sono
 float unisonoAngolo = 0;                  // radianti, a che punto del giro è la galassia
 float luceAngolo = 0;                     // radianti, dove punta il braccio di luce
@@ -171,8 +213,21 @@ float luceVisibile = 0;                   // 0 = braccio di luce spento, 1 = acc
 // Quello che si disegna (lo calcola la logica, lo usa il disegno)
 AspettoStella aspettoUnisono;             // la stella di questo dispositivo, al centro
 int unisonoCentroX = 0, unisonoCentroY = 0;   // dove sta, in px
-AspettoStella aspettiGalassia[UNISONO_MAX_STELLE + UNISONO_MAX_FINTE];   // le altre stelle
-int galassiaX[UNISONO_MAX_STELLE + UNISONO_MAX_FINTE], galassiaY[UNISONO_MAX_STELLE + UNISONO_MAX_FINTE];   // dove stanno, in px
+AspettoStella aspettiGalassia[UNISONO_MAX_STELLE];   // le altre stelle
+int galassiaX[UNISONO_MAX_STELLE], galassiaY[UNISONO_MAX_STELLE];   // dove stanno, in px
+
+// Stato malata (logica_malata.ino)
+bool malata = false;                      // la stella è malata (salute scesa sotto MALATA_SOGLIA_ENTRATA, non ancora tornata a MALATA_SOGLIA_USCITA)
+float malataSfumatura = 0;                // 0 = aspetto normale, 1 = stella nera (sale quando si ammala, torna a 0 solo alla fine della guarigione)
+float malataRosso = 0;                    // 0 = niente rosso, 1 = fondo e cielo rossi
+float malataBianco = 0;                   // 0 = niente bianco, 1 = schermo tutto bianco (durante la guarigione)
+float malataGuarigione = 0;               // 0 = appena ammalata (salute sotto MALATA_SOGLIA_ENTRATA), 1 = quasi guarita (salute vicina a MALATA_SOGLIA_USCITA)
+bool malataInUscita = false;              // è in corso il passaggio rosso -> bianco -> cielo nero
+uint32_t malataGuaritaMs = 0;             // quando è guarita (inizio del passaggio)
+uint16_t coloreFondo = NERO;              // colore dello sfondo di questo fotogramma (nero, rosso se è malata, bianco mentre guarisce)
+bool malataAccesa = true;                 // nel lampeggio affannoso: la stella è accesa
+uint32_t malataProssimoLampoMs = 0;       // a che ora il lampeggio cambia (da acceso a spento o viceversa)
+uint32_t statoCasualeMalata = MALATA_SEME;   // numeri "casuali" ripetibili per il ritmo dei lampi
 
 // Tempo e disegno
 uint32_t ultimoAggiornamento = 0;

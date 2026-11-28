@@ -3,7 +3,7 @@
 // =====================================================================
 
 void schermataHome(M5Canvas& c) {
-  c.fillScreen(NERO);
+  c.fillScreen(coloreFondo);                         // nero, o rosso se la stella è malata (logica_malata.ino)
   disegnaCielo(c, orientamento, orientamentoPrecedente);
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
@@ -14,6 +14,7 @@ void schermataMenu(M5Canvas& c) {
   int x0 = (int)((1.0f - menuApertura.valore) * LARGHEZZA);
   if (x0 > 0) schermataHome(c);
   disegnaMenu(c, x0);
+  if (batteriaApertura.valore > 0.001f) disegnaBatteria(c, (int)((1.0f - batteriaApertura.valore) * LARGHEZZA));   // la pagina della batteria scorre sopra il menu
 }
 
 // Unisono: il cielo e la galassia delle stelle che si sono incontrate (la logica è in logica_unisono.ino)
