@@ -18,9 +18,25 @@ paths:
 
 &#x20; - Windows: `%LOCALAPPDATA%\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe`; macOS: `/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli`.
 
-&#x20; - Comando: `arduino-cli compile --fqbn m5stack:esp32:m5stack_cores3 --build-path <cartella temporanea fuori dalla repository> tamagotchi`.
+&#x20; - Comando: `arduino-cli compile --fqbn m5stack:esp32:m5stack_cores3 --build-path <cartella fissa della stella> <cartella dello sketch>`.
 
-&#x20; - Compila \*\*tutte e due le stelle\*\*: Vega su una copia temporanea della cartella con `personaggio.h` cambiato, senza toccare l'originale.
+&#x20; - Compila \*\*tutte e due le stelle\*\*: Vega su una copia della cartella con `personaggio.h` cambiato, senza toccare l'originale.
+
+&#x20; - \*\*Cartelle fisse (OBBLIGATORIO)\*\*: usa sempre le stesse cartelle, fuori dalla repository e mai nella cartella temporanea della sessione. Così arduino-cli riusa le librerie già compilate anche nelle sessioni successive; con una cartella nuova o una copia di Vega in un posto diverso ricompila tutto da zero (molti minuti). Base: Windows `$LOCALAPPDATA/tamagotchi-build` (in Git Bash), macOS `$HOME/Library/Caches/tamagotchi-build`. Dentro: `sirio/` e `vega/` (compilazione), `copia-vega/tamagotchi/` (copia dello sketch per Vega). Non cancellare `sirio/` e `vega/`; la copia di Vega va rifatta ogni volta, ma sempre nello stesso posto. Comando da usare (bash, uguale su Windows e macOS; parti dalla cartella della repository):
+
+```bash
+case "$(uname -s)" in
+  Darwin) CLI="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"; B="$HOME/Library/Caches/tamagotchi-build" ;;
+  *)      CLI="$LOCALAPPDATA/Programs/Arduino IDE/resources/app/lib/backend/resources/arduino-cli.exe"; B="$LOCALAPPDATA/tamagotchi-build" ;;
+esac
+mkdir -p "$B/sirio" "$B/vega" "$B/copia-vega"
+rm -rf "$B/copia-vega/tamagotchi" && cp -R tamagotchi "$B/copia-vega/"
+sed -i.bak 's|^#define PERSONAGGIO_SIRIO|// #define PERSONAGGIO_SIRIO|; s|^// #define PERSONAGGIO_VEGA|#define PERSONAGGIO_VEGA|' "$B/copia-vega/tamagotchi/personaggio.h" && rm "$B/copia-vega/tamagotchi/personaggio.h.bak"
+echo "### SIRIO"; "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3 --build-path "$B/sirio" tamagotchi 2>&1 | tail -4
+echo "### VEGA";  "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3 --build-path "$B/vega" "$B/copia-vega/tamagotchi" 2>&1 | tail -4
+```
+
+&#x20; - Controlla che `personaggio.h` della copia abbia davvero `#define PERSONAGGIO_VEGA` attivo (se nell'originale è già attivo Vega, inverti la sostituzione). Usa un timeout lungo (10 minuti): la prima volta su un PC nuovo è lenta, poi è veloce. Due sessioni non devono compilare nello stesso momento nelle stesse cartelle.
 
 &#x20; - Se la compilazione fallisce, correggi prima di rispondere. Se `arduino-cli` o la scheda M5Stack non sono installati, dillo e scrivi codice che compili al primo colpo.
 
