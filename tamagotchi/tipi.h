@@ -142,7 +142,7 @@ struct NotaBrano {
 // Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Si cambia con uno swipe verticale.
 enum StileStella { STILE_PUNTINI, STILE_FITTO, STILE_RAGGI, STILI_NUMERO };   // STILI_NUMERO = quante versioni ci sono (va sempre per ultimo)
 
-// Il carattere della versione a raggi di una stella (i numeri sono in config_comune.h: RAGGI_SIRIO, RAGGI_VEGA)
+// Il carattere della versione a raggi di una stella (i numeri sono in config_stella.h: RAGGI_SIRIO, RAGGI_VEGA)
 struct CarattereRaggi {
   int   numero;          // quanti raggi
   float addensamento;    // quanto si raccolgono verso le punte (0 = tutti alla stessa distanza)

@@ -7,6 +7,7 @@ Tutto il codice lo scrive Claude; Chiara lo carica sulla board e lo tara.
 Altre istruzioni:
 - `.claude/rules/progetto.md`: obiettivo, file, automa a stati, estetica, domande aperte.
 - `.claude/rules/codice.md`: hardware, architettura, stile di programmazione (caricato quando apri un `.ino` o un `.h`).
+- `tamagotchi/ARCHITETTURA.md`: mappa dei moduli, punti di aggancio, dove sta ogni costante, ricette per le modifiche tipiche. **Leggila prima di cercare nel codice.**
 - skill `pubblica`: procedura per mandare le modifiche su GitHub.
 
 ## Flusso di lavoro (OBBLIGATORIO)

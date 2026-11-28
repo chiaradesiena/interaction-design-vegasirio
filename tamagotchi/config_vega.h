@@ -24,7 +24,7 @@ const float STELLA_AFFILATURA     = 5;          // più alto = punte più sottil
 const float STELLA_SCALA          = 1.0;        // Vega: grandezza sullo schermo rispetto a STELLA_RAGGIO (più alto = più grande; Sirio 1.3); il cielo non cambia
 const bool  STILE_FITTO_ATTIVO    = true;       // true = Vega ha anche la versione a puntini fitti (swipe verso l'alto); false = con lo swipe passa subito ai raggi
 
-// Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_comune.h (RAGGI_VEGA)
+// Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_VEGA)
 const CarattereRaggi RAGGI_MIEI = RAGGI_VEGA;   // i raggi di questa stella
 
 // Bisogni

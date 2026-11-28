@@ -5,7 +5,15 @@
 #pragma once
 
 #include "personaggio.h"
-#include "config_comune.h"
+// numeri comuni alle due stelle, un file per tema
+#include "config_cielo.h"
+#include "config_stella.h"
+#include "config_bisogni.h"
+#include "config_stati.h"
+#include "config_suoni.h"
+#include "config_menu.h"
+#include "config_costellazione.h"
+#include "config_unisono.h"
 
 #if defined(PERSONAGGIO_SIRIO) && defined(PERSONAGGIO_VEGA)
   #error "In personaggio.h sono attive due righe: lasciane una sola (metti // davanti all'altra)"
