@@ -48,6 +48,6 @@ void disegnaGalassia(M5Canvas& c) {
     if (stileStella == STILE_RAGGI) disegnaStellaRaggiCon(c, galassiaX[i], galassiaY[i], aspettiGalassia[i], carattereRaggiDi(galassia[i].nome), galassia[i].vita);   // a raggi, col carattere di quella stella
     else disegnaStella(c, galassiaX[i], galassiaY[i], aspettiGalassia[i]);
   }
-  if (stileStella == STILE_RAGGI && aspettoUnisono.cane <= 0) disegnaStellaRaggi(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);   // la propria stella nella versione scelta con lo swipe (logica_stile.ino)
+  if (stileStella == STILE_RAGGI) disegnaStellaRaggi(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);   // la propria stella nella versione scelta con lo swipe (logica_stile.ino)
   else disegnaStella(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);
 }

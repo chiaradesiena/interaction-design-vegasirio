@@ -1,24 +1,7 @@
 // =====================================================================
-//  LOGICA SUONI — richiamo della fame, melodia del nutrimento pieno, battito della carezza
-//  e slider del volume. Ogni suono va una nota alla volta guardando l'orologio. Usa suona().
+//  LOGICA SUONI — richiamo della fame, melodia del nutrimento pieno e battito della carezza.
+//  Ogni suono va una nota alla volta guardando l'orologio. Usa suona().
 // =====================================================================
-
-// Slider del volume: si trascina il dito nella fascia in basso; quando lo si toglie suona una nota di prova
-
-void aggiornaSlider() {
-  if (sensi.toccato && sensi.toccoY >= ALTEZZA - SLIDER_ZONA_ALTEZZA) sliderInUso = true;
-  if (!sliderInUso) return;
-  if (sensi.premuto) {
-    float f = (sensi.toccoX - SLIDER_MARGINE_X) / (float)(LARGHEZZA - 2 * SLIDER_MARGINE_X);
-    if (f < 0.0f) f = 0.0f;
-    if (f > 1.0f) f = 1.0f;
-    volumeCorrente = (int)(f * 255);
-    CoreS3.Speaker.setVolume(volumeCorrente);
-  } else {                                // dito tolto: fine trascinamento e nota di prova
-    sliderInUso = false;
-    suona(SLIDER_NOTA_PROVA_HZ, SLIDER_NOTA_PROVA_MS);
-  }
-}
 
 // Richiamo del nutrimento: quando scende alla soglia suona e poi si ripete a intervalli regolari.
 // Suona una nota alla volta, controllando solo l'orologio, senza fermare il resto.

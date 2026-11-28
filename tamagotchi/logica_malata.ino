@@ -50,7 +50,7 @@ void aggiornaStatoMalata(uint32_t ora) {
 }
 
 // Vero finché si vede qualcosa della malattia (anche durante il passaggio rosso -> bianco -> nero):
-// intanto festa, cane e nuove stelle della costellazione aspettano
+// intanto festa e nuove stelle della costellazione aspettano
 bool malataVisibile() {
   return malata || malataInUscita || malataSfumatura > 0;
 }

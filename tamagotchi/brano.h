@@ -9,8 +9,6 @@
 // =====================================================================
 #pragma once
 
-const uint32_t BRANO_DURATA_MS = 26328;         // non va tarato: quando finisce l'ultima nota, in ms
-
 const NotaBrano BRANO_VEGA[] = {
   {     0,  156,  330,  75 },   // mi4
   {   156,  468,  330,  74 },   // mi4

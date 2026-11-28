@@ -60,7 +60,7 @@ void impostaVolume(uint8_t volume) {
   CoreS3.Speaker.setVolume(volume);
 }
 
-// Come suona(), ma per un suono già pronto fatto di campioni (per esempio l'abbaio del cane).
+// Come suona(), ma per un suono già pronto fatto di campioni (oggi non la usa nessuno: è pronta per suoni futuri).
 // I campioni devono restare in memoria finché il suono finisce (per questo stanno in dati.h).
 void suonaCampioni(const int16_t* campioni, size_t numero, uint32_t campioniAlSecondo) {
   if (micAttivo) {

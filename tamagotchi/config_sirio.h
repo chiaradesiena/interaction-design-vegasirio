@@ -11,7 +11,7 @@ const TipoAscolto  ASCOLTO_TIPO  = ASCOLTO_PALLINO;     // voce: la stella diven
 const TipoCrescita CRESCITA_TIPO = CRESCITA_TRATTI;     // carezza: cresce a tratti (CRESCITA_CONTINUA = come Vega)
 const TipoOrbita   ORBITA_TIPO   = ORBITA_OTTO;         // movimento: disegna un 8 (ORBITA_CASUALE = come Vega)
 const TipoFesta    FESTA_TIPO    = FESTA_SALTI_BORDO;   // energia al 100%: salti lungo il bordo (FESTA_RIMBALZI = come Vega)
-const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_NESSUNO;   // salute alta: nessuna animazione propria (PROPRIO_CANE = ogni tanto diventa un cane)
+const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_NESSUNO;   // salute alta: nessuna animazione propria (PROPRIO_VEGA = come Vega)
 const TipoMusica   MUSICA_TIPO   = MUSICA_BRANO;        // Unisono: suona il brano di brano.h (MUSICA_RITMO = il vecchio ritmo qui sotto)
 const ParteBrano   BRANO_PARTE   = PARTE_BASSA;         // nel brano Sirio fa le note basse (PARTE_ALTA = come Vega)
 
@@ -35,7 +35,6 @@ const uint32_t LAMPEGGIO_PERIODO_MS = 1600;     // Sirio: un lampeggio completo 
 const float SOCIALITA_VOCE_SOGLIA = 0.80;       // volume del microfono (0-1) da superare perché conti come "qualcuno parla"; più basso = basta una voce più piano
 
 // Richiamo del nutrimento (Sirio): quando il nutrimento arriva alla soglia suona "tu-tuu-tuuu", tre note gravi che scendono e si allungano
-const uint8_t VOLUME_SUONO = 128;               // non più usato: il volume ora si sceglie a livelli (VOLUME_LIVELLO_INIZIALE)
 const int VOLUME_LIVELLO_INIZIALE = 6;          // livello del volume all'accensione (1 = muto ... 10 = massimo; i valori sono in VOLUME_LIVELLI)
 const int   SUONO_NUMERO_NOTE = 3;              // quante note ha il suono (devono corrispondere agli elenchi qui sotto)
 const float SUONO_NOTE_HZ[SUONO_NUMERO_NOTE] =      // altezza di ogni nota in Hz (più basso = più grave; 0 = silenzio)
