@@ -33,9 +33,11 @@ void aggiornaStato() {
   aggiornaDragStella(dt);
   aggiornaRespiroCielo(ora);
   aggiornaCarezza(ora, dt);
+  fermaReazioniSirio();                              // durante l'animazione di Sirio la carezza non fa crescere la stella (logica_sirio.ino)
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
+  bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
   aggiornaSalute();
   aggiornaCostellazione(ora, dt);
   controllaIncontroUnisono(ora);
@@ -48,6 +50,7 @@ void aggiornaStato() {
   aggiornaSuonoCarezza(ora);
   aggiornaFesta(ora);
   aggiornaVega(ora, dt);                             // stato proprio di Vega: giro come una trottola e scivolata (logica_vega.ino)
+  aggiornaSirio(ora, dt);                            // stato proprio di Sirio: le sue animazioni (logica_sirio.ino)
   aggiornaAttivita(dt);
   aggiornaMovimento(ora);
   aggiornaAscolto(dt);
@@ -58,9 +61,10 @@ void aggiornaStato() {
   aggiornaZoomCostellazione(dt);                     // più stelle = scena più piccola (logica_costellazione.ino)
   applicaCostellazione();
   applicaVega();
+  applicaSirio();
   applicaZoomCostellazione();                        // anche la stella principale rimpicciolisce con la scena
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
   salvaStato(ora);
-  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0;   // il microfono aspetta finché c'è un suono
+  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0;   // il microfono aspetta finché c'è un suono
 }
