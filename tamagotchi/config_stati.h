@@ -68,6 +68,58 @@ const int   VEGA_SCIA_PUNTINO_PX = 2;         // raggio dei puntini della scia, 
 const int   VEGA_SCIA_MAX = 48;               // non va tarato: quanti puntini possono esserci insieme
 const float VEGA_LARGHEZZA_MIN = 0.06;        // non va tarato: vista di taglio la stella resta una linea sottile invece di sparire
 
+// PROPRIO_SIRIO (nato per Sirio): ogni tanto, da solo, Sirio fa un'animazione (logica_sirio.ino).
+// Durante l'animazione: niente Unisono (la chiamata aspetta la fine), bisogni fermi, carezza e voce non cambiano la stella.
+const float SIRIO_ATTESA_MIN_S = 10;          // l'animazione parte a caso fra questo numero di secondi...
+const float SIRIO_ATTESA_MAX_S = 15;          // ...e questo (contati da quando entra nello stato proprio o dalla fine dell'ultima)
+// Animazione "Sirio si guarda intorno": 6 tappe. 0 esce da un lato (a caso), 1 sbuca dall'alto, 2 esce in alto,
+// 3 sbuca da un angolo (a caso), 4 esce dall'angolo, 5 rientra dal basso e torna al suo posto
+const int   SIRIO_GUARDA_TAPPE = 6;           // non va tarato: quante tappe ha il percorso
+const float SIRIO_GUARDA_DURATE_S[SIRIO_GUARDA_TAPPE] =   // durata di ogni tappa, in secondi (somma = durata dell'animazione, ora 5 s)
+  { 0.8, 1.0, 0.6, 1.0, 0.6, 1.0 };
+const float SIRIO_SBIRCIA_FRAZIONE = 0.4;     // quanta stella entra quando sbuca dall'alto (0.4 = 40% della sua larghezza; più alto = si vede di più; 0.5 = metà)
+const float SIRIO_SBIRCIA_ANGOLO_FRAZIONE = 0.4;   // come sopra, quando sbuca dall'angolo
+const float SIRIO_FUORI_MARGINE_PX = 30;      // quando esce, quanto va oltre il bordo dello schermo, in px (più alto = è sicuro che non si veda più)
+const float SIRIO_MOLLA_FREQUENZA = 1.6;      // rigidità del movimento (più alto = più rapido e scattante, più basso = più lento e morbido)
+const float SIRIO_MOLLA_SMORZAMENTO = 0.55;   // quanto rimbalza arrivando (1 = niente rimbalzo, più basso = più elastico e oscillante)
+const float SIRIO_FINE_TOLLERANZA_PX = 3;     // quanto vicina al suo posto deve essere per finire l'animazione, in px (più alto = finisce prima ma con un piccolo scatto)
+const float SIRIO_CIELO_SPARIZIONE_S = 0.6;  // secondi in cui i puntini del cielo spariscono all'inizio e ritornano alla fine (0 = di colpo; più alto = più lento)
+const float SIRIO_FINE_MAX_S = 2;             // secondi in più, al massimo, che si dà alla stella per fermarsi al suo posto dopo l'ultima tappa
+// Scossa durante "si guarda intorno": il percorso si interrompe e la stella viene sballottata, poi torna al suo posto
+const uint32_t SIRIO_SCOSSA_OGNI_MS = 120;    // ogni quanti ms la scossa dà una spinta (più basso = sballottata più spesso)
+const float SIRIO_SCOSSA_SPINTA_PX_S = 500;   // forza di ogni spinta, in px al secondo (più alto = va più lontano dal centro)
+const float SIRIO_PROBABILITA_GUARDA = 0.5;   // probabilità che tocchi "si guarda intorno" invece di "illumina lo schermo" (0.5 = metà e metà; 1 = sempre "si guarda intorno"; 0 = sempre "illumina")
+// Animazione "Sirio illumina lo schermo": 5 fasi. 0 starnuto, 1 lampeggio con alone piccolo, 2 quasi spenta,
+// 3 si riaccende con l'alone grande, 4 secondo starnuto e l'alone sfuma: torna com'era
+const int   SIRIO_LUCE_FASI = 5;              // non va tarato: quante fasi ha l'animazione
+const float SIRIO_LUCE_DURATE_S[SIRIO_LUCE_FASI] =   // durata di ogni fase, in secondi (somma = durata dell'animazione, ora 7 s)
+  { 0.6, 1.6, 2.0, 2.2, 0.6 };
+const uint32_t SIRIO_LAMPEGGIO_PERIODO_MS = 250;   // un lampeggio completo (acceso + spento) nella fase 1, in ms (più basso = lampeggia più veloce)
+const float SIRIO_ALONE_PICCOLO = 1.1;        // grandezza dell'alone piccolo rispetto alla stella (1.1 = 10% più grande)
+const float SIRIO_SPEGNI_S = 0.3;             // secondi per passare dalla luce piena a quasi spenta (0 = di colpo)
+const float SIRIO_SPENTA_LUCE = 0.12;         // quanta luce resta quando è "spenta" (0 = nera, sparisce; 1 = non si spegne; più basso = più scura)
+const float SIRIO_ALONE_CRESCITA_S = 0.6;     // secondi in cui l'alone si allarga dal piccolo al grande quando si riaccende (più alto = più lento)
+const float SIRIO_ALONE_GRANDE_SCHERMO = 0.6; // quanta parte dello schermo copre l'alone grande (0.6 = 60% della superficie, raggio circa 120 px)
+const float SIRIO_ALONE_BIANCO = 0.4;         // quanto è più bianca dell'alone grande rispetto al colore della stella (0 = stesso colore, 1 = bianca)
+const float SIRIO_ALONE_CENTRO = 0.85;        // luce dell'alone vicino alla stella (1 = colore pieno, più basso = alone più tenue)
+const float SIRIO_ALONE_MORBIDEZZA = 1.6;     // come sfuma verso il bordo (1 = sfuma in modo uniforme; più alto = la luce resta vicino alla stella e il bordo è più morbido)
+const int   SIRIO_ALONE_ANELLI = 32;          // in quanti cerchi è fatta la sfumatura (più alto = più liscia ma più lenta da disegnare)
+// Starnuto (all'inizio e alla fine di "illumina lo schermo"): una nota bassa, una pausa brevissima e una alta, come "eeh... ciù!"
+const int   SIRIO_STARNUTO_NUMERO_NOTE = 3;   // quante note ha lo starnuto (devono corrispondere agli elenchi qui sotto)
+const float SIRIO_STARNUTO_NOTE_HZ[SIRIO_STARNUTO_NUMERO_NOTE] =      // altezza di ogni nota in Hz (0 = silenzio; più basso = più grave)
+  { 146.83, 0, 587.33 };                      // re basso, pausa, re due ottave sopra
+const uint16_t SIRIO_STARNUTO_DURATE_MS[SIRIO_STARNUTO_NUMERO_NOTE] = // durata di ogni nota in ms
+  { 350, 60, 120 };
+// Carezza durante "illumina lo schermo": piccoli suoni bassi e l'alone si allarga (poi resta così fino alla fine)
+const float SIRIO_ALONE_CAREZZA_SCHERMO = 0.9;   // quanta parte dello schermo copre l'alone dopo la carezza (0.9 = 90% della superficie, raggio circa 148 px)
+const float SIRIO_ALONE_CAREZZA_CRESCITA_S = 1.0; // secondi in cui l'alone si allarga dopo la carezza (più alto = più lento)
+const uint32_t SIRIO_CAREZZA_SUONO_OGNI_MS = 300; // finché la si accarezza, un piccolo suono ogni tanti ms (più basso = più fitti)
+const uint16_t SIRIO_CAREZZA_DURATA_MS = 90;     // durata di ogni piccolo suono, in ms
+const int   SIRIO_CAREZZA_NUMERO_NOTE = 2;       // quante note si alternano (devono corrispondere all'elenco qui sotto)
+const float SIRIO_CAREZZA_NOTE_HZ[SIRIO_CAREZZA_NUMERO_NOTE] =   // le note dei piccoli suoni, in Hz, suonate a turno (più basso = più grave)
+  { 164.81, 146.83 };                         // mi e re bassi
+const float SIRIO_PARTENZA_TOLLERANZA = 0.02; // non va tarato: l'animazione parte solo se la stella è tornata (quasi) alla grandezza normale
+
 // Stato MALATA (in decadenza): sotto MALATA_SOGLIA_ENTRATA lo schermo diventa rosso e la stella nera lampeggia affannata;
 // si guarisce solo quando la salute torna a MALATA_SOGLIA_USCITA (in mezzo resta malata anche se migliora). I colori sono in colori.h.
 const float MALATA_SOGLIA_ENTRATA = 20;         // salute (0-100) sotto la quale si ammala (più alto = si ammala prima)
