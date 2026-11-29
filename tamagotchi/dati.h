@@ -200,6 +200,11 @@ bool malataAccesa = true;                 // nel lampeggio affannoso: la stella 
 uint32_t malataProssimoLampoMs = 0;       // a che ora il lampeggio cambia (da acceso a spento o viceversa)
 uint32_t statoCasualeMalata = MALATA_SEME;   // numeri "casuali" ripetibili per il ritmo dei lampi
 
+// Stato proprio di Sirio: alone di luce di "illumina lo schermo" (lo scrive logica_sirio.ino, lo disegna disegno_alone_sirio.ino)
+float aloneSirioRaggio = 0;               // raggio dell'alone, in px (dove la luce finisce di sfumare nel nero)
+float aloneSirioLuce = 0;                 // quanto è acceso l'alone (0 = spento, 1 = al massimo)
+uint16_t aloneSirioColore = 0;            // colore della luce al centro dell'alone
+
 // Stato proprio di Vega: giro come una trottola, scivolata e scia (logica_vega.ino)
 uint32_t prossimaVegaMs = 0;              // a che ora può partire la prossima animazione
 bool vegaAttiva = false;                  // è in corso l'animazione

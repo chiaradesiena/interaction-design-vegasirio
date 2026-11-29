@@ -11,7 +11,7 @@ const TipoAscolto  ASCOLTO_TIPO  = ASCOLTO_PALLINO;     // voce: la stella diven
 const TipoCrescita CRESCITA_TIPO = CRESCITA_TRATTI;     // carezza: cresce a tratti (CRESCITA_CONTINUA = come Vega)
 const TipoOrbita   ORBITA_TIPO   = ORBITA_OTTO;         // movimento: disegna un 8 (ORBITA_CASUALE = come Vega)
 const TipoFesta    FESTA_TIPO    = FESTA_SALTI_BORDO;   // energia al 100%: salti lungo il bordo (FESTA_RIMBALZI = come Vega)
-const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_NESSUNO;   // salute alta: nessuna animazione propria (PROPRIO_VEGA = come Vega)
+const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_SIRIO;   // salute alta: ogni tanto, da solo, fa una sua animazione (PROPRIO_VEGA = come Vega, PROPRIO_NESSUNO = niente)
 const TipoMusica   MUSICA_TIPO   = MUSICA_BRANO;        // Unisono: suona il brano di brano.h (MUSICA_RITMO = il vecchio ritmo qui sotto)
 const ParteBrano   BRANO_PARTE   = PARTE_BASSA;         // nel brano Sirio fa le note basse (PARTE_ALTA = come Vega)
 

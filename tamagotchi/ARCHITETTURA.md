@@ -14,7 +14,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 
 | Cosa | Dove |
 |---|---|
-| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
+| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
 | Aspetto base della stella | `aggiornaAspettoStella()` in `logica_stato.ino`: colore dalla salute, pulsazione, buco, lampeggio, tremolio, punte/vita/affilatura da config |
 | Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO`) |
 | Chi cambia schermata | `logica_menu.ino` (MENU), `logica_animazione_costellazione.ino`, `logica_unisono.ino` |
@@ -45,6 +45,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_stile.ino` | versione della stella con lo swipe verticale | `sensi.swipe` → `stileStella` (+ memoria) |
 | `logica_malata.ino` | stato MALATA: entrata, lampeggio affannoso, guarigione nel bianco | `bisogni.salute` → `malata`, `coloreFondo`, colori del cielo, `aspetto` |
 | `logica_vega.ino` | stato proprio di Vega (`STATO_PROPRIO_TIPO`): trottola, scivolata, scia | bisogni, festa, carezza → `statoProprio`, `vega*`, `scia*`, `aspetto` |
+| `logica_sirio.ino` | stato proprio di Sirio (`PROPRIO_SIRIO`): due animazioni scelte a caso (`AnimazioneSirio` in `tipi.h`). "Si guarda intorno" (molle `sirioX/Y`), sballottata con la scossa; "illumina lo schermo" (fasi a tempo, starnuto con `suona()`, alone; con la carezza, catturata in `fermaReazioniSirio()` prima di spegnerla, piccoli suoni e alone al 90%). Durante l'animazione `sirioOccupato()` blocca Unisono e costellazione (in "si guarda intorno" `aggiornaCieloSirio()` fa sparire e ritornare i puntini del cielo con `cieloFrazione`), `bloccaBisogniSirio()` tiene fermi i bisogni, `fermaReazioniSirio()` spegne crescita/tremolio/battito della carezza e pallino della voce. Variabili interne in testa al file | bisogni, carezza, scossa, voce, `movimentoX/Y` → `statoProprio`, `bisogni` (li rimette com'erano), `aspetto`, `aloneSirio*` |
 | `logica_costellazione.ino` | nuova stella con salute al 100%, cerchio, zoom | `bisogni`, orologio → `costellazioneStelle` (+ memoria), `aspettoPiccola` |
 | `logica_animazione_costellazione.ino` | i 10 s dell'animazione della stella nuova | → `anim*`, `aspetto`, `schermataCorrente` |
 | `logica_unisono.ino` | incontro, attesa, galassia, fine (socialità al 100%) | `stelleVicine`, `bisogni` → `galassia`, `aspettoUnisono`, `schermataCorrente` |
@@ -53,7 +54,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
 | `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
-| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino` | disegno delle rispettive parti | i dati del modulo logico corrispondente |
+| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
 | `schermate.ino` | compone le schermate | — |
 
 ## Configurazione (dove sta un numero)
@@ -66,7 +67,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_cielo.h` | schermo, punti del cielo, giroscopio, `SEGNO_ASSE_*`, elasticità, respiro, drag, conversioni |
 | `config_stella.h` | forma halftone, pulsazione, rotazione, stili con lo swipe, raggi (`RAGGI_SIRIO`, `RAGGI_VEGA`), buco |
 | `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia, `MOLTIPLICATORE_TEMPO` |
-| `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega), malata |
+| `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega, Sirio), malata |
 | `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
 | `config_menu.h` | menu, pagina della batteria, livelli del volume |
 | `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |

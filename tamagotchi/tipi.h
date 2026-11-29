@@ -127,7 +127,8 @@ enum TipoAscolto  { ASCOLTO_PALLINO, ASCOLTO_RAGGI };        // voce: la stella 
 enum TipoCrescita { CRESCITA_TRATTI, CRESCITA_CONTINUA };    // carezza: cresce a tratti / cresce di continuo
 enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: disegna un 8 / orbite casuali con profondità
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
-enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega)
+enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA, PROPRIO_SIRIO };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega) / si guarda intorno (Sirio)
+enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA };   // stato proprio di Sirio: "si guarda intorno" / "illumina lo schermo" (logica_sirio.ino)
 enum TipoMusica   { MUSICA_RITMO, MUSICA_BRANO };            // Unisono: il vecchio ritmo di 0 e 1 / il brano scritto in brano.h
 enum ParteBrano   { PARTE_ALTA, PARTE_BASSA };               // quale parte del brano suona la stella: le note alte (Vega) / le note basse (Sirio)
 
