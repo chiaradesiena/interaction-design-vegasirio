@@ -48,7 +48,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_costellazione.ino` | nuova stella con salute al 100%, cerchio, zoom | `bisogni`, orologio → `costellazioneStelle` (+ memoria), `aspettoPiccola` |
 | `logica_animazione_costellazione.ino` | i 10 s dell'animazione della stella nuova | → `anim*`, `aspetto`, `schermataCorrente` |
 | `logica_unisono.ino` | incontro, attesa, galassia, fine (socialità al 100%) | `stelleVicine`, `bisogni` → `galassia`, `aspettoUnisono`, `schermataCorrente` |
-| `logica_orchestra.ino` / `logica_brano.ino` | musica di Unisono (`MUSICA_TIPO`: ritmo / brano di `brano.h`) | galassia → `suona*`, luci delle stelle |
+| `logica_orchestra.ino` / `logica_trioon.ino` | musica di Unisono (`MUSICA_TIPO`: ritmo / Trioon I; partenza comune con `startSong()`) | galassia → `suona*`, luci delle stelle |
 | `logica_menu.ino` | menu (volume, numero di stelle) e pagina della batteria | `sensi` → `menu*`, `volumeLivello`, `schermataCorrente` |
 | `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
@@ -70,9 +70,9 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
 | `config_menu.h` | menu, pagina della batteria, livelli del volume |
 | `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |
-| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, brano |
+| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, Trioon |
 | `colori.h` | `rgb()` e palette (anche i colori della malata) |
-| `brano.h` | lo spartito di Unisono |
+| `vega_song.h` / `sirio_song.h` | lo spartito di Unisono (Trioon I, dal MIDI: non si modificano) |
 
 ## Ricette
 

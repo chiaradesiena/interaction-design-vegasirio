@@ -128,16 +128,7 @@ enum TipoCrescita { CRESCITA_TRATTI, CRESCITA_CONTINUA };    // carezza: cresce 
 enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: disegna un 8 / orbite casuali con profondità
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
 enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega)
-enum TipoMusica   { MUSICA_RITMO, MUSICA_BRANO };            // Unisono: il vecchio ritmo di 0 e 1 / il brano scritto in brano.h
-enum ParteBrano   { PARTE_ALTA, PARTE_BASSA };               // quale parte del brano suona la stella: le note alte (Vega) / le note basse (Sirio)
-
-// Una nota del brano di Unisono (le tabelle sono in brano.h)
-struct NotaBrano {
-  uint32_t inizioMs;     // quando parte, in ms dall'inizio del brano
-  uint16_t durataMs;     // quanto dura, in ms
-  uint16_t hz;           // altezza, in Hz
-  uint8_t forza;         // quanto è forte nell'originale (0-100)
-};
+enum TipoMusica   { MUSICA_RITMO, MUSICA_TRIOON };           // Unisono: il vecchio ritmo di 0 e 1 / Trioon I (vega_song.h e sirio_song.h)
 
 // Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Si cambia con uno swipe verticale.
 enum StileStella { STILE_PUNTINI, STILE_FITTO, STILE_RAGGI, STILI_NUMERO };   // STILI_NUMERO = quante versioni ci sono (va sempre per ultimo)

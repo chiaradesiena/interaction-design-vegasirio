@@ -126,6 +126,7 @@ void aggiornaUnisono(uint32_t ora, float dt) {
     if ((int32_t)(ora - partenza) >= 0) {
       unisonoFase = UNISONO_ANIMAZIONE;
       unisonoAnimazioneMs = partenza;
+      startSong(partenza);                                          // la musica parte con la galassia, nello stesso istante su tutti (logica_trioon.ino)
       Serial.printf("unisono: galassia di %d stelle (attesa di %d ms)\n", numeroGalassia + 1, (int)(partenza - unisonoInizioMs));
     }
   } else if (unisonoFase == UNISONO_ANIMAZIONE && ora - unisonoAnimazioneMs >= (uint32_t)(UNISONO_DURATA_S * 1000)) {

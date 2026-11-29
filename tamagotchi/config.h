@@ -25,4 +25,5 @@
   #error "In personaggio.h non e' attiva nessuna stella: togli // davanti a una riga #define"
 #endif
 
-#include "brano.h"   // lo spartito della musica di Unisono (le due parti, per tutte e due le stelle)
+#include "vega_song.h"    // Trioon I, la parte di Vega (non si modifica: viene dal MIDI)
+#include "sirio_song.h"   // Trioon I, la parte di Sirio (servono tutte e due: una si suona, l'altra illumina le stelle)

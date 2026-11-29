@@ -50,6 +50,21 @@ void suonaSuCanale(float hz, uint32_t durataMs, int canale) {
   if ((int32_t)(fine - fineSuonoMs) > 0) fineSuonoMs = fine;   // il microfono aspetta la fine della nota più lunga
 }
 
+// Come suonaSuCanale(), ma con una forma d'onda scelta: una tabella di valori (0-255) che disegna una vibrazione
+// e si ripete. Cambia il timbro della nota: sinusoide = morbida, triangolare = più presente (serve a Trioon)
+void suonaOndaSuCanale(float hz, uint32_t durataMs, int canale, const uint8_t* onda, size_t lunghezza) {
+  if (micAttivo) {
+    CoreS3.Mic.end();
+    CoreS3.Speaker.begin();
+    micAttivo = false;
+    micHaDati = false;
+    volumeVoceLetto = 0;
+  }
+  CoreS3.Speaker.tone(hz, durataMs, canale, true, onda, lunghezza);
+  uint32_t fine = millis() + durataMs;
+  if ((int32_t)(fine - fineSuonoMs) > 0) fineSuonoMs = fine;   // il microfono aspetta la fine della nota più lunga
+}
+
 // Volume di un solo canale (0-255), rispetto al volume generale scelto nel menu
 void impostaVolumeCanale(int canale, uint8_t volume) {
   CoreS3.Speaker.setChannelVolume(canale, volume);

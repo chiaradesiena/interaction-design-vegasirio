@@ -1,5 +1,5 @@
 // =====================================================================
-//  CONFIGURAZIONE — UNISONO: radio, galassia, bracci, braccio di luce, orchestra, brano
+//  CONFIGURAZIONE — UNISONO: radio, galassia, bracci, braccio di luce, orchestra, Trioon
 //  Numeri da tarare, uguali per Sirio e Vega (quelli diversi stanno in config_sirio.h e config_vega.h).
 // =====================================================================
 #pragma once
@@ -17,7 +17,7 @@ const uint8_t UNISONO_CANALE_RADIO = 1;          // canale radio: deve essere ug
 const uint8_t UNISONO_VERSIONE_MESSAGGIO = 2;    // non va tarato: cambia solo se cambia la forma del messaggio (2 = con l'inizio dell'attesa, per partire insieme)
 
 // Unisono — lo stato: attesa di UNISONO_ATTESA_S, galassia per UNISONO_DURATA_S, poi socialità al 100% e pausa
-const float UNISONO_DURATA_S = 30;               // secondi di animazione della galassia (dopo l'attesa); il brano dura circa 26 s e deve starci dentro
+const float UNISONO_DURATA_S = 34;               // secondi di animazione della galassia (dopo l'attesa); Trioon dura circa 32,7 s e deve starci dentro (insieme a ORCHESTRA_FINE_PRIMA_S)
 const float UNISONO_PAUSA_DOPO_S = 300;          // secondi dopo la fine di Unisono prima di poterci rientrare (300 = 5 minuti; per le prove si può abbassare, es. 30)
 const float UNISONO_ARRIVO_S = 1.5;              // secondi che una stella impiega ad arrivare dal bordo al suo posto (e a ripartire alla fine)
 const float UNISONO_GRANDEZZA_PROPRIA = 0.5;     // grandezza della propria stella al centro, rispetto al normale (0.5 = metà)
@@ -59,9 +59,6 @@ const int   ORCHESTRA_PASSI = 32;                // non va tarato: caselle di un
 const uint32_t ORCHESTRA_PASSO_MS = 125;         // durata di una casella del ritmo, in ms (125 x 32 = una battuta di 4 s = un giro del braccio di luce; più alto = musica più lenta)
 const float ORCHESTRA_FINE_PRIMA_S = 1;          // l'orchestra smette tanti secondi prima della fine della galassia, mentre le stelle ripartono
 
-// Unisono — il brano (con MUSICA_TIPO = MUSICA_BRANO): ogni stella suona la sua parte di brano.h dall'inizio della galassia
-const int   BRANO_VOCI = 3;                      // non va tarato: quante note della propria parte possono suonare insieme (brano.h ne usa al massimo 3)
-const int   BRANO_CANALE_PRIMO = 2;              // non va tarato: primo canale dell'altoparlante per il brano (usa questo e i BRANO_VOCI - 1 dopo)
-const float BRANO_LEGATO = 0.92;                 // ogni nota suona per questa parte della sua durata (1 = note attaccate; più basso = note più staccate)
-const float BRANO_FORZA_MINIMA = 0.55;           // volume delle note più deboli rispetto alle più forti (0-1; 1 = tutte uguali, più basso = più differenza)
-const uint32_t BRANO_RITARDO_MS = 0;             // il brano parte tanti ms dopo l'inizio della galassia (più alto = parte più tardi)
+// Unisono — Trioon (con MUSICA_TIPO = MUSICA_TRIOON): ogni stella suona la sua parte (vega_song.h / sirio_song.h) dall'inizio della galassia,
+// con i volumi scritti nei file (uguali per le due stelle) e il timbro TRIOON_ONDA di config_sirio.h / config_vega.h
+const int   TRIOON_CANALE_GLITCH = 7;            // non va tarato: nei file del brano il canale 7 sono i "glitch" (colpi brevi); con questi le stelle non si illuminano

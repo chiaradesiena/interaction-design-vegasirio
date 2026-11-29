@@ -12,8 +12,7 @@ const TipoCrescita CRESCITA_TIPO = CRESCITA_CONTINUA;   // carezza: cresce di co
 const TipoOrbita   ORBITA_TIPO   = ORBITA_CASUALE;      // movimento: orbite casuali con profondità (ORBITA_OTTO = come Sirio)
 const TipoFesta    FESTA_TIPO    = FESTA_RIMBALZI;      // energia al 100%: rimbalzi fra alto e basso (FESTA_SALTI_BORDO = come Sirio)
 const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_VEGA;   // salute alta: ogni tanto gira su se stessa e scivola via con la scia (PROPRIO_NESSUNO = niente)
-const TipoMusica   MUSICA_TIPO   = MUSICA_BRANO;        // Unisono: suona il brano di brano.h (MUSICA_RITMO = il vecchio ritmo qui sotto)
-const ParteBrano   BRANO_PARTE   = PARTE_ALTA;          // nel brano Vega fa le note alte (PARTE_BASSA = come Sirio)
+const TipoMusica   MUSICA_TIPO   = MUSICA_TRIOON;       // Unisono: suona la parte di Vega di Trioon I (MUSICA_RITMO = il vecchio ritmo qui sotto)
 
 // Cielo
 const float MOTION_BLUR                = 0.2;   // lunghezza della scia (0 = niente scia, 2 = scia doppia)
@@ -91,4 +90,6 @@ const int   ORCHESTRA_NUMERO_NOTE = 8;          // quante note ha l'elenco qui s
 const float ORCHESTRA_NOTE_HZ[ORCHESTRA_NUMERO_NOTE] =   // altezza delle note in Hz (Vega: la, do, mi, re, sol acuti)
   { 880.00, 1046.50, 1318.51, 1174.66, 1567.98, 1318.51, 1174.66, 1046.50 };
 const uint16_t ORCHESTRA_DURATA_MS = 70;        // durata di ogni nota, in ms (più basso = note più secche)
-const uint8_t BRANO_VOLUME = 255;               // volume di Vega nel brano (0-255): è la melodia, quindi più forte di Sirio
+
+// Timbro di Vega in Trioon: sinusoide (morbida, "stellare"). I 16 valori (0-255) disegnano una vibrazione, che si ripete
+const uint8_t TRIOON_ONDA[16] = { 128, 177, 218, 245, 255, 245, 218, 177, 128,  79,  38,  11,   1,  11,  38,  79 };
