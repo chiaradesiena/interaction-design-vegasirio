@@ -66,7 +66,7 @@ void impostaVolumiOrchestra() {
 
 void ripristinaVolumiOrchestra() {
   impostaVolumeCanale(ORCHESTRA_CANALE_MIO, 255);
-  ripristinaVolumiBrano();
+  ripristinaVolumiTrioon();
 }
 
 // Ogni fotogramma durante Unisono: durante la galassia (tranne l'ultimo secondo) suona la casella del ritmo
@@ -76,7 +76,7 @@ void aggiornaOrchestra(uint32_t ora) {
   scegliDirettore();
   bool attiva = unisonoFase == UNISONO_ANIMAZIONE
                 && ora - unisonoAnimazioneMs < (uint32_t)((UNISONO_DURATA_S - ORCHESTRA_FINE_PRIMA_S) * 1000);
-  if (MUSICA_TIPO == MUSICA_BRANO) { aggiornaBrano(ora, attiva); return; }   // al posto del ritmo, il brano (logica_brano.ino)
+  if (MUSICA_TIPO == MUSICA_TRIOON) { aggiornaTrioon(ora, attiva); return; }   // al posto del ritmo, Trioon (logica_trioon.ino)
   if (!attiva) { orchestraUltimoPasso = -1; return; }
   int passo = (int)((tempoComune() / ORCHESTRA_PASSO_MS) % ORCHESTRA_PASSI);
   if (passo == orchestraUltimoPasso) return;
@@ -92,5 +92,5 @@ void azzeraOrchestra() {
   differenzaDirettoreMs = 0;
   sonoDirettore = true;
   impostaVolumiOrchestra();
-  azzeraBrano();
+  fermaSong();
 }

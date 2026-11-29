@@ -164,10 +164,11 @@ float luceMia = 0;                        // 1 = la propria stella ha appena suo
 int32_t differenzaDirettoreMs = 0;        // quanto l'orologio del direttore è avanti rispetto al nostro (0 = siamo noi il direttore)
 bool sonoDirettore = true;                // vero = è questa stella a dare il tempo
 
-// Brano di Unisono
-int branoProssimaMia = 0;                 // la prossima nota della propria parte da suonare
-int branoProssimaAltra = 0;               // la prossima nota dell'altra parte (non si suona: serve a illuminare l'altra stella)
-uint32_t branoFineVoceMs[BRANO_VOCI] = { 0 };   // quando finisce la nota di ogni voce (per scegliere una voce libera)
+// Trioon di Unisono
+int trioonProssimaMia = 0;                // la prossima nota della propria parte da suonare
+int trioonProssimaAltra = 0;              // la prossima nota dell'altra parte (non si suona: serve a illuminare le altre stelle)
+uint32_t trioonInizioMs = 0;              // l'istante comune in cui il brano è partito (lo dà startSong)
+bool trioonInCorso = false;               // vero = il brano sta suonando
 
 // Unisono
 FaseUnisono unisonoFase = UNISONO_NO;     // a che punto è Unisono
