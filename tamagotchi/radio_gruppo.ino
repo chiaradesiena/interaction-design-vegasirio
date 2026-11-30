@@ -100,11 +100,12 @@ int idsNelGruppo(uint8_t* ids, int quanti) {
   return n;
 }
 
-// C'è un id più basso fra le stelle vive del gruppo? Non serve votare: ognuna guarda la sua tabella
+// C'è un id più basso fra le stelle vive del gruppo? Non serve votare: ognuna guarda la sua tabella.
+// Le board TestSincronia non contano: non sanno tenere l'orologio delle stelle
 bool sonoIlPiuBassoDelGruppo() {
   uint32_t ora = millis();
   for (int id = 1; id < gruppoMioId; id++)
-    if (gruppoSessioneDi[id] == gruppoSessione && gruppoVivaMs[id] && ora - gruppoVivaMs[id] < GRUPPO_SILENZIO_ELEZIONE_MS) return false;
+    if (!gruppoAspettoDi[id].test && gruppoSessioneDi[id] == gruppoSessione && gruppoVivaMs[id] && ora - gruppoVivaMs[id] < GRUPPO_SILENZIO_ELEZIONE_MS) return false;
   return true;
 }
 
@@ -198,6 +199,7 @@ void inviaFineGruppo(uint8_t motivo) {
   intestazioneGruppo(f.h, 4);
   f.sessione = gruppoSessione; f.motivo = motivo;
   for (int i = 0; i < 3; i++) inviaGruppo(&f, sizeof(f));
+  inviaFineTest(motivo);                           // anche le board TestSincronia (radio_testsincronia.ino)
 }
 
 // ---------------------------------------------------------------- inviti, entrate e uscite
@@ -253,6 +255,7 @@ void entraNelGruppo(const SyncGruppo& s, double arrivoMs) {
 void iniziaMusicaGruppo() {
   gruppoDurataS = (uint16_t)GRUPPO_DURATA_S;
   gruppoInizioMusicaMs = oraGruppoMs() + GRUPPO_PARTENZA_MS;
+  gruppoInizioMusicaMs = allineaInizioAlleBattute(gruppoInizioMusicaMs);   // a battute intere per le board TestSincronia (radio_testsincronia.ino)
   gruppoScarto = 0; gruppoUltimoErrore = 0; gruppoUltimoHop = 0;
   gruppoUltimoPasso = passoGruppo();
   gruppoFase = GRUPPO_IN_CORSO;
@@ -444,6 +447,7 @@ void aggiornaRadioGruppo() {
     inviaAnnuncioGruppo();
   }
   if (gruppoFase == GRUPPO_IN_CORSO) clicProvaGruppo();
+  aggiornaPonteTest(ora);                          // le board TestSincronia (radio_testsincronia.ino)
 }
 
 // ---------------------------------------------------------------- Monitor seriale

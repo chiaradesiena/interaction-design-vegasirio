@@ -60,6 +60,7 @@ void aggiungiStellaGalassia(const uint8_t* mac, const char* nome, uint16_t color
   s.posto = 1;                                   // arriva in fondo al braccio
   s.luce = 0;
   s.esplosa = false;
+  s.puntino = false;                             // stella vera; le board TestSincronia lo mettono a true in logica_unisono_gruppo.ino
   copiaRitmo(s.ritmo, ritmo);
   numeroGalassia++;
   Serial.printf("unisono: si aggiunge %s (%d stelle)\n", s.nome, numeroGalassia + 1);

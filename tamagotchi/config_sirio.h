@@ -30,7 +30,7 @@ const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 700;   // esplosione: ogni quan
 const bool ESPLOSIONE_PULSANTE_PROVA = true;   // TEMPORANEO, per le prove: true = da esplosa compare un cerchio al centro; toccandolo la stella rinasce (logica_prova_esplosione.ino)
 
 // Bisogni
-const float MOLTIPLICATORE_TEMPO = 20;         // velocità dei bisogni di Sirio: 1 = normale; 10 = dieci volte più veloci (20 = per le prove dell'esplosione; normale 0.5)
+const float MOLTIPLICATORE_TEMPO = 0.5;         // velocità dei bisogni di Sirio: 1 = normale; 10 = dieci volte più veloci (20 = per le prove dell'esplosione; normale 0.5)
 const float NUTRIMENTO_INIZIALE = 40;          // nutrimento all'accensione (0-100)
 const float SOCIALITA_INIZIALE = 51;           // socialità all'accensione (0-100)
 const float SOCIALITA_INTERVALLO_S = 24;        // ogni quanti secondi perde quei punti (Sirio: 24 s = più piano del nutrimento che usa 15 s; più basso = scende più in fretta)

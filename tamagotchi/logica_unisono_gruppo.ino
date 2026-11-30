@@ -34,7 +34,8 @@ void aggiungiStelleGruppo(uint32_t ora) {
     AspettoGruppo a = aspettoStellaGruppo(ids[k]);
     uint8_t mac[6] = { 0, 0, 0, 0, 0, ids[k] };   // qui non serve l'indirizzo vero: basta l'id
     gruppoIdGalassia[numeroGalassia] = ids[k];
-    aggiungiStellaGalassia(mac, a.sirio ? "Sirio" : "Vega", a.colore, a.punte, a.vita, a.affilatura, "", ora);
+    aggiungiStellaGalassia(mac, a.test ? "Test" : (a.sirio ? "Sirio" : "Vega"), a.colore, a.punte, a.vita, a.affilatura, "", ora);
+    if (a.test) galassia[numeroGalassia - 1].puntino = true;   // board TestSincronia: un puntino (disegno_puntino_test.ino)
   }
 }
 

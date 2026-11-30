@@ -72,7 +72,7 @@ const float SOLISTA_VOLUME_ALTRA = 1.0;          // volume della parte dell'altr
 const int   TRIOON_CANALE_GLITCH = 7;            // non va tarato: nei file del brano il canale 7 sono i "glitch" (colpi brevi); con questi le stelle non si illuminano
 
 // Unisono di gruppo — radio (radio_gruppo.ino): l'orologio comune di riferimenti/TestSincronia
-const int   GRUPPO_MINIMO = 2;                   // quante stelle servono (compresa chi invita) perché il gruppo parta (2 per le prove; il progetto ne prevede 3)
+const int   GRUPPO_MINIMO = 3;                   // quante board servono (compresa chi invita, contando anche quelle con TestSincronia) perché il gruppo parta
 const float GRUPPO_ATTESA_MAX_S = 30;            // secondi di raccolta: se intanto non si arriva a GRUPPO_MINIMO, l'invito scade
 const float GRUPPO_DURATA_S = 60;                // secondi di musica del gruppo (la specifica dice 180)
 const float GRUPPO_RIPOSO_S = 30;                // secondi dopo la fine in cui non si invita e non si accetta
@@ -98,13 +98,25 @@ const float GRUPPO_CLIC_HZ = 880;                // nota del clic di prova sui b
 const float GRUPPO_CLIC_ACUTO_HZ = 1760;         // nota del clic sul primo battito della battuta
 const uint32_t GRUPPO_CLIC_MS = 40;              // durata del clic di prova, in ms
 
+// Unisono di gruppo — ponte verso le board con TestSincronia (radio_testsincronia.ino): parlano un'altra "lingua" radio,
+// e la stella che tiene l'orologio parla anche quella. Le board TestSincronia libere entrano da sole appena sentono l'orologio
+const bool  PONTE_TEST_ACCESO = true;            // false = la stella non parla con le board TestSincronia (il gruppo è fatto solo di stelle)
+const int   PONTE_BATTITI_PER_BATTUTA = 4;       // non va tarato: TestSincronia fa il lampo giallo ogni 4 battiti; la musica parte a battute intere, così i lampi cadono a tempo
+const uint16_t PONTE_FIRMA = 0xC7EA;             // non va tarato: la firma dei pacchetti di TestSincronia (MAGIC nel suo codice)
+const uint8_t PONTE_VERSIONE = 1;                // non va tarato: la versione del protocollo di TestSincronia
+const uint8_t PONTE_SPECIE_STELLA = 1;           // non va tarato: le stelle si firmano "specie 1" (TestSincronia usa 0), così fra stelle non si scambiano per board TestSincronia
+const uint8_t PONTE_TONICA = 60;                // non va tarato: nota di base scritta nell'orologio (60 = Do; TestSincronia la riceve ma non la usa)
+const int   PUNTINO_TEST_RAGGIO_PX = 3;          // raggio del puntino di una board TestSincronia nella galassia, in px (più alto = puntino più grande)
+const float PUNTINO_TEST_LUCE = 0.55;            // luminosità del puntino quando non suona (0-1; più basso = più spento)
+const float PUNTINO_TEST_CRESCITA = 0.8;         // quanto si gonfia il puntino quando suona la sua nota (0 = non cambia, 1 = raggio doppio)
+
 // Unisono di gruppo — invito sulla stella (logica_invito_gruppo.ino): in basso compare "Accettare l'invito?", un tocco sulla stella accetta
 const float INVITO_TOCCO_MARGINE = 1.3;          // zona sensibile al tocco rispetto al raggio della stella (1 = solo la stella, più alto = più facile)
 const int   INVITO_TESTO_Y = 222;                // px dal bordo alto, altezza della scritta (ferma in basso; lo schermo è alto 240)
 const int   INVITO_TESTO_GRANDEZZA = 1;          // grandezza della scritta (1 = piccola, 2 = doppia)
 
 // Unisono di gruppo — melodia (logica_melodia_frigia.ino): scala frigia di Do. Le note della melodia passano da una stella
-// all'altra a turno (con 2 stelle: una nota a testa), e la stella che suona si illumina. Il tempo è GRUPPO_BPM.
+// all'altra: ogni nota va a una board estratta a sorte, e la board che suona si illumina. Il tempo è GRUPPO_BPM.
 const float SCALA_FRIGIA_HZ[7] = { 261.63, 277.18, 311.13, 349.23, 392.00, 415.30, 466.16 };   // Do, Re bemolle, Mi bemolle, Fa, Sol, La bemolle, Si bemolle (Hz, ottava centrale)
 // La melodia: un numero per nota, 0 = Do, 1 = Re bemolle ... 6 = Si bemolle, 7 = Do un'ottava sopra, 8 = Re bemolle sopra...; -1 = pausa.
 // Ogni numero dura MELODIA_PASSI_PER_NOTA passi; finita la melodia si ricomincia. Si può riscrivere liberamente (anche più lunga)
