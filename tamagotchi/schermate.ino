@@ -9,6 +9,7 @@ void schermataHome(M5Canvas& c) {
   disegnaSciaVega(c);                                // la scia di Vega, dietro alla stella (disegno_scia_vega.ino)
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
+  disegnaInvitoGruppo(c);                            // "Accettare l'invito?" sotto la stella, se arriva un invito (disegno_invito_gruppo.ino)
 }
 
 // Menu delle impostazioni: mentre entra o esce si vede ancora la stella dietro, poi solo il pannello
@@ -17,6 +18,13 @@ void schermataMenu(M5Canvas& c) {
   if (x0 > 0) schermataHome(c);
   disegnaMenu(c, x0);
   if (batteriaApertura.valore > 0.001f) disegnaBatteria(c, (int)((1.0f - batteriaApertura.valore) * LARGHEZZA));   // la pagina della batteria scorre sopra il menu
+}
+
+// Menu di sinistra (Unisono di gruppo): entra da sinistra; mentre entra o esce si vede ancora la stella dietro
+void schermataMenuSinistra(M5Canvas& c) {
+  int x0 = (int)((menuSinistraApertura.valore - 1.0f) * LARGHEZZA);
+  if (x0 < 0) schermataHome(c);
+  disegnaMenuSinistra(c, x0);
 }
 
 // Unisono: il cielo e la galassia delle stelle che si sono incontrate (la logica è in logica_unisono.ino)
