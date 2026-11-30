@@ -84,7 +84,7 @@ uint32_t costellazioneUltimaMs = 0;              // stessa cosa in millis(), se 
 bool costellazioneInQuestaAccensione = false;    // si è aggiunta una stella da quando la board è accesa
 float costellazioneTenutaS = 0;                  // secondi di fila con la salute al 100%
 float costellazioneAngolo = 0;                   // radianti, a che punto del giro è il cerchio delle stelle piccole
-float costellazioneVisibile = 1;                 // 1 = stelle piccole visibili, 0 = nascoste (durante la festa)
+float costellazioneVisibile = 1;                 // 1 = stelle piccole visibili, 0 = nascoste (durante la festa e lo stato proprio)
 AspettoStella aspettoPiccola;                    // aspetto delle stelle piccole (lo calcola la logica, lo usa il disegno)
 int costellazioneStelleMostrate = 1;             // quante stelle si disegnano (durante l'animazione la nuova arriva solo alla fine)
 float costellazioneZoom = -1;                  // grandezza della scena della costellazione, Sirio compreso (1 = normale; -1 = non ancora calcolata)
