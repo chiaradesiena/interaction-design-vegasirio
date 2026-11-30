@@ -130,7 +130,6 @@ enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di 
                       ESPLOSIONE_SPARITA,       // la stella non c'è più: resta solo lo sfondo, aspetta l'invito di Unisono
                       ESPLOSIONE_RINASCITA };   // dopo Unisono: prima il nucleo, poi i raggi
 
-enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO };
 enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
 
