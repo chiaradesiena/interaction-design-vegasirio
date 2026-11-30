@@ -119,7 +119,7 @@ enum FaseUnisono { UNISONO_NO,           // vita normale: la stella chiama e asp
                    UNISONO_ATTESA,       // incontrata una stella: per UNISONO_ATTESA_S si aspetta se ne arrivano altre
                    UNISONO_ANIMAZIONE }; // la galassia, per UNISONO_DURATA_S
 
-enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO };
+enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
 
 // Comportamenti che si possono scegliere in config_sirio.h / config_vega.h (e scambiare fra le due stelle)
@@ -142,3 +142,30 @@ struct CarattereRaggi {
   float lunghezza;       // lunghezza rispetto al raggio della stella
   float nucleo;          // grandezza del nucleo rispetto al centro della stella a puntini
 };
+
+// ---------------------------------------------------------------- Unisono di gruppo (radio_gruppo.ino)
+// A che punto è l'unisono di gruppo per questa stella
+enum FaseGruppo { GRUPPO_LIBERO,      // non è in nessun gruppo
+                  GRUPPO_RACCOLTA,    // ha invitato o accettato: si aspetta che ci siano almeno GRUPPO_MINIMO stelle
+                  GRUPPO_IN_CORSO };  // il gruppo suona, con l'orologio comune, fino alla fine della durata
+
+// I pacchetti del gruppo (come in riferimenti/TestSincronia). "packed": i campi stanno attaccati, senza byte
+// vuoti in mezzo, così la struct è esattamente il pacchetto che viaggia nella radio.
+// L'intestazione è uguale per tutti: id e seq insieme riconoscono un pacchetto già visto (anche se inoltrato)
+struct __attribute__((packed)) IntestazioneGruppo { uint16_t firma; uint8_t versione, tipo, id; uint16_t seq; };
+// ANNUNCIO: "ci sono, sono in questo gruppo e ho questo aspetto" (ogni secondo, solo da chi è in un gruppo).
+// L'aspetto serve a disegnare le altre stelle nella galassia; sirio = 1 per Sirio, 0 per Vega (serve ai raggi)
+struct __attribute__((packed)) AnnuncioGruppo { IntestazioneGruppo h; uint16_t sessione; uint16_t colore; uint8_t punte, sirio; float vita, affilatura; };
+
+// Come appare un'altra stella del gruppo (dall'ultimo annuncio)
+struct AspettoGruppo { uint16_t colore; uint8_t punte; bool sirio; float vita, affilatura; };
+// INVITO: "sto raccogliendo un gruppo, chi vuole venire?" (ogni secondo, dall'origine, durante la raccolta)
+struct __attribute__((packed)) InvitoGruppo { IntestazioneGruppo h; uint16_t sessione; uint8_t origine, stelle; };
+// SYNC: l'orologio comune. trascorso = ms passati dall'inizio della musica nell'orologio di chi lo manda
+// (negativo prima della partenza). hop = quante volte è stato inoltrato
+struct __attribute__((packed)) SyncGruppo { IntestazioneGruppo h; uint16_t sessione; uint8_t origine, hop; int32_t trascorso; uint16_t durataS; };
+// FINE: "il gruppo è finito" (motivo 1 = durata raggiunta, 2 = raccolta scaduta senza abbastanza stelle)
+struct __attribute__((packed)) FineGruppo { IntestazioneGruppo h; uint16_t sessione; uint8_t motivo; };
+
+// Un pacchetto arrivato, con l'istante d'arrivo in microsecondi e l'id di chi l'ha trasmesso
+struct ArrivoGruppo { uint8_t dati[24]; int lunghezza; int64_t tempoUs; uint8_t da; };

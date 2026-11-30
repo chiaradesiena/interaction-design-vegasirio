@@ -50,6 +50,7 @@ void aggiornaTastiMenu(uint32_t ora) {
 // Ogni fotogramma: guarda gli swipe e i tasti, muove la molla e decide quale schermata si vede.
 // La stella intanto continua a vivere (bisogni, cielo, suoni): il menu non la mette in pausa.
 void aggiornaMenu(uint32_t ora, float dt) {
+  if (menuSinistraAttivo()) return;                 // c'è davanti il menu di sinistra (logica_menu_sinistra.ino)
   if (!menuAperto && swipeVerso(-1) && tempoContinuoS <= MENU_IGNORA_DOPO_CAREZZA_S) {   // uno swipe alla fine di una carezza non apre il menu
     menuAperto = true;
     schermataCorrente = MENU;
@@ -82,4 +83,5 @@ void chiudiMenuSubito() {
   menuApertura = {0, 0};
   batteriaAperta = false;
   batteriaApertura = {0, 0};
+  chiudiMenuSinistraSubito();                       // anche il menu di sinistra (logica_menu_sinistra.ino)
 }

@@ -132,6 +132,10 @@ uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
 bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
 Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
 uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
+// Menu di sinistra (Unisono di gruppo, logica_menu_sinistra.ino)
+bool menuSinistraAperto = false;               // vero = il menu di sinistra deve stare sullo schermo (dopo lo swipe verso destra)
+Molla menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (elastico)
+uint32_t menuSinistraTastoMs = 0;              // quando è stato toccato il tasto "invito" (0 = non è illuminato)
 
 // Suoni
 int suonoNotaCorrente = -1;               // -1 = fermo, altrimenti numero della prossima nota
@@ -187,6 +191,14 @@ AspettoStella aspettoUnisono;             // la stella di questo dispositivo, al
 int unisonoCentroX = 0, unisonoCentroY = 0;   // dove sta, in px
 AspettoStella aspettiGalassia[UNISONO_MAX_STELLE];   // le altre stelle
 int galassiaX[UNISONO_MAX_STELLE], galassiaY[UNISONO_MAX_STELLE];   // dove stanno, in px
+
+// Unisono di gruppo (radio_gruppo.ino): lo leggono anche Unisono a due, menu e galassia
+FaseGruppo gruppoFase = GRUPPO_LIBERO;    // a che punto è il gruppo per questa stella
+bool gruppoSonoOrigine = false;           // vero = è questa stella a tenere l'orologio del gruppo
+uint16_t gruppoSessione = 0;              // numero del gruppo (lo sceglie a caso chi invita)
+double gruppoInizioMusicaMs = 0;          // quando parte (o è partita) la musica, nel proprio orologio, in ms con i decimali
+uint32_t gruppoRiposoFinoMs = 0;          // fino a quando dura il riposo dopo la fine (millis)
+bool gruppoAppenaFinito = false;          // vero per un giro di loop quando il gruppo finisce per la durata raggiunta
 
 // Stato malata (logica_malata.ino)
 bool malata = false;                      // la stella è malata (salute scesa sotto MALATA_SOGLIA_ENTRATA, non ancora tornata a MALATA_SOGLIA_USCITA)

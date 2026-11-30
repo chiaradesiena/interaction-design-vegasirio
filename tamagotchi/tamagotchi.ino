@@ -65,6 +65,7 @@ void loop() {
 
   leggiSensori();
   aggiornaRadio();
+  aggiornaRadioGruppo();   // Unisono di gruppo: inviti e orologio comune (radio_gruppo.ino)
   aggiornaStato();
 
   switch (schermataCorrente) {
@@ -72,6 +73,8 @@ void loop() {
     case ANIMAZIONE_COSTELLAZIONE: schermataAnimazioneCostellazione(tela); break;
     case MENU: schermataMenu(tela); break;
     case UNISONO: schermataUnisono(tela); break;
+    case UNISONO_GRUPPO: schermataUnisono(tela); break;   // stessa galassia, con le stelle del gruppo
+    case MENU_SINISTRA: schermataMenuSinistra(tela); break;
   }
   tela.pushSprite(0, 0);
 
@@ -95,6 +98,7 @@ void loop() {
     Serial.printf("malata %d   guarigione %.2f   uscita %d   rosso %.2f   bianco %.2f   (si ammala sotto %.0f, guarisce da %.0f)\n",
                   malata, malataGuarigione, malataInUscita, malataRosso, malataBianco, MALATA_SOGLIA_ENTRATA, MALATA_SOGLIA_USCITA);
     stampaRadio();
+    stampaGruppo();
     Serial.printf("stato proprio %d\n", statoProprio);
     if (STATO_PROPRIO_TIPO == PROPRIO_VEGA)
       Serial.printf("vega attiva %d   giro %.0f gradi   spostamento %.0f px   prossima fra %d s\n",
