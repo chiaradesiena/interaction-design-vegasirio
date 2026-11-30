@@ -25,8 +25,12 @@ const bool  STILE_FITTO_ATTIVO    = false;      // false = Sirio non ha la versi
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_SIRIO)
 const CarattereRaggi RAGGI_MIEI = RAGGI_SIRIO;  // i raggi di questa stella
+const float ESPLOSIONE_RAGGI_ALLUNGAMENTO = 2.0;   // salute a 0 (e durante l'esplosione): i raggi diventano tante volte più lunghi, così escono dal buco della fame (1 = come sempre; Sirio ha raggi corti)
+const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 700;   // esplosione: ogni quanti ms sparisce (e nella rinascita ricompare) un gruppo di 2-3 raggi (Sirio ne ha 21: circa 6 s; più basso = sparisce prima)
+const bool ESPLOSIONE_PULSANTE_PROVA = true;   // TEMPORANEO, per le prove: true = da esplosa compare un cerchio al centro; toccandolo la stella rinasce (logica_prova_esplosione.ino)
 
 // Bisogni
+const float MOLTIPLICATORE_TEMPO = 20;         // velocità dei bisogni di Sirio: 1 = normale; 10 = dieci volte più veloci (20 = per le prove dell'esplosione; normale 0.5)
 const float NUTRIMENTO_INIZIALE = 40;          // nutrimento all'accensione (0-100)
 const float SOCIALITA_INIZIALE = 51;           // socialità all'accensione (0-100)
 const float SOCIALITA_INTERVALLO_S = 24;        // ogni quanti secondi perde quei punti (Sirio: 24 s = più piano del nutrimento che usa 15 s; più basso = scende più in fretta)

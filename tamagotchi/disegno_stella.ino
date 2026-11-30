@@ -25,7 +25,7 @@ float densitaStella(float dx, float dy, const AspettoStella& a) {
 
 // Griglia di puntini: più il punto è dentro la stella, più il puntino è grande
 void disegnaStella(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
-  if (stileStella == STILE_RAGGI && a.passoGriglia <= 0) { disegnaStellaRaggi(c, cx, cy, a); return; }   // versione a raggi (disegno_raggi.ino), solo la stella grande
+  if ((stileStella == STILE_RAGGI || esplosioneInCorso()) && a.passoGriglia <= 0) { disegnaStellaRaggi(c, cx, cy, a); return; }   // versione a raggi (disegno_raggi.ino), solo la stella grande; durante l'esplosione sempre a raggi (logica_esplosione.ino)
   if (a.luminosita <= 0) return;                      // fase "spenta" del lampeggio: la stella non si vede
   if (!isfinite(a.raggio) || a.raggio <= 0) return;  // grandezza sbagliata (es. molla impazzita): meglio non disegnare che bloccarsi
   const int passoPrincipale = stileStella == STILE_FITTO ? FITTO_PASSO_GRIGLIA : STELLA_PASSO_GRIGLIA;   // versione a puntini fitti (swipe verso l'alto, logica_stile.ino)

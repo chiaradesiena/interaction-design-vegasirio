@@ -179,7 +179,7 @@ FaseUnisono unisonoFase = UNISONO_NO;     // a che punto è Unisono
 uint32_t unisonoInizioMs = 0;             // quando è iniziata l'attesa
 uint32_t unisonoAnimazioneMs = 0;         // quando è iniziata l'animazione della galassia
 uint32_t unisonoFineMs = 0;               // quando è finito l'ultimo Unisono (0 = mai, niente pausa)
-bool unisonoInvitata = false;             // per il futuro stato ESPLOSIONE: vero = la stella può entrare in Unisono anche senza salute
+bool unisonoInvitata = false;             // vero = la stella è esplosa e può entrare in Unisono anche senza salute e da malata (logica_esplosione.ino)
 StellaGalassia galassia[UNISONO_MAX_STELLE];   // le altre stelle della galassia
 int numeroGalassia = 0;                   // quante ce ne sono
 float unisonoAngolo = 0;                  // radianti, a che punto del giro è la galassia
@@ -192,6 +192,9 @@ int unisonoCentroX = 0, unisonoCentroY = 0;   // dove sta, in px
 AspettoStella aspettiGalassia[UNISONO_MAX_STELLE];   // le altre stelle
 int galassiaX[UNISONO_MAX_STELLE], galassiaY[UNISONO_MAX_STELLE];   // dove stanno, in px
 
+// Stato esplosione (logica_esplosione.ino)
+FaseEsplosione faseEsplosione = ESPLOSIONE_NO;   // a che punto è l'esplosione
+float esplosioneOndaPx = 0;                       // lampo bianco: fin dove arriva l'onda dal centro, in px (0 = nessuna onda)
 // Unisono di gruppo (radio_gruppo.ino): lo leggono anche Unisono a due, menu e galassia
 FaseGruppo gruppoFase = GRUPPO_LIBERO;    // a che punto è il gruppo per questa stella
 bool gruppoSonoOrigine = false;           // vero = è questa stella a tenere l'orologio del gruppo

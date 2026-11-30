@@ -5,6 +5,8 @@ Va aggiornata quando si aggiunge, toglie o rinomina un file, una schermata o un 
 
 ## Come gira
 
+`tamagotchi.ino`: `setup()` carica la memoria (`caricaStato`, `caricaMalata`, `caricaEsplosione`, `caricaStile`), calibra e avvia la radio.
+Ogni giro di `loop()`: **LEGGI** `leggiSensori()` + `aggiornaRadio()` → **AGGIORNA** `aggiornaStato()` → **DISEGNA** `switch (schermataCorrente)` → `tela.pushSprite`. Poi la diagnostica: le righe al secondo sul Monitor seriale, nel `loop` stesso.
 `tamagotchi.ino`: `setup()` carica la memoria (`caricaStato`, `caricaMalata`, `caricaStile`), calibra e avvia la radio.
 Ogni giro di `loop()`: **LEGGI** `leggiSensori()` + `aggiornaRadio()` + `aggiornaRadioGruppo()` → **AGGIORNA** `aggiornaStato()` → **DISEGNA** `switch (schermataCorrente)` → `tela.pushSprite`. Poi la diagnostica: le righe al secondo sul Monitor seriale, nel `loop` stesso.
 
@@ -14,11 +16,14 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 
 | Cosa | Dove |
 |---|---|
+| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata, esplosione). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
 | Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE`, `UNISONO` o `UNISONO_GRUPPO` gira solo quel modulo. |
 | Aspetto base della stella | `aggiornaAspettoStella()` in `logica_stato.ino`: colore dalla salute, pulsazione, buco, lampeggio, tremolio, punte/vita/affilatura da config |
 | Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO`; `UNISONO_GRUPPO` riusa `schermataUnisono`) |
 | Chi cambia schermata | `logica_menu.ino` (MENU), `logica_menu_sinistra.ino` (MENU_SINISTRA), `logica_animazione_costellazione.ino`, `logica_unisono.ino`, `logica_unisono_gruppo.ino` (UNISONO_GRUPPO) |
 | Comportamento diverso fra Sirio e Vega | enum `Tipo*` in `tipi.h` + costante `*_TIPO` in `config_sirio.h` / `config_vega.h` + `if`/`switch` sul tipo nel modulo |
+| Memoria permanente | `logica_memoria.ino` (oggetto `memoria`, `Preferences`, spazio "stella"). Chiavi: `bisogni` (tutta la struct `Bisogni` in blocco), `malata`, `esplosa`, `stile`, `cost_stelle`, `cost_ultima` |
+| Hardware | solo `sensori.ino` (scrive `Sensi sensi`; `suona`, `suonaSuCanale`, `impostaVolume*`) e `radio.ino` (ESP-NOW). Eccezioni rimaste: `setup()` chiama `CoreS3.Speaker.setVolume` |
 | Memoria permanente | `logica_memoria.ino` (oggetto `memoria`, `Preferences`, spazio "stella"). Chiavi: `bisogni` (tutta la struct `Bisogni` in blocco), `malata`, `stile`, `cost_stelle`, `cost_ultima` |
 | Hardware | solo `sensori.ino` (scrive `Sensi sensi`; `suona`, `suonaSuCanale`, `impostaVolume*`) e `radio.ino` (ESP-NOW; i pacchetti del gruppo passano da `riceviMessaggioUnisono` a `riceviPacchettoGruppo`). Eccezioni rimaste: `setup()` chiama `CoreS3.Speaker.setVolume` |
 
@@ -45,11 +50,14 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_suoni.ino` | richiamo della fame, melodia del pieno, battito della carezza | bisogni, carezza → `suona()` |
 | `logica_stile.ino` | versione della stella con lo swipe verticale | `sensi.swipe` → `stileStella` (+ memoria) |
 | `logica_malata.ino` | stato MALATA: entrata, lampeggio affannoso, guarigione nel bianco | `bisogni.salute` → `malata`, `coloreFondo`, colori del cielo, `aspetto` |
+| `logica_esplosione.ino` | stato ESPLOSIONE: salute a 0 per `ESPLOSIONE_ATTESA_S`, poi raggi che lampeggiano a caso e spariscono 2-3 alla volta, poi lampo bianco (onda dal centro in `disegno_esplosione.ino`, bianco pieno con `coloreFondo` e cielo) e resta solo lo sfondo nero col cielo (`cieloNeroEsplosione` copre il rosso della malata). Rinascita: da `ESPLOSIONE_SPARITA` mette `unisonoInvitata` (Unisono la accetta anche da malata; nella galassia il suo posto resta vuoto perché `aspetto.luminosita` è 0); quando parte la musica di Unisono `aggiornaUnisono` chiama `rinasciInUnisono` (durata = `durataBranoUnisono()` in `logica_trioon.ino`); `iniziaRinascita` mette i bisogni a `ESPLOSIONE_RINASCITA_BISOGNI`, finisce la malattia senza passaggio, costellazione a 1, poi `ESPLOSIONE_RINASCITA`: nucleo che ricresce (`nucleoEsplosioneScala`) e raggi che tornano 2-3 alla volta, finendo con la musica. Durante Unisono sulla board esplosa gira `aggiornaEsplosioneInUnisono` e `schermataUnisono` disegna solo la propria stella; niente musica (`aggiornaOrchestra`). `rinasciDopoUnisono` (tempi brevi) resta per il pulsante di prova e come riserva in `fineUnisono` (`FaseEsplosione` in `tipi.h`, `faseEsplosione` e `esplosioneOndaPx` in `dati.h`). Da esplosa `fermaReazioniEsplosione()` spegne carezza e voce, `bloccaBisogniEsplosione()` tiene fermi i bisogni, niente richiamo della fame, stelle piccole nascoste; chiave di memoria `esplosa`. Durante l'esplosione la propria stella si disegna sempre a raggi: `disegno_stella.ino` chiama `esplosioneInCorso()`, `disegno_raggi.ino` salta i raggi e il nucleo spenti (`raggioEsplosioneVisibile`, `nucleoEsplosioneVisibile`) | `bisogni.salute` → `faseEsplosione`, raggi accesi, `aspetto.luminosita` |
+| `logica_prova_esplosione.ino` | **TEMPORANEO** per le prove: con `ESPLOSIONE_PULSANTE_PROVA` (config di Sirio/Vega) da esplosa un cerchio al centro (`disegnaPulsanteProva` in `disegno_esplosione.ino`) fa rinascere la stella con `rinasciDopoUnisono` | `sensi` (clic) → rinascita |
 | `logica_vega.ino` | stato proprio di Vega (`STATO_PROPRIO_TIPO`): trottola, scivolata, scia | bisogni, festa, carezza → `statoProprio`, `vega*`, `scia*`, `aspetto` |
 | `logica_sirio.ino` | stato proprio di Sirio (`PROPRIO_SIRIO`): due animazioni scelte a caso (`AnimazioneSirio` in `tipi.h`). "Si guarda intorno" (molle `sirioX/Y`), sballottata con la scossa; "illumina lo schermo" (fasi a tempo, starnuto con `suona()`, alone; con la carezza, catturata in `fermaReazioniSirio()` prima di spegnerla, piccoli suoni e alone al 90%). Durante l'animazione `sirioOccupato()` blocca Unisono e costellazione, `bloccaBisogniSirio()` tiene fermi i bisogni, `fermaReazioniSirio()` spegne crescita/tremolio/battito della carezza e pallino della voce. Variabili interne in testa al file | bisogni, carezza, scossa, voce, `movimentoX/Y` → `statoProprio`, `bisogni` (li rimette com'erano), `aspetto`, `aloneSirio*` |
 | `logica_costellazione.ino` | nuova stella con salute al 100%, cerchio, zoom; le stelle piccole si nascondono (`costellazioneVisibile`) durante la festa e le animazioni dello stato proprio di Vega e Sirio | `bisogni`, orologio → `costellazioneStelle` (+ memoria), `aspettoPiccola` |
 | `logica_animazione_costellazione.ino` | i 10 s dell'animazione della stella nuova | → `anim*`, `aspetto`, `schermataCorrente` |
-| `logica_unisono.ino` | incontro, attesa, galassia, fine (socialità al 100%) | `stelleVicine`, `bisogni` → `galassia`, `aspettoUnisono`, `schermataCorrente` |
+| `logica_unisono.ino` | incontro, attesa, galassia, fine (socialità al 100%; poi `rinasciDopoUnisono` se la stella era esplosa) | `stelleVicine`, `bisogni` → `galassia`, `aspettoUnisono`, `schermataCorrente` |
+| `logica_unisono_solista.ino` / `disegno_orbita_solista.ino` | assolo di Unisono quando la compagna è esplosa (campo `esplosa` nel messaggio radio, versione 3): `unisonoSolista()` sceglie l'orbita al posto di bracci/luce/altre stelle in `disegnaGalassia`, e in `aggiornaTrioon` la stella suona anche la parte dell'altra; `compagnaAccettabile()` impedisce Unisono fra due esplose | `galassia[i].esplosa`, `unisonoInvitata` → orbita, musica |
 | `logica_orchestra.ino` / `logica_trioon.ino` | musica di Unisono (`MUSICA_TIPO`: ritmo / Trioon I; partenza comune con `startSong()`) | galassia → `suona*`, luci delle stelle |
 | `logica_menu.ino` | menu (volume, numero di stelle) e pagina della batteria | `sensi` → `menu*`, `volumeLivello`, `schermataCorrente` |
 | `radio_gruppo.ino` | Unisono di gruppo, radio e orologio comune (da `riferimenti/TestSincronia`): invito, accettazione, raccolta fino a `GRUPPO_MINIMO`, SYNC con inoltro ed elezione dell'origine, fine e riposo, uscita (`esciDalGruppo`), comandi seriali `invita`/`accetta`/`gruppo` | pacchetti radio → `gruppo*` |
@@ -61,6 +69,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
 | `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
+| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_esplosione.ino` (onda bianca, sopra a tutto), `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
 | `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_menu_sinistra.ino`, `disegno_invito_gruppo.ino`, `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
 | `schermate.ino` | compone le schermate | — |
 
@@ -73,11 +82,12 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_sirio.h`, `config_vega.h` | tutto ciò che è diverso fra le due stelle: `*_TIPO`, punte, scala, colori, note, costellazione, bisogni iniziali |
 | `config_cielo.h` | schermo, punti del cielo, giroscopio, `SEGNO_ASSE_*`, elasticità, respiro, drag, conversioni |
 | `config_stella.h` | forma halftone, pulsazione, rotazione, stili con lo swipe, raggi (`RAGGI_SIRIO`, `RAGGI_VEGA`), buco |
-| `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia, `MOLTIPLICATORE_TEMPO` |
-| `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega, Sirio), malata |
+| `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia (`MOLTIPLICATORE_TEMPO` è nei config di Sirio e Vega) |
+| `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega, Sirio), malata, esplosione (il passo dello spegnimento dei raggi è in `config_sirio.h`/`config_vega.h`) |
 | `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
 | `config_menu.h` | menu, pagina della batteria, livelli del volume, menu di sinistra (`MENU_INVITO_*`) |
 | `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |
+| `config_unisono.h` | radio, galassia, bracci, braccio di luce, assolo (`SOLISTA_*`), orchestra, Trioon |
 | `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, Trioon; Unisono di gruppo (`GRUPPO_*`, `INVITO_*`, scala e `MELODIA_*`) |
 | `colori.h` | `rgb()` e palette (anche i colori della malata) |
 | `vega_song.h` / `sirio_song.h` | lo spartito di Unisono (Trioon I, dal MIDI: non si modificano) |
@@ -87,7 +97,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 **Nuovo stato dell'automa o nuovo effetto sulla stella** (es. NOTTE, BRILLARE)
 1. Nuovo file `logica_<stato>.ino` con commento di testa (cosa fa, legge, scrive), con le sue variabili interne in testa al file.
 2. Costanti in `config_stati.h`; se è diverso fra Sirio e Vega, in `config_sirio.h`/`config_vega.h` (con un `*_TIPO` se cambia il comportamento).
-3. In `logica_stato.ino`: `aggiornaX(ora, dt)` prima di `aggiornaAspettoStella`, `applicaX()` dopo (attento all'ordine: l'ultimo `applica` vince; `applicaMalata` è in fondo apposta).
+3. In `logica_stato.ino`: `aggiornaX(ora, dt)` prima di `aggiornaAspettoStella`, `applicaX()` dopo (attento all'ordine: l'ultimo `applica` vince; `applicaMalata` e `applicaEsplosione` sono in fondo apposta).
 4. Se va ricordato da spenta: chiave nuova in `memoria` (vedi `logica_malata.ino`), non un campo in `Bisogni`.
 5. Se serve: variabili condivise in `dati.h`, una riga di diagnostica nel `loop`.
 

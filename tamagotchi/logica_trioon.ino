@@ -45,12 +45,23 @@ void aggiornaTrioon(uint32_t ora, bool attiva) {
     if (e.channel != TRIOON_CANALE_GLITCH) luceMia = 1;
   }
   bool altraSuona = false;
+  bool solista = unisonoSolista();               // l'altra è esplosa: questa stella suona anche la sua parte (logica_unisono_solista.ino)
   while (trioonProssimaAltra < TRIOON_ALTRA_NUMERO && TRIOON_ALTRA[trioonProssimaAltra].start_ms <= t) {
-    if (TRIOON_ALTRA[trioonProssimaAltra].channel != TRIOON_CANALE_GLITCH) altraSuona = true;
-    trioonProssimaAltra++;
+    const SongEvent& e = TRIOON_ALTRA[trioonProssimaAltra++];
+    if (e.channel != TRIOON_CANALE_GLITCH) altraSuona = true;
+    if (!solista) continue;
+    impostaVolumeCanale(e.channel, (uint8_t)(e.volume * SOLISTA_VOLUME_ALTRA));
+    suonaOndaSuCanale(e.freq_hz, e.dur_ms, e.channel, TRIOON_ONDA, sizeof(TRIOON_ONDA));
+    if (e.channel != TRIOON_CANALE_GLITCH) luceMia = 1;
   }
   if (altraSuona)
     for (int i = 0; i < numeroGalassia; i++) illuminaStellaGalassia(i);
+}
+
+// Quanto dura la musica di Unisono, in ms: con Trioon la parte più lunga delle due, col ritmo la galassia meno la fine
+uint32_t durataBranoUnisono() {
+  if (MUSICA_TIPO == MUSICA_TRIOON) return max(vega_song_length_ms, sirio_song_length_ms);
+  return (uint32_t)((UNISONO_DURATA_S - ORCHESTRA_FINE_PRIMA_S) * 1000);
 }
 
 // Alla fine di Unisono tutti gli 8 canali tornano a volume pieno, così gli altri suoni restano come prima

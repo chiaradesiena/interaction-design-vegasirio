@@ -139,3 +139,32 @@ const uint32_t MALATA_SEME = 777;               // cambia questo numero per aver
 const uint32_t MALATA_CALMO_ACCESO_MS = 1100;   // acceso quando è quasi guarita, in ms (più alto = lampeggio più calmo)
 const uint32_t MALATA_CALMO_SPENTO_MS = 700;    // spento quando è quasi guarita, in ms
 const float MALATA_GUARIGIONE_VELOCITA = 1;     // quanto in fretta lampeggio e rosso seguono la salute (più alto = più rapido, 1 = circa 2 secondi)
+
+// Stato ESPLOSIONE (in decadenza): se la salute resta a 0 per ESPLOSIONE_ATTESA_S la stella esplode (logica_esplosione.ino).
+// Prima tutti i raggi lampeggiano a caso e veloci, poi spariscono pochi alla volta finché resta solo lo sfondo.
+// Durante l'esplosione la stella si disegna sempre a raggi. Ogni quanto sparisce un gruppo: ESPLOSIONE_PASSO_SPEGNIMENTO_MS in config_sirio.h / config_vega.h
+const float ESPLOSIONE_SALUTE_ZERO = 0.5;       // salute (0-100) sotto la quale conta come 0 (il Monitor seriale la mostra già come 0)
+const float ESPLOSIONE_ATTESA_S = 60;           // quanti secondi deve restare a salute 0 prima di esplodere (più basso = esplode prima; per le prove anche 10)
+const float ESPLOSIONE_ALLUNGAMENTO_VELOCITA = 1;   // quanto in fretta i raggi si allungano quando la salute arriva a 0 (più alto = più rapido, 1 = circa 3 secondi); quanto si allungano: ESPLOSIONE_RAGGI_ALLUNGAMENTO in config_sirio.h / config_vega.h
+const uint32_t ESPLOSIONE_LAMPI_MS = 3000;      // quanto durano i lampi di tutti i raggi prima che comincino a sparire, in ms
+const uint32_t ESPLOSIONE_ACCESO_MIN_MS = 40;   // nei lampi: acceso più breve di un raggio, in ms (più basso = più nervoso)
+const uint32_t ESPLOSIONE_ACCESO_MAX_MS = 180;  // nei lampi: acceso più lungo, in ms
+const uint32_t ESPLOSIONE_SPENTO_MIN_MS = 30;   // nei lampi: spento più breve, in ms
+const uint32_t ESPLOSIONE_SPENTO_MAX_MS = 150;  // nei lampi: spento più lungo, in ms (più alto = la stella sembra più "bucata")
+const int ESPLOSIONE_RAGGI_PER_VOLTA_MIN = 2;   // quanti raggi spariscono insieme, al minimo
+const int ESPLOSIONE_RAGGI_PER_VOLTA_MAX = 3;   // quanti raggi spariscono insieme, al massimo
+// Lampo bianco quando sparisce l'ultimo raggio: un'onda bianca dal centro copre lo schermo, il bianco resta, poi torna lo sfondo
+const uint32_t ESPLOSIONE_ONDA_MS = 700;        // quanto ci mette l'onda bianca ad arrivare agli angoli, in ms (più basso = più improvvisa)
+const float ESPLOSIONE_BIANCO_BORDO_PX = 60;    // larghezza del bordo sfumato dell'onda, in px (più alto = dissolvenza più morbida; 0 = bordo netto)
+const float ESPLOSIONE_BIANCO_PASSO_PX = 6;     // ogni quanti px cambia la sfumatura del bordo (più basso = più liscia ma più lavoro per il disegno)
+const uint32_t ESPLOSIONE_BIANCO_TENUTA_MS = 1000;   // quanto resta tutto bianco, in ms
+const uint32_t ESPLOSIONE_BIANCO_RITORNO_MS = 500;   // durata del ritorno dal bianco allo sfondo di prima, in ms (0 = cambio netto)
+// Rinascita: da esplosa la stella accetta l'invito di Unisono di una stella vicina; alla fine di Unisono si ricostruisce
+const float ESPLOSIONE_RINASCITA_BISOGNI = 60;  // nutrimento, socialità ed energia (0-100) con cui rinasce (sotto MALATA_SOGLIA_ENTRATA si riammalerebbe subito)
+const uint32_t ESPLOSIONE_RINASCITA_NUCLEO_MS = 2000;   // col pulsante di prova: quanto ci mette il nucleo a ricrescere prima che tornino i raggi, in ms
+const float ESPLOSIONE_RINASCITA_NUCLEO_FRAZIONE = 0.25;  // in Unisono la rinascita dura quanto la musica dell'altra stella: il nucleo ne prende questa parte (0.25 = un quarto), i raggi il resto
+// (i raggi tornano 2-3 alla volta, ogni ESPLOSIONE_PASSO_SPEGNIMENTO_MS come quando sono spariti)
+const uint32_t ESPLOSIONE_SEME = 1312;
+// TEMPORANEO, solo per le prove: pulsante al centro per far rinascere la stella esplosa (si accende in config_sirio.h / config_vega.h)
+const float ESPLOSIONE_PULSANTE_RAGGIO_PX = 30; // grandezza del cerchio da toccare, in px (più alto = più facile da prendere)
+const float ESPLOSIONE_PULSANTE_LUCE = 0.5;     // luce del cerchio disegnato (0 = invisibile, 1 = bianco pieno)          // cambia questo numero per avere un'altra sequenza di lampi e di raggi che spariscono

@@ -25,8 +25,12 @@ const bool  STILE_FITTO_ATTIVO    = true;       // true = Vega ha anche la versi
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_VEGA)
 const CarattereRaggi RAGGI_MIEI = RAGGI_VEGA;   // i raggi di questa stella
+const float ESPLOSIONE_RAGGI_ALLUNGAMENTO = 1.6;   // salute a 0 (e durante l'esplosione): i raggi diventano tante volte più lunghi, così escono dal buco della fame (1 = come sempre)
+const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 200;   // esplosione: ogni quanti ms sparisce (e nella rinascita ricompare) un gruppo di 2-3 raggi (Vega ne ha 96: circa 8 s; più basso = sparisce prima)
+const bool ESPLOSIONE_PULSANTE_PROVA = true;   // TEMPORANEO, per le prove: true = da esplosa compare un cerchio al centro; toccandolo la stella rinasce (logica_prova_esplosione.ino)
 
 // Bisogni
+const float MOLTIPLICATORE_TEMPO = 0.5;        // velocità dei bisogni di Vega: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
 const float NUTRIMENTO_INIZIALE = 60;          // nutrimento all'accensione (0-100)
 const float SOCIALITA_INIZIALE = 100;           // socialità all'accensione (0-100)
 const float SOCIALITA_INTERVALLO_S = 9;         // ogni quanti secondi perde quei punti (Vega: 9 s = più in fretta del nutrimento che usa 15 s; più basso = scende più in fretta)
