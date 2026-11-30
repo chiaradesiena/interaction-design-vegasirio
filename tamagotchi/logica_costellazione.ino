@@ -74,14 +74,14 @@ int minutiAllaProssimaStella(uint32_t ora) {
   return (int)((COSTELLAZIONE_PAUSA_S - passati + 59) / 60);
 }
 
-// Il cerchio delle stelle piccole gira piano; durante la festa le stelle piccole spariscono (si rimpiccioliscono fino a zero)
-// e poi ricompaiono, così non si sovrappongono ai salti della stella principale.
+// Il cerchio delle stelle piccole gira piano; durante la festa e le animazioni dello stato proprio (Vega, Sirio)
+// le stelle piccole spariscono (si rimpiccioliscono fino a zero) e poi ricompaiono, così non si sovrappongono alla stella principale.
 // (Durante l'animazione della nuova stella non viene chiamata: il cerchio resta fermo e i due puntini neri combaciano con le stelle.)
 void aggiornaCerchioCostellazione(uint32_t ora, float dt) {
   costellazioneAngolo = fmodf(costellazioneAngolo + 2 * PI * dt / COSTELLAZIONE_GIRO_S, 2 * PI);
   if (schermataCorrente != ANIMAZIONE_COSTELLAZIONE) costellazioneStelleMostrate = costellazioneStelle;   // appena partita l'animazione la stella nuova non si vede ancora
   else costellazioneStelleMostrate = costellazioneStelle - 1;
-  float bersaglio = festaAttiva ? 0.0f : 1.0f;
+  float bersaglio = (festaAttiva || vegaAttiva || sirioOccupato()) ? 0.0f : 1.0f;   // nascoste anche durante lo stato proprio di Vega e Sirio
   float k = COSTELLAZIONE_VELOCITA_SPARIZIONE * dt;
   if (k > 1.0f) k = 1.0f;
   costellazioneVisibile += (bersaglio - costellazioneVisibile) * k;

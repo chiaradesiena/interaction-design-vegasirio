@@ -83,7 +83,6 @@ const float SIRIO_FUORI_MARGINE_PX = 30;      // quando esce, quanto va oltre il
 const float SIRIO_MOLLA_FREQUENZA = 1.6;      // rigidità del movimento (più alto = più rapido e scattante, più basso = più lento e morbido)
 const float SIRIO_MOLLA_SMORZAMENTO = 0.55;   // quanto rimbalza arrivando (1 = niente rimbalzo, più basso = più elastico e oscillante)
 const float SIRIO_FINE_TOLLERANZA_PX = 3;     // quanto vicina al suo posto deve essere per finire l'animazione, in px (più alto = finisce prima ma con un piccolo scatto)
-const float SIRIO_CIELO_SPARIZIONE_S = 0.6;  // secondi in cui i puntini del cielo spariscono all'inizio e ritornano alla fine (0 = di colpo; più alto = più lento)
 const float SIRIO_FINE_MAX_S = 2;             // secondi in più, al massimo, che si dà alla stella per fermarsi al suo posto dopo l'ultima tappa
 // Scossa durante "si guarda intorno": il percorso si interrompe e la stella viene sballottata, poi torna al suo posto
 const uint32_t SIRIO_SCOSSA_OGNI_MS = 120;    // ogni quanti ms la scossa dà una spinta (più basso = sballottata più spesso)

@@ -2,10 +2,11 @@
 //  LOGICA SIRIO — stato proprio di Sirio: con salute alta, ogni SIRIO_ATTESA_MIN_S-SIRIO_ATTESA_MAX_S secondi e da solo,
 //  Sirio fa una di due animazioni, scelta a caso:
 //  - "si guarda intorno": esce dallo schermo, sbuca dall'alto, esce, sbuca da un angolo, rientra dal basso e torna al suo posto,
-//    con un movimento elastico (molle), mentre i puntini del cielo spariscono. Se si scuote, viene sballottato e torna al posto.
+//    con un movimento elastico (molle); il cielo resta sempre acceso. Se si scuote, viene sballottato e torna al posto.
 //  - "illumina lo schermo": starnuto, lampeggio con un alone piccolo, quasi spento, poi un alone grande di luce sfumata, starnuto e fine.
 //    Se la si accarezza fa piccoli suoni bassi e l'alone si allarga fino a SIRIO_ALONE_CAREZZA_SCHERMO.
-//  Durante l'animazione: niente Unisono (la chiamata aspetta la fine), bisogni fermi, niente crescita/tremolio/battito
+//  Durante l'animazione: niente stelle della costellazione (si nascondono, logica_costellazione.ino), niente Unisono
+//  (la chiamata aspetta la fine), bisogni fermi, niente crescita/tremolio/battito
 //  della carezza e niente pallino della voce. Si sceglie con STATO_PROPRIO_TIPO.
 //  Legge bisogni, carezza, scossa, voce, orbita; scrive le sue variabili qui sotto, "aspetto" e l'alone (aloneSirio*, in dati.h).
 // =====================================================================
@@ -36,17 +37,6 @@ Bisogni sirioBisogni;                // i bisogni com'erano all'inizio dell'anim
 // Le altre parti del programma chiedono qui se Sirio è nel mezzo di un'animazione (Unisono e costellazione aspettano)
 bool sirioOccupato() {
   return sirioAttiva;
-}
-
-// Mentre Sirio "si guarda intorno" i puntini del cielo spariscono pian piano (se ne disegnano sempre meno, a caso)
-// e alla fine ritornano allo stesso modo. Usa cieloFrazione, la stessa del ritorno del cielo dopo la costellazione.
-void aggiornaCieloSirio(float dt) {
-  bool nascondi = sirioAttiva && sirioQuale == SIRIO_GUARDA;
-  if (!nascondi && cieloFrazione >= 1.0f) return;   // niente da fare: il cielo è tutto acceso
-  float passo = SIRIO_CIELO_SPARIZIONE_S > 0 ? dt / SIRIO_CIELO_SPARIZIONE_S : 1.0f;
-  cieloFrazione += nascondi ? -passo : passo;
-  if (cieloFrazione < 0) cieloFrazione = 0;
-  if (cieloFrazione > 1) cieloFrazione = 1;
 }
 
 // Sceglie a caso fra quanti secondi parte la prossima animazione (fra SIRIO_ATTESA_MIN_S e SIRIO_ATTESA_MAX_S)
@@ -190,7 +180,6 @@ void aggiornaSirio(uint32_t ora, float dt) {
   if (sirioAttiva && sirioQuale == SIRIO_GUARDA) aggiornaGuardaSirio(ora, dt);
   else if (sirioAttiva) aggiornaIlluminaSirio(ora, dt);
   aggiornaStarnutoSirio(ora);
-  aggiornaCieloSirio(dt);
 }
 
 // Fa partire lo "starnuto": una nota bassa e poi una alta (le note sono in SIRIO_STARNUTO_*)
