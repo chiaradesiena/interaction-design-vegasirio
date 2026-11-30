@@ -51,3 +51,14 @@ const int   VOLUME_NUMERO_LIVELLI = 10;
 const uint8_t VOLUME_LIVELLI[VOLUME_NUMERO_LIVELLI] = { 0, 28, 57, 85, 113, 142, 170, 198, 227, 255 };   // volume dell'altoparlante per ogni livello (0-255)
 const float VOLUME_NOTA_PROVA_HZ = 880;         // nota di prova a ogni tocco di + o - (più alto = più acuta)
 const uint16_t VOLUME_NOTA_PROVA_MS = 120;      // durata della nota di prova, in ms
+
+// Menu di sinistra (Unisono di gruppo): si apre con uno swipe verso destra, si chiude con uno verso sinistra.
+// Swipe, velocità, elasticità, puntini di fondo e lampo del tasto sono gli stessi del menu delle impostazioni (MENU_* qui sopra)
+const int   MENU_INVITO_TITOLO_Y = 30;          // px dal bordo alto, altezza della scritta "unisono di gruppo"
+const int   MENU_INVITO_X = 160;                // px dal bordo sinistro, centro del tasto "invito"
+const int   MENU_INVITO_Y = 115;                // px dal bordo alto, centro del tasto "invito"
+const int   MENU_INVITO_RAGGIO_PX = 42;         // grandezza del cerchio del tasto, in px
+const int   MENU_INVITO_AREA_PX = 55;           // zona sensibile attorno al centro del tasto, in px (più alto = più facile da toccare)
+const int   MENU_INVITO_ANELLO_PX = 8;          // px fra il tasto e il cerchio che compare quando l'invito è partito
+const int   MENU_INVITO_TESTO = 2;              // grandezza della scritta "invito" (1 = piccola, 2 = doppia)
+const int   MENU_INVITO_STATO_Y = 195;          // px dal bordo alto, altezza della riga sotto il tasto (es. "stelle 2 di 3")

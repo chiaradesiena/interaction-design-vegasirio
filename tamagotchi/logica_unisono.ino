@@ -11,6 +11,7 @@
 bool stellaDisponibile(uint32_t ora) {
   if (unisonoFase == UNISONO_ATTESA) return true;
   if (unisonoFase == UNISONO_ANIMAZIONE) return false;
+  if (gruppoFase != GRUPPO_LIBERO) return false;     // è in un Unisono di gruppo (radio_gruppo.ino)
   if (sirioOccupato()) return false;                 // Sirio finisce prima la sua animazione, poi entra (logica_sirio.ino)
   if ((malata || malataSfumatura > 0) && !unisonoInvitata) return false;   // da malata (o mentre sta ancora guarendo) niente Unisono (logica_malata.ino), salvo da esplosa (logica_esplosione.ino)
   if (bisogni.salute < UNISONO_SALUTE_MINIMA && !unisonoInvitata) return false;
@@ -147,6 +148,7 @@ void aggiornaUnisono(uint32_t ora, float dt) {
 
 // Quanto le stelle stanno "partendo" alla fine: 0 = ferme al loro posto, 1 = ripartite
 float partenzaGalassia(uint32_t ora) {
+  if (schermataCorrente == UNISONO_GRUPPO) return partenzaGalassiaGruppo();   // Unisono di gruppo (logica_unisono_gruppo.ino)
   if (unisonoFase != UNISONO_ANIMAZIONE) return 0.0f;
   float t = (ora - unisonoAnimazioneMs) / 1000.0f;
   return frazioneDolce(t, UNISONO_DURATA_S - UNISONO_ARRIVO_S, UNISONO_DURATA_S);

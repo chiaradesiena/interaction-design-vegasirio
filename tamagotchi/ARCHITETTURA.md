@@ -7,6 +7,8 @@ Va aggiornata quando si aggiunge, toglie o rinomina un file, una schermata o un 
 
 `tamagotchi.ino`: `setup()` carica la memoria (`caricaStato`, `caricaMalata`, `caricaEsplosione`, `caricaStile`), calibra e avvia la radio.
 Ogni giro di `loop()`: **LEGGI** `leggiSensori()` + `aggiornaRadio()` → **AGGIORNA** `aggiornaStato()` → **DISEGNA** `switch (schermataCorrente)` → `tela.pushSprite`. Poi la diagnostica: le righe al secondo sul Monitor seriale, nel `loop` stesso.
+`tamagotchi.ino`: `setup()` carica la memoria (`caricaStato`, `caricaMalata`, `caricaStile`), calibra e avvia la radio.
+Ogni giro di `loop()`: **LEGGI** `leggiSensori()` + `aggiornaRadio()` + `aggiornaRadioGruppo()` → **AGGIORNA** `aggiornaStato()` → **DISEGNA** `switch (schermataCorrente)` → `tela.pushSprite`. Poi la diagnostica: le righe al secondo sul Monitor seriale, nel `loop` stesso.
 
 Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno in `tipi.h`, le costanti nei `config_*.h`, le variabili condivise in `dati.h`: tutti inclusi in cima a `tamagotchi.ino`.
 
@@ -15,12 +17,15 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | Cosa | Dove |
 |---|---|
 | Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata, esplosione). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
+| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE`, `UNISONO` o `UNISONO_GRUPPO` gira solo quel modulo. |
 | Aspetto base della stella | `aggiornaAspettoStella()` in `logica_stato.ino`: colore dalla salute, pulsazione, buco, lampeggio, tremolio, punte/vita/affilatura da config |
-| Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO`) |
-| Chi cambia schermata | `logica_menu.ino` (MENU), `logica_animazione_costellazione.ino`, `logica_unisono.ino` |
+| Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO`; `UNISONO_GRUPPO` riusa `schermataUnisono`) |
+| Chi cambia schermata | `logica_menu.ino` (MENU), `logica_menu_sinistra.ino` (MENU_SINISTRA), `logica_animazione_costellazione.ino`, `logica_unisono.ino`, `logica_unisono_gruppo.ino` (UNISONO_GRUPPO) |
 | Comportamento diverso fra Sirio e Vega | enum `Tipo*` in `tipi.h` + costante `*_TIPO` in `config_sirio.h` / `config_vega.h` + `if`/`switch` sul tipo nel modulo |
 | Memoria permanente | `logica_memoria.ino` (oggetto `memoria`, `Preferences`, spazio "stella"). Chiavi: `bisogni` (tutta la struct `Bisogni` in blocco), `malata`, `esplosa`, `stile`, `cost_stelle`, `cost_ultima` |
 | Hardware | solo `sensori.ino` (scrive `Sensi sensi`; `suona`, `suonaSuCanale`, `impostaVolume*`) e `radio.ino` (ESP-NOW). Eccezioni rimaste: `setup()` chiama `CoreS3.Speaker.setVolume` |
+| Memoria permanente | `logica_memoria.ino` (oggetto `memoria`, `Preferences`, spazio "stella"). Chiavi: `bisogni` (tutta la struct `Bisogni` in blocco), `malata`, `stile`, `cost_stelle`, `cost_ultima` |
+| Hardware | solo `sensori.ino` (scrive `Sensi sensi`; `suona`, `suonaSuCanale`, `impostaVolume*`) e `radio.ino` (ESP-NOW; i pacchetti del gruppo passano da `riceviMessaggioUnisono` a `riceviPacchettoGruppo`). Eccezioni rimaste: `setup()` chiama `CoreS3.Speaker.setVolume` |
 
 ## Dati condivisi principali
 
@@ -28,6 +33,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 - `Bisogni bisogni` (`tipi.h`): `nutrimento, socialita, energia, umore, salute` (0–100). La scrive `logica_bisogni.ino`; `salute` oggi è la media di **3** bisogni (nutrimento, socialità, energia). **`umore` esiste ma nessuno lo aggiorna** (parte da `BISOGNO_MAX`). **Non aggiungere campi a `Bisogni`**: si salva in blocco con `putBytes` e, se cambia la dimensione, i valori già salvati sulla board non si caricano più. Per un valore nuovo da ricordare usa una chiave di memoria a parte.
 - `AspettoStella aspetto` (`tipi.h`): colore, raggio, punte, vita, affilatura, rotazione, spostamento, buco, luminosità, passo griglia, giro verticale. La scrive la logica, la legge solo il disegno. Uno stato nuovo cambia questi numeri; un campo nuovo si aggiunge solo se serve un effetto grafico che oggi non c'è (e allora va letto in `disegno_stella.ino` e `disegno_raggi.ino`).
 - `schermataCorrente`, `stileStella`, `festaAttiva`, `malata`, `statoProprio`, `costellazioneStelle`, `carezzando`/`tempoContinuoS`, `voceAttiva`, `scossaRecente`, `dragX/dragY`: in `dati.h`.
+- Unisono di gruppo: `gruppoFase` (`GRUPPO_LIBERO / RACCOLTA / IN_CORSO`), `gruppoSonoOrigine`, `gruppoSessione`, `gruppoInizioMusicaMs`, `gruppoRiposoFinoMs`, `gruppoAppenaFinito` in `dati.h`; le scrive solo `radio_gruppo.ino`. Le sue variabili interne (tabelle delle stelle, aspetto, coda) non si vedono dai file che vengono prima in ordine alfabetico: si leggono con `idsNelGruppo`, `stelleNelGruppo`, `aspettoStellaGruppo`, `mioIdGruppo`, `passoGruppo`, `residuoGruppoMs`, `invitoGruppoInArrivo`.
 
 ## Moduli
 
@@ -54,10 +60,17 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_unisono_solista.ino` / `disegno_orbita_solista.ino` | assolo di Unisono quando la compagna è esplosa (campo `esplosa` nel messaggio radio, versione 3): `unisonoSolista()` sceglie l'orbita al posto di bracci/luce/altre stelle in `disegnaGalassia`, e in `aggiornaTrioon` la stella suona anche la parte dell'altra; `compagnaAccettabile()` impedisce Unisono fra due esplose | `galassia[i].esplosa`, `unisonoInvitata` → orbita, musica |
 | `logica_orchestra.ino` / `logica_trioon.ino` | musica di Unisono (`MUSICA_TIPO`: ritmo / Trioon I; partenza comune con `startSong()`) | galassia → `suona*`, luci delle stelle |
 | `logica_menu.ino` | menu (volume, numero di stelle) e pagina della batteria | `sensi` → `menu*`, `volumeLivello`, `schermataCorrente` |
+| `radio_gruppo.ino` | Unisono di gruppo, radio e orologio comune (da `riferimenti/TestSincronia`): invito, accettazione, raccolta fino a `GRUPPO_MINIMO`, SYNC con inoltro ed elezione dell'origine, fine e riposo, uscita (`esciDalGruppo`), comandi seriali `invita`/`accetta`/`gruppo` | pacchetti radio → `gruppo*` |
+| `logica_menu_sinistra.ino` | menu di sinistra (swipe verso destra) col tasto "invito" | `sensi` → `menuSinistra*`, `schermataCorrente`, `invitaGruppo()` |
+| `logica_invito_gruppo.ino` | "Accettare l'invito?" in basso; un tocco sulla stella accetta | `sensi`, invito → `accettaInvitoGruppo()` |
+| `logica_uscita_gruppo.ino` | doppio tocco sulla stella (in attesa o nella galassia) = uscire dal gruppo | `sensi` → `esciDalGruppo()` |
+| `logica_unisono_gruppo.ino` | entrata nella galassia quando il gruppo parte, stelle del gruppo sui bracci, fine (socialità al 100% se arrivata alla fine) | `gruppoFase`, stelle del gruppo → `galassia`, `schermataCorrente`, `bisogni.socialita` |
+| `logica_melodia_frigia.ino` | melodia in Do frigio (`MELODIA_FRIGIA`), una nota a testa fra le stelle in ordine di id, dall'orologio comune | `passoGruppo()`, `idsNelGruppo()` → `suonaOndaSuCanale`, luci delle stelle |
 | `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
 | `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
 | `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_esplosione.ino` (onda bianca, sopra a tutto), `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
+| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_menu_sinistra.ino`, `disegno_invito_gruppo.ino`, `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
 | `schermate.ino` | compone le schermate | — |
 
 ## Configurazione (dove sta un numero)
@@ -72,9 +85,10 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia (`MOLTIPLICATORE_TEMPO` è nei config di Sirio e Vega) |
 | `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega, Sirio), malata, esplosione (il passo dello spegnimento dei raggi è in `config_sirio.h`/`config_vega.h`) |
 | `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
-| `config_menu.h` | menu, pagina della batteria, livelli del volume |
+| `config_menu.h` | menu, pagina della batteria, livelli del volume, menu di sinistra (`MENU_INVITO_*`) |
 | `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |
 | `config_unisono.h` | radio, galassia, bracci, braccio di luce, assolo (`SOLISTA_*`), orchestra, Trioon |
+| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, Trioon; Unisono di gruppo (`GRUPPO_*`, `INVITO_*`, scala e `MELODIA_*`) |
 | `colori.h` | `rgb()` e palette (anche i colori della malata) |
 | `vega_song.h` / `sirio_song.h` | lo spartito di Unisono (Trioon I, dal MIDI: non si modificano) |
 
