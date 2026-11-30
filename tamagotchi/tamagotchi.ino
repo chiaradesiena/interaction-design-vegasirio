@@ -37,6 +37,7 @@ void setup() {
   Serial.printf("personaggio: %s\n", NOME_PERSONAGGIO);
   caricaStato();
   caricaMalata();    // se era malata allo spegnimento, resta malata (logica_malata.ino)
+  caricaEsplosione();   // se era esplosa allo spegnimento, resta esplosa (logica_esplosione.ino)
   caricaStile();     // stella a puntini di sempre o puntini fitti, come l'ultima volta (logica_stile.ino)
 
   CoreS3.Display.setBrightness(LUMINOSITA_SCHERMO);
@@ -94,6 +95,7 @@ void loop() {
                   sensi.orologioOk, (unsigned)sensi.orologioS);
     Serial.printf("malata %d   guarigione %.2f   uscita %d   rosso %.2f   bianco %.2f   (si ammala sotto %.0f, guarisce da %.0f)\n",
                   malata, malataGuarigione, malataInUscita, malataRosso, malataBianco, MALATA_SOGLIA_ENTRATA, MALATA_SOGLIA_USCITA);
+    stampaEsplosione(millis());
     stampaRadio();
     Serial.printf("stato proprio %d\n", statoProprio);
     if (STATO_PROPRIO_TIPO == PROPRIO_VEGA)

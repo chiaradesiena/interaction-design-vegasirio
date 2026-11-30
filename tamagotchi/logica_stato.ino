@@ -34,18 +34,22 @@ void aggiornaStato() {
   aggiornaRespiroCielo(ora);
   aggiornaCarezza(ora, dt);
   fermaReazioniSirio();                              // durante l'animazione di Sirio la carezza non fa crescere la stella (logica_sirio.ino)
+  fermaReazioniEsplosione();                         // da esplosa i tocchi e la voce non fanno niente (logica_esplosione.ino)
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
   bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
+  bloccaBisogniEsplosione();                         // da esplosa i bisogni restano fermi (logica_esplosione.ino)
   aggiornaSalute();
   aggiornaCostellazione(ora, dt);
   controllaIncontroUnisono(ora);
   aggiornaLampeggio(ora);
   aggiornaMalata(ora, dt);                           // stato malata: fondo rosso, lampeggio affannoso, cielo rosso scuro (logica_malata.ino)
+  aggiornaEsplosione(ora, dt);                       // salute a 0 per un minuto: la stella esplode (logica_esplosione.ino)
+  controllaPulsanteProva(ora);                       // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)
   aggiornaBuco(dt);
   aggiornaColoreSalute(ora);
-  aggiornaSuonoNutrimento(ora);
+  if (!esplosioneInCorso()) aggiornaSuonoNutrimento(ora);   // da esplosa niente richiamo della fame (logica_esplosione.ino)
   aggiornaMelodiaPieno(ora);
   aggiornaSuonoCarezza(ora);
   aggiornaFesta(ora);
@@ -64,6 +68,7 @@ void aggiornaStato() {
   applicaSirio();
   applicaZoomCostellazione();                        // anche la stella principale rimpicciolisce con la scena
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
+  applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
   salvaStato(ora);
   suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0;   // il microfono aspetta finché c'è un suono

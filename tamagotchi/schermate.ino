@@ -9,6 +9,8 @@ void schermataHome(M5Canvas& c) {
   disegnaSciaVega(c);                                // la scia di Vega, dietro alla stella (disegno_scia_vega.ino)
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
+  disegnaOndaEsplosione(c);                          // l'onda bianca quando la stella è appena sparita (disegno_esplosione.ino)
+  disegnaPulsanteProva(c);                           // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)
 }
 
 // Menu delle impostazioni: mentre entra o esce si vede ancora la stella dietro, poi solo il pannello
@@ -23,6 +25,7 @@ void schermataMenu(M5Canvas& c) {
 void schermataUnisono(M5Canvas& c) {
   c.fillScreen(NERO);
   disegnaCielo(c, orientamento, orientamentoPrecedente);
+  if (unisonoInvitata) { disegnaStella(c, LARGHEZZA / 2, ALTEZZA / 2, aspetto); return; }   // da esplosa: solo la propria stella che rinasce (logica_esplosione.ino)
   disegnaGalassia(c);
 }
 

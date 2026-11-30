@@ -74,6 +74,7 @@ void ripristinaVolumiOrchestra() {
 void aggiornaOrchestra(uint32_t ora) {
   suonoInCorso = true;
   scegliDirettore();
+  if (unisonoInvitata) return;                   // da esplosa resta in silenzio: suona l'altra stella (logica_unisono_solista.ino)
   bool attiva = unisonoFase == UNISONO_ANIMAZIONE
                 && ora - unisonoAnimazioneMs < (uint32_t)((UNISONO_DURATA_S - ORCHESTRA_FINE_PRIMA_S) * 1000);
   if (MUSICA_TIPO == MUSICA_TRIOON) { aggiornaTrioon(ora, attiva); return; }   // al posto del ritmo, Trioon (logica_trioon.ino)

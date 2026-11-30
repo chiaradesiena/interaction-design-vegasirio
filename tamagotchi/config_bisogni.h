@@ -8,7 +8,7 @@
 const float BISOGNO_MAX = 100;                  // valore di un bisogno completamente soddisfatto
 const float NUTRIMENTO_DECADIMENTO = 1;         // quanti punti percentuali perde il nutrimento a ogni intervallo
 const float NUTRIMENTO_INTERVALLO_S = 15;       // ogni quanti secondi perde quei punti (1 punto ogni 15 s = da 100 a 0 in 1500 s, con MOLTIPLICATORE_TEMPO 0.5 circa 50 minuti)
-const float MOLTIPLICATORE_TEMPO = 0.5;           // velocità dei bisogni: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
+// MOLTIPLICATORE_TEMPO (velocità dei bisogni) è in config_sirio.h e config_vega.h: ogni stella ha il suo
 const float SALUTE_SOGLIE[4] = { 80, 60, 40, 20 };   // salute da qui in su: 80 = livello bianco, 60 = azzurro, 40 = giallo, 20 = arancione; sotto 20 = rosso
 const float SALUTE_DURATA_COLORE_MS = 1000;     // durata della sfumatura quando cambia il colore (0 = cambio netto)
 

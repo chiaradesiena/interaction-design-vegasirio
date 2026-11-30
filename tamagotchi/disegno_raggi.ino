@@ -8,6 +8,8 @@
 
 const int RAGGI_MAX = 128;                       // massimo di raggi che si disegnano (sicurezza, non serve cambiarlo)
 float raggiLarghezza = 1;                        // larghezza della stella vista mentre gira attorno all'asse verticale (Vega; 1 = di fronte)
+float raggiAllungamento = 1;                     // quante volte più lunghi si disegnano i raggi (1 = come sempre; più lunghi solo per la propria stella a salute 0)
+bool raggiDellEsplosione = false;                // vero mentre si disegna la propria stella durante l'esplosione: alcuni raggi sono spenti (logica_esplosione.ino)
 
 // Numero fra 0 e 1 sempre uguale per lo stesso raggio / puntino: così ogni raggio ha la sua lunghezza,
 // il suo spessore e i suoi "vuoti", ma sempre gli stessi (non tremano a caso a ogni fotogramma)
@@ -44,7 +46,11 @@ void disegnaNucleoRaggi(M5Canvas& c, int cx, int cy, float rNucleo, float rBuco,
 //  numeroPunte = dove i raggi sono più fitti;  buco = puntini tolti al centro;  luminosita 0 = spenta.
 // La propria stella: i suoi raggi (RAGGI_MIEI) e la sua larghezza fra le punte (STELLA_VITA)
 void disegnaStellaRaggi(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
+  raggiDellEsplosione = esplosioneInCorso();          // solo la propria stella esplode, le altre restano intere
+  raggiAllungamento = allungamentoRaggiEsplosione();  // a salute 0 i raggi si allungano (logica_esplosione.ino)
   disegnaStellaRaggiCon(c, cx, cy, a, RAGGI_MIEI, STELLA_VITA);
+  raggiDellEsplosione = false;
+  raggiAllungamento = 1;
 }
 
 // Una stella qualsiasi coi raggi di "carattere"; vitaNormale = la sua larghezza fra le punte quando sta bene (serve a capire quando diventa pallino)
@@ -55,6 +61,7 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
 
   float R = a.raggio * carattere.lunghezza;
   float rNucleo = a.raggio * a.vita * carattere.nucleo;
+  if (raggiDellEsplosione) rNucleo *= nucleoEsplosioneScala();   // rinascita: il nucleo ricresce (logica_esplosione.ino)
   float rBuco = a.buco * a.raggio;
   float apertura = constrain((1.0f - a.vita) / max(1.0f - vitaNormale, 0.01f), 0.0f, 1.0f);   // 0 = pallino: i raggi rientrano nel nucleo
   float tempoS = (millis() % 3600000UL) / 1000.0f;     // secondi (riparte ogni ora)
@@ -62,9 +69,10 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
   int punte = max(a.numeroPunte, 1);
   int n = constrain(carattere.numero, 1, RAGGI_MAX);
 
-  disegnaNucleoRaggi(c, cx, cy, rNucleo, rBuco, giro, a.colore);
+  if (!raggiDellEsplosione || nucleoEsplosioneVisibile()) disegnaNucleoRaggi(c, cx, cy, rNucleo, rBuco, giro, a.colore);
 
   for (int i = 0; i < n; i++) {
+    if (raggiDellEsplosione && !raggioEsplosioneVisibile(i)) continue;   // esplosione: raggio spento in questo momento
     // posizione: in cerchio, ma "tirata" verso le punte (più fitti lì, più radi fra una punta e l'altra)
     float t = i * 2 * PI / n;
     float angolo = giro + t - carattere.addensamento * sinf(punte * t) / punte;
@@ -73,7 +81,7 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
     // lunghezza: un po' diversa per ogni raggio, e respira col suo ritmo
     float periodoS = RAGGI_RESPIRO_PERIODO_MS / 1000.0f * (0.7f + 0.6f * casualeRaggio(i, 0, 1));
     float respiro = sinf(2 * PI * tempoS / periodoS + casualeRaggio(i, 0, 2) * 2 * PI);
-    float lunghezza = R * (1.0f - RAGGI_VARIAZIONE * casualeRaggio(i, 0, 3)) * (1.0f + RAGGI_RESPIRO_AMPIEZZA * respiro);
+    float lunghezza = R * (1.0f - RAGGI_VARIAZIONE * casualeRaggio(i, 0, 3)) * (1.0f + RAGGI_RESPIRO_AMPIEZZA * respiro) * raggiAllungamento;
     float fine = rNucleo + (lunghezza - rNucleo) * apertura;
 
     // spessore: ogni raggio ha da 1 a RAGGI_COLONNE_MAX colonne di puntini affiancate

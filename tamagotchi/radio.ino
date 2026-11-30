@@ -52,6 +52,7 @@ void riceviMessaggioUnisono(const esp_now_recv_info_t* info, const uint8_t* dati
     v.differenzaMs = (int32_t)(m.accesaDaMs - ora);   // il messaggio ci mette pochi ms ad arrivare: basta per andare a tempo
     memcpy(v.ritmo, m.ritmo, sizeof(v.ritmo));
     v.attesaDaMs = m.attesaDaMs;
+    v.esplosa = m.esplosa != 0;
     v.rssi = info->rx_ctrl->rssi;
     v.ultimoMs = ora;
     if (v.rssi >= UNISONO_RSSI_SOGLIA) {           // segnale forte: una conferma in più
@@ -111,6 +112,7 @@ void inviaRichiestaUnisono(uint32_t ora) {
   m.accesaDaMs = ora;
   copiaRitmo(m.ritmo, ORCHESTRA_RITMO);
   if (unisonoFase != UNISONO_NO) m.attesaDaMs = unisonoInizioMs == 0 ? 1 : unisonoInizioMs;   // 0 vorrebbe dire "non in Unisono"
+  m.esplosa = unisonoInvitata ? 1 : 0;           // esplosa: chi la invita suonerà da solo (logica_unisono_solista.ino)
   if (esp_now_send(INDIRIZZO_TUTTI, (const uint8_t*)&m, sizeof(m)) == ESP_OK) {
     messaggiInviati++;
     Serial.printf("radio: richiesta di unisono inviata (%u)\n", (unsigned)messaggiInviati);

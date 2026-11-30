@@ -12,7 +12,7 @@ bool stellaDisponibile(uint32_t ora) {
   if (unisonoFase == UNISONO_ATTESA) return true;
   if (unisonoFase == UNISONO_ANIMAZIONE) return false;
   if (sirioOccupato()) return false;                 // Sirio finisce prima la sua animazione, poi entra (logica_sirio.ino)
-  if (malata || malataSfumatura > 0) return false;   // da malata (o mentre sta ancora guarendo) niente Unisono (logica_malata.ino)
+  if ((malata || malataSfumatura > 0) && !unisonoInvitata) return false;   // da malata (o mentre sta ancora guarendo) niente Unisono (logica_malata.ino), salvo da esplosa (logica_esplosione.ino)
   if (bisogni.salute < UNISONO_SALUTE_MINIMA && !unisonoInvitata) return false;
   if (unisonoFineMs != 0 && ora - unisonoFineMs < (uint32_t)(UNISONO_PAUSA_DOPO_S * 1000)) return false;
   return schermataCorrente == HOME && !menuAperto && !festaAttiva;
@@ -23,7 +23,7 @@ bool stellaVeraPronta() {
   bool pronta = false;
   portENTER_CRITICAL(&lucchettoVicine);
   for (int i = 0; i < numeroStelleVicine; i++)
-    if (stellaVicinaConfermata(stelleVicine[i]) && stelleVicine[i].disponibile) pronta = true;
+    if (stellaVicinaConfermata(stelleVicine[i]) && stelleVicine[i].disponibile && compagnaAccettabile(stelleVicine[i])) pronta = true;
   portEXIT_CRITICAL(&lucchettoVicine);
   return pronta;
 }
@@ -58,6 +58,7 @@ void aggiungiStellaGalassia(const uint8_t* mac, const char* nome, uint16_t color
   s.arrivoMs = ora;
   s.posto = 1;                                   // arriva in fondo al braccio
   s.luce = 0;
+  s.esplosa = false;
   copiaRitmo(s.ritmo, ritmo);
   numeroGalassia++;
   Serial.printf("unisono: si aggiunge %s (%d stelle)\n", s.nome, numeroGalassia + 1);
@@ -72,23 +73,26 @@ void aggiungiStelleVere(uint32_t ora) {
   portEXIT_CRITICAL(&lucchettoVicine);
   for (int i = 0; i < n; i++) {
     const StellaVicina& v = copia[i];
-    if (!stellaVicinaConfermata(v) || !v.disponibile) continue;
+    if (!stellaVicinaConfermata(v) || !v.disponibile || !compagnaAccettabile(v)) continue;
     bool giaDentro = false;
     for (int j = 0; j < numeroGalassia; j++)
       if (memcmp(galassia[j].mac, v.mac, 6) == 0) giaDentro = true;
-    if (!giaDentro) aggiungiStellaGalassia(v.mac, v.nome, v.colore, v.punte, v.vita, v.affilatura, v.ritmo, ora);
+    if (giaDentro) continue;
+    aggiungiStellaGalassia(v.mac, v.nome, v.colore, v.punte, v.vita, v.affilatura, v.ritmo, ora);
+    if (numeroGalassia > 0 && memcmp(galassia[numeroGalassia - 1].mac, v.mac, 6) == 0) galassia[numeroGalassia - 1].esplosa = v.esplosa;   // logica_unisono_solista.ino
   }
 }
 
 // Fine di Unisono: socialità al 100%, si torna alla schermata normale e parte la pausa
 void fineUnisono(uint32_t ora) {
-  bisogni.socialita = BISOGNO_MAX;
+  if (!unisonoInvitata) bisogni.socialita = BISOGNO_MAX;   // da esplosa resta al valore della rinascita (logica_esplosione.ino)
   unisonoFase = UNISONO_NO;
   unisonoFineMs = ora == 0 ? 1 : ora;
   unisonoInvitata = false;
   ripristinaVolumiOrchestra();
   schermataCorrente = HOME;
   Serial.println("unisono: finito, socialita al 100%");
+  rinasciDopoUnisono(ora);                       // se era esplosa, rinasce (logica_esplosione.ino)
 }
 
 // Quando parte la galassia: UNISONO_ATTESA_S dopo l'attesa iniziata per ultima fra questa stella e le stelle vere
@@ -128,6 +132,7 @@ void aggiornaUnisono(uint32_t ora, float dt) {
       unisonoFase = UNISONO_ANIMAZIONE;
       unisonoAnimazioneMs = partenza;
       startSong(partenza);                                          // la musica parte con la galassia, nello stesso istante su tutti (logica_trioon.ino)
+      rinasciInUnisono(partenza, durataBranoUnisono());             // da esplosa: si ricostruisce mentre l'altra suona (logica_esplosione.ino)
       Serial.printf("unisono: galassia di %d stelle (attesa di %d ms)\n", numeroGalassia + 1, (int)(partenza - unisonoInizioMs));
     }
   } else if (unisonoFase == UNISONO_ANIMAZIONE && ora - unisonoAnimazioneMs >= (uint32_t)(UNISONO_DURATA_S * 1000)) {
@@ -137,6 +142,7 @@ void aggiornaUnisono(uint32_t ora, float dt) {
   calcolaGalassia(ora, dt);
   aggiornaLuceGalassia(ora, dt);
   aggiornaOrchestra(ora);
+  aggiornaEsplosioneInUnisono(ora, dt);                             // da esplosa: la sua rinascita (logica_esplosione.ino)
 }
 
 // Quanto le stelle stanno "partendo" alla fine: 0 = ferme al loro posto, 1 = ripartite

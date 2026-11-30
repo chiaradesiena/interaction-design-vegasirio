@@ -82,6 +82,7 @@ struct __attribute__((packed)) MessaggioUnisono {
   uint32_t accesaDaMs;   // da quanti ms è accesa: il suo orologio, per andare a tempo col "direttore"
   char ritmo[32];        // il suo ritmo di 0 e 1 (lungo ORCHESTRA_PASSI = 32), così le altre la illuminano a tempo
   uint32_t attesaDaMs;   // quando (sul suo orologio) è iniziata la sua attesa di Unisono (0 = non è in Unisono): serve a partire insieme
+  uint8_t esplosa;       // 1 = la stella è esplosa e aspetta l'invito per rinascere (logica_esplosione.ino)
 };
 
 // Una stella vicina sentita dalla radio
@@ -99,6 +100,7 @@ struct StellaVicina {
   int32_t differenzaMs;  // quanto il suo orologio è avanti rispetto al nostro, in ms
   char ritmo[32];        // il suo ritmo di 0 e 1
   uint32_t attesaDaMs;   // quando (sul suo orologio) è iniziata la sua attesa di Unisono (0 = non è in Unisono)
+  bool esplosa;          // è esplosa: con lei Unisono diventa l'assolo (logica_unisono_solista.ino)
 };
 
 // Una stella della galassia di Unisono (sentita dalla radio)
@@ -112,12 +114,21 @@ struct StellaGalassia {
   float posto;           // dove sta adesso lungo il suo braccio (0 = inizio, 1 = la stella più lontana); si sposta piano quando ne arriva un'altra
   float luce;            // 1 = appena illuminata (suona, o ci passa il braccio di luce), 0 = normale
   char ritmo[32];        // il suo ritmo di 0 e 1
+  bool esplosa;          // è esplosa: non si disegna e la propria stella suona da sola (logica_unisono_solista.ino)
 };
 
 // A che punto è Unisono
 enum FaseUnisono { UNISONO_NO,           // vita normale: la stella chiama e aspetta di incontrarne un'altra
                    UNISONO_ATTESA,       // incontrata una stella: per UNISONO_ATTESA_S si aspetta se ne arrivano altre
                    UNISONO_ANIMAZIONE }; // la galassia, per UNISONO_DURATA_S
+
+// A che punto è l'esplosione (logica_esplosione.ino)
+enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di attesa a salute 0)
+                      ESPLOSIONE_LAMPI,         // tutti i raggi si accendono e si spengono a caso, veloci
+                      ESPLOSIONE_SPEGNIMENTO,   // i raggi spariscono 2-3 alla volta
+                      ESPLOSIONE_LAMPO_BIANCO,  // l'onda bianca dal centro, il bianco fermo e il ritorno dello sfondo
+                      ESPLOSIONE_SPARITA,       // la stella non c'è più: resta solo lo sfondo, aspetta l'invito di Unisono
+                      ESPLOSIONE_RINASCITA };   // dopo Unisono: prima il nucleo, poi i raggi
 
 enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO };
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
