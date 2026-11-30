@@ -115,6 +115,7 @@ struct StellaGalassia {
   float luce;            // 1 = appena illuminata (suona, o ci passa il braccio di luce), 0 = normale
   char ritmo[32];        // il suo ritmo di 0 e 1
   bool esplosa;          // è esplosa: non si disegna e la propria stella suona da sola (logica_unisono_solista.ino)
+  bool puntino;          // è una board con TestSincronia (Unisono di gruppo): si disegna come un puntino luminoso
 };
 
 // A che punto è Unisono
@@ -169,7 +170,7 @@ struct __attribute__((packed)) IntestazioneGruppo { uint16_t firma; uint8_t vers
 struct __attribute__((packed)) AnnuncioGruppo { IntestazioneGruppo h; uint16_t sessione; uint16_t colore; uint8_t punte, sirio; float vita, affilatura; };
 
 // Come appare un'altra stella del gruppo (dall'ultimo annuncio)
-struct AspettoGruppo { uint16_t colore; uint8_t punte; bool sirio; float vita, affilatura; };
+struct AspettoGruppo { uint16_t colore; uint8_t punte; bool sirio; float vita, affilatura; bool test; };   // test = board con TestSincronia (niente aspetto: nella galassia è un puntino)
 // INVITO: "sto raccogliendo un gruppo, chi vuole venire?" (ogni secondo, dall'origine, durante la raccolta)
 struct __attribute__((packed)) InvitoGruppo { IntestazioneGruppo h; uint16_t sessione; uint8_t origine, stelle; };
 // SYNC: l'orologio comune. trascorso = ms passati dall'inizio della musica nell'orologio di chi lo manda
@@ -180,3 +181,13 @@ struct __attribute__((packed)) FineGruppo { IntestazioneGruppo h; uint16_t sessi
 
 // Un pacchetto arrivato, con l'istante d'arrivo in microsecondi e l'id di chi l'ha trasmesso
 struct ArrivoGruppo { uint8_t dati[24]; int lunghezza; int64_t tempoUs; uint8_t da; };
+
+// I pacchetti di riferimenti/TestSincronia (ponte, radio_testsincronia.ino): stessa forma byte per byte del suo codice,
+// altrimenti le board con TestSincronia non li capirebbero. L'intestazione ha un byte in più (specie) rispetto a quella del gruppo
+struct __attribute__((packed)) IntestazioneTest { uint16_t firma; uint8_t versione, tipo, specie, id; uint16_t seq; };
+// ANNUNCIO (tipo 1): "ci sono, e sono in questa sessione" (sessione 0 = libera). Gli altri campi restano a zero
+struct __attribute__((packed)) AnnuncioTest { IntestazioneTest h; uint8_t stato, bisogni[5], flag, generazione; uint16_t sessione; };
+// SYNC (tipo 3): l'orologio. trascorso = ms dall'inizio della sessione (mai negativo); durata in secondi
+struct __attribute__((packed)) SyncTest { IntestazioneTest h; uint16_t sessione; uint8_t origine, hop, bpm, griglia, scala, tonica; uint32_t trascorso; uint16_t durata; };
+// FINE (tipo 5): la sessione è finita
+struct __attribute__((packed)) FineTest { IntestazioneTest h; uint16_t sessione; uint8_t motivo, riservato; };

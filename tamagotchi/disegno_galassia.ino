@@ -47,7 +47,8 @@ void disegnaGalassia(M5Canvas& c) {
     disegnaBracci(c);
     disegnaLuceGalassia(c);
     for (int i = 0; i < numeroGalassia; i++) {
-      if (stileStella == STILE_RAGGI) disegnaStellaRaggiCon(c, galassiaX[i], galassiaY[i], aspettiGalassia[i], carattereRaggiDi(galassia[i].nome), galassia[i].vita);   // a raggi, col carattere di quella stella
+      if (galassia[i].puntino) disegnaPuntinoTest(c, i);   // board TestSincronia (disegno_puntino_test.ino)
+      else if (stileStella == STILE_RAGGI) disegnaStellaRaggiCon(c, galassiaX[i], galassiaY[i], aspettiGalassia[i], carattereRaggiDi(galassia[i].nome), galassia[i].vita);   // a raggi, col carattere di quella stella
       else disegnaStella(c, galassiaX[i], galassiaY[i], aspettiGalassia[i]);
     }
   }

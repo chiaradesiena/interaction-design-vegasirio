@@ -1,7 +1,8 @@
 // =====================================================================
 //  LOGICA MELODIA FRIGIA — la musica dell'Unisono di gruppo: la melodia MELODIA_FRIGIA (scala frigia di Do)
-//  passa da una stella all'altra, una nota a testa, nell'ordine degli id. Ogni board sa da sola, dall'orologio
-//  comune (passoGruppo), quale nota è adesso e di chi è: suona solo le sue e illumina la stella che suona.
+//  passa da una board all'altra: ogni nota va a una board estratta a sorte (la stessa estrazione su tutte). Ogni board
+//  sa da sola, dall'orologio comune (passoGruppo), quale nota è adesso e di chi è: suona solo le sue e illumina chi suona.
+//  Le note delle board TestSincronia le suona la stella che tiene l'orologio.
 //  Legge passoGruppo(), idsNelGruppo(); usa suonaOndaSuCanale(); scrive luceMia e la luce delle stelle della galassia.
 // =====================================================================
 
@@ -41,11 +42,24 @@ void aggiornaMelodiaFrigia() {
   long numeroNota = giri * noteVerePrima(MELODIA_LUNGHEZZA) + noteVerePrima(indice);
   uint8_t ids[UNISONO_MAX_STELLE + 1];
   int quante = idsNelGruppo(ids, UNISONO_MAX_STELLE + 1);
-  uint8_t chi = ids[numeroNota % quante];
-  if (chi == mioIdGruppo()) {
+  uint8_t chi = ids[turnoEstratto(numeroNota, quante)];
+  if (chi == mioIdGruppo() || suonoPerLaBoardTest(chi))
     suonaOndaSuCanale(frequenzaFrigia(grado), MELODIA_NOTA_MS, ORCHESTRA_CANALE_MIO, TRIOON_ONDA, sizeof(TRIOON_ONDA));
-    luceMia = 1;
-  } else {
-    illuminaStellaGruppo(chi);
-  }
+  if (chi == mioIdGruppo()) luceMia = 1;
+  else illuminaStellaGruppo(chi);
+}
+
+// Chi suona questa nota, estratto a sorte. Tutte le board fanno la stessa estrazione senza parlarsi:
+// il risultato dipende solo dal numero del gruppo e dal numero della nota (mescolati con dei calcoli fissi)
+int turnoEstratto(long numeroNota, int quante) {
+  uint32_t x = ((uint32_t)gruppoSessione << 16) ^ (uint32_t)numeroNota;
+  x ^= x >> 16; x *= 0x7feb352dUL;               // numeri fissi del "mescolatore": non vanno tarati
+  x ^= x >> 15; x *= 0x846ca68bUL;
+  x ^= x >> 16;
+  return (int)(x % (uint32_t)quante);
+}
+
+// Le board TestSincronia non sanno suonare: la loro nota la suona la stella che tiene l'orologio
+bool suonoPerLaBoardTest(uint8_t chi) {
+  return gruppoSonoOrigine && aspettoStellaGruppo(chi).test;
 }

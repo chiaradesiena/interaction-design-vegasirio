@@ -65,7 +65,9 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `logica_invito_gruppo.ino` | "Accettare l'invito?" in basso; un tocco sulla stella accetta | `sensi`, invito → `accettaInvitoGruppo()` |
 | `logica_uscita_gruppo.ino` | doppio tocco sulla stella (in attesa o nella galassia) = uscire dal gruppo | `sensi` → `esciDalGruppo()` |
 | `logica_unisono_gruppo.ino` | entrata nella galassia quando il gruppo parte, stelle del gruppo sui bracci, fine (socialità al 100% se arrivata alla fine) | `gruppoFase`, stelle del gruppo → `galassia`, `schermataCorrente`, `bisogni.socialita` |
-| `logica_melodia_frigia.ino` | melodia in Do frigio (`MELODIA_FRIGIA`), una nota a testa fra le stelle in ordine di id, dall'orologio comune | `passoGruppo()`, `idsNelGruppo()` → `suonaOndaSuCanale`, luci delle stelle |
+| `radio_testsincronia.ino` | ponte verso le board con `riferimenti/TestSincronia` (altra firma, `PONTE_*`): chi tiene l'orologio manda anche SYNC/FINE nel loro formato (`SyncTest`, `FineTest` in `tipi.h`), tutte le stelle del gruppo mandano anche `AnnuncioTest` (specie 1); gli annunci delle board TestSincronia (specie 0) finiscono nelle tabelle del gruppo con `AspettoGruppo.test`, così contano per `GRUPPO_MINIMO` e nella melodia ma non nell'elezione dell'origine. Agganci: `riceviPacchettoTest` (radio.ino), `aggiornaPonteTest` (fine di `aggiornaRadioGruppo`), `allineaInizioAlleBattute` (`iniziaMusicaGruppo`: la musica parte a battute intere dall'invito), `inviaFineTest` (`inviaFineGruppo`) | annunci TestSincronia, `gruppo*` → tabelle del gruppo, pacchetti TestSincronia |
+| `logica_melodia_frigia.ino` | melodia in Do frigio (`MELODIA_FRIGIA`), dall'orologio comune; ogni nota va a una board estratta a sorte (`turnoEstratto`: stessa estrazione su tutte, da numero del gruppo e numero della nota); le note delle board TestSincronia le suona la stella che tiene l'orologio (`suonoPerLaBoardTest`) | `passoGruppo()`, `idsNelGruppo()` → `suonaOndaSuCanale`, luci delle stelle |
+| `disegno_puntino_test.ino` | una board TestSincronia nella galassia: puntino luminoso (`galassia[i].puntino`, `PUNTINO_TEST_*`) che si accende quando suona la sua nota | `galassiaX/Y`, `galassia[i].luce` |
 | `logica_stato.ino` | ordine degli aggiornamenti e aspetto base | tutto → `aspetto` |
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
 | `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
@@ -88,7 +90,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_menu.h` | menu, pagina della batteria, livelli del volume, menu di sinistra (`MENU_INVITO_*`) |
 | `config_costellazione.h` | costellazione, cerchio, pallini, animazione, orologio |
 | `config_unisono.h` | radio, galassia, bracci, braccio di luce, assolo (`SOLISTA_*`), orchestra, Trioon |
-| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, Trioon; Unisono di gruppo (`GRUPPO_*`, `INVITO_*`, scala e `MELODIA_*`) |
+| `config_unisono.h` | radio, galassia, bracci, braccio di luce, orchestra, Trioon; Unisono di gruppo (`GRUPPO_*`, `INVITO_*`, scala e `MELODIA_*`), ponte verso TestSincronia (`PONTE_*`, `PUNTINO_TEST_*`) |
 | `colori.h` | `rgb()` e palette (anche i colori della malata) |
 | `vega_song.h` / `sirio_song.h` | lo spartito di Unisono (Trioon I, dal MIDI: non si modificano) |
 

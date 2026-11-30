@@ -27,6 +27,7 @@ void avviaRadio() {
 // fa solo copie veloci, chiuse dal lucchetto.
 void riceviMessaggioUnisono(const esp_now_recv_info_t* info, const uint8_t* dati, int lunghezza) {
   if (riceviPacchettoGruppo(info, dati, lunghezza)) return;   // un pacchetto dell'Unisono di gruppo (radio_gruppo.ino)
+  if (riceviPacchettoTest(info, dati, lunghezza)) return;     // un pacchetto di una board TestSincronia (radio_testsincronia.ino)
   if (lunghezza != sizeof(MessaggioUnisono) || memcmp(dati, "UNIS", 4) != 0) return;
   MessaggioUnisono m;
   memcpy(&m, dati, sizeof(m));
