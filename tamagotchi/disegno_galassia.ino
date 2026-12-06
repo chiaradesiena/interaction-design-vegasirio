@@ -40,7 +40,7 @@ const CarattereRaggi& carattereRaggiDi(const char* nome) {
   return RAGGI_MIEI;
 }
 
-// Con la versione a raggi (scelta con lo swipe) tutte le stelle della galassia sono a raggi, ognuna col suo carattere
+// Con la stella a raggi (stileStella in dati.h) tutte le stelle della galassia sono a raggi, ognuna col suo carattere
 void disegnaGalassia(M5Canvas& c) {
   if (unisonoSolista()) disegnaOrbitaSolista(c);     // assolo: solo l'orbita, senza bracci, luce e altre stelle (disegno_orbita_solista.ino)
   else {
@@ -52,6 +52,6 @@ void disegnaGalassia(M5Canvas& c) {
       else disegnaStella(c, galassiaX[i], galassiaY[i], aspettiGalassia[i]);
     }
   }
-  if (stileStella == STILE_RAGGI) disegnaStellaRaggi(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);   // la propria stella nella versione scelta con lo swipe (logica_stile.ino)
+  if (stileStella == STILE_RAGGI) disegnaStellaRaggi(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);   // la propria stella, a raggi
   else disegnaStella(c, unisonoCentroX, unisonoCentroY, aspettoUnisono);
 }

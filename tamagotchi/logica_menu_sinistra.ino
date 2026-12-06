@@ -39,8 +39,8 @@ void aggiornaMenuSinistra(uint32_t ora, float dt) {
   if (schermataCorrente != MENU_SINISTRA) return;
   aggiornaTastoInvito(ora);
   if (menuSinistraTastoMs != 0 && ora - menuSinistraTastoMs >= MENU_LAMPO_TASTO_MS) menuSinistraTastoMs = 0;
-  aggiornaMolla(menuSinistraApertura, menuSinistraAperto ? 1.0f : 0.0f, MENU_FREQUENZA, MENU_SMORZAMENTO, dt);
-  if (!menuSinistraAperto && menuSinistraApertura.valore < 0.01f && fabsf(menuSinistraApertura.velocita) < 0.1f) {   // finito di uscire
+  aggiornaTransizione(menuSinistraApertura, menuSinistraAperto ? 1.0f : 0.0f, dt);
+  if (!menuSinistraAperto && menuSinistraApertura.valore < 0.01f) {   // finito di uscire
     menuSinistraApertura = {0, 0};
     schermataCorrente = HOME;
   }

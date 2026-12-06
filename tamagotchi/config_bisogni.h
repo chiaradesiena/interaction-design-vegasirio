@@ -87,8 +87,3 @@ const float UMORE_PERDITA_NOTTE[4]  = { 1, 1, 1, 2 };   // di notte la luce pien
 const float BRILLARE_SOGLIA_ENTRATA = 40;       // di notte, con umore sotto questo valore, la stella entra in BRILLARE (0-100)
 const float BRILLARE_SOGLIA_USCITA = 80;        // ne esce quando l'umore supera questo valore (o quando arriva il giorno)
 const float UMORE_OPACITA_MINIMA = 0.1;         // quanto si vede la stella con umore a 0 (0.1 = 10%; con umore 100 è al 100%). Più alto = sbiadisce meno
-// Indicatore dell'umore in alto a sinistra (scritta piccola "umore 87% +"), utile per le prove
-const bool  UMORE_INDICATORE = true;            // true = si vede nella schermata principale; false = nascosto
-const int   UMORE_INDICATORE_X = 6;             // px dal bordo sinistro
-const int   UMORE_INDICATORE_Y = 6;             // px dal bordo alto
-const int   UMORE_INDICATORE_TESTO = 1;         // grandezza della scritta (1 = la più piccola, 2 = doppia)

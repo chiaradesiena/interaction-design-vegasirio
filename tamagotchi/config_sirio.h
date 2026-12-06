@@ -21,7 +21,6 @@ const float MOTION_BLUR                = 0.5;   // lunghezza della scia (0 = nie
 const int   STELLA_NUMERO_PUNTE   = 4;          // Sirio: stella a 4 punte
 const float STELLA_AFFILATURA     = 2;          // più alto = punte più sottili e curve; 2 = angoli morbidi e arrotondati
 const float STELLA_SCALA          = 1.3;        // Sirio: grandezza sullo schermo rispetto a STELLA_RAGGIO (1 = come Vega, 1.3 = 30% più grande); vale per tutte le versioni, il cielo non cambia
-const bool  STILE_FITTO_ATTIVO    = false;      // false = Sirio non ha la versione a puntini fitti (con lo swipe passa subito ai raggi); true = ce l'ha
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_SIRIO)
 const CarattereRaggi RAGGI_MIEI = RAGGI_SIRIO;  // i raggi di questa stella
