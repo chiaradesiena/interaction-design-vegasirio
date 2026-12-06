@@ -222,6 +222,10 @@ uint32_t statoCasualeMalata = MALATA_SEME;   // numeri "casuali" ripetibili per 
 float aloneSirioRaggio = 0;               // raggio dell'alone, in px (dove la luce finisce di sfumare nel nero)
 float aloneSirioLuce = 0;                 // quanto è acceso l'alone (0 = spento, 1 = al massimo)
 uint16_t aloneSirioColore = 0;            // colore della luce al centro dell'alone
+// Stato proprio di Sirio: il puntino di "Sirio e la sua compagna" (lo scrive logica_sirio_compagna.ino, lo disegna disegno_compagna_sirio.ino)
+float compagnaSirioX = 0, compagnaSirioY = 0;   // dove è il puntino rispetto al centro di Sirio, in px
+float compagnaSirioLuce = 0;              // quanto è acceso il puntino (0 = non si vede, 1 = al massimo)
+bool compagnaSirioDietro = false;         // il puntino è dietro Sirio (si disegna prima della stella, che lo copre)
 
 // Stato proprio di Vega: giro come una trottola, scivolata e scia (logica_vega.ino)
 uint32_t prossimaVegaMs = 0;              // a che ora può partire la prossima animazione

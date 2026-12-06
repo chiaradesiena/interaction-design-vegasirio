@@ -87,7 +87,8 @@ const float SIRIO_FINE_MAX_S = 2;             // secondi in più, al massimo, ch
 // Scossa durante "si guarda intorno": il percorso si interrompe e la stella viene sballottata, poi torna al suo posto
 const uint32_t SIRIO_SCOSSA_OGNI_MS = 120;    // ogni quanti ms la scossa dà una spinta (più basso = sballottata più spesso)
 const float SIRIO_SCOSSA_SPINTA_PX_S = 500;   // forza di ogni spinta, in px al secondo (più alto = va più lontano dal centro)
-const float SIRIO_PROBABILITA_GUARDA = 0.5;   // probabilità che tocchi "si guarda intorno" invece di "illumina lo schermo" (0.5 = metà e metà; 1 = sempre "si guarda intorno"; 0 = sempre "illumina")
+const float SIRIO_PROBABILITA_COMPAGNA = 0.34;   // probabilità che tocchi "Sirio e la sua compagna" (0.34 = circa una volta su tre; 0 = mai; 1 = sempre)
+const float SIRIO_PROBABILITA_GUARDA = 0.5;   // quando non tocca "la compagna": probabilità di "si guarda intorno" invece di "illumina lo schermo" (0.5 = metà e metà; 1 = sempre "si guarda intorno"; 0 = sempre "illumina")
 // Animazione "Sirio illumina lo schermo": 5 fasi. 0 starnuto, 1 lampeggio con alone piccolo, 2 quasi spenta,
 // 3 si riaccende con l'alone grande, 4 secondo starnuto e l'alone sfuma: torna com'era
 const int   SIRIO_LUCE_FASI = 5;              // non va tarato: quante fasi ha l'animazione
@@ -117,6 +118,24 @@ const uint16_t SIRIO_CAREZZA_DURATA_MS = 90;     // durata di ogni piccolo suono
 const int   SIRIO_CAREZZA_NUMERO_NOTE = 2;       // quante note si alternano (devono corrispondere all'elenco qui sotto)
 const float SIRIO_CAREZZA_NOTE_HZ[SIRIO_CAREZZA_NUMERO_NOTE] =   // le note dei piccoli suoni, in Hz, suonate a turno (più basso = più grave)
   { 164.81, 146.83 };                         // mi e re bassi
+// Animazione "Sirio e la sua compagna" (logica_sirio_compagna.ino): Sirio B, una nana bianca rotonda a puntini, le gira intorno. 4 parti:
+// 0 Sirio ondeggia (il puntino non si vede ancora), 1 il puntino si stacca da dietro Sirio e si accende,
+// 2 i giri (alla fine passa dietro Sirio e si spegne), 3 Sirio smette di ondeggiare e torna al suo posto
+const int   SIRIO_COMPAGNA_PARTI = 4;           // non va tarato: quante parti ha l'animazione
+const float SIRIO_COMPAGNA_DURATE_S[SIRIO_COMPAGNA_PARTI] =   // durata di ogni parte, in secondi (somma = durata dell'animazione, ora 8 s)
+  { 1.5, 1.0, 4.5, 1.0 };
+const int   SIRIO_COMPAGNA_GIRI = 2;            // quanti giri fa il puntino fra il distacco e la sparizione (più alto = gira più veloce)
+const float SIRIO_COMPAGNA_GRANDEZZA = 0.15;    // raggio della nana bianca rispetto a quello di Sirio (0.15 = 15%, circa 12 px)
+const int   SIRIO_COMPAGNA_PASSO_GRIGLIA = 3;   // px fra i puntini della nana bianca (più basso = puntini più fitti e piccoli; Sirio usa 8)
+const float SIRIO_COMPAGNA_ORBITA_PX = 115;     // grandezza dell'orbita, in px (metà dell'asse lungo dell'ovale; più alto = il puntino va più lontano)
+const float SIRIO_COMPAGNA_ECCENTRICITA = 0.4;  // quanto l'ovale è allungato e Sirio sta da una parte (0 = cerchio, velocità sempre uguale; più alto = molto più veloce vicino che lontano; sotto 0.8)
+const float SIRIO_COMPAGNA_INCLINAZIONE = 0.3;  // quanto l'orbita è vista di traverso (1 = vista dall'alto, ovale pieno; più basso = ovale più schiacciato)
+const float SIRIO_COMPAGNA_ONDEGGIO_PX = 6;     // quanto si sposta Sirio quando il puntino è più lontano, in px (più alto = ondeggia di più)
+const float SIRIO_COMPAGNA_SPARISCE_S = 0.6;    // secondi in cui il puntino si spegne passando dietro Sirio alla fine (più alto = sparisce più piano)
+// Voce durante "Sirio e la sua compagna" (senza suoni)
+const float SIRIO_COMPAGNA_VOCE_VELOCITA = 2;       // finché si parla il puntino gira tante volte più veloce (1 = la voce non cambia niente)
+const float SIRIO_COMPAGNA_VOCE_CAMBIO_S = 0.3;     // secondi per passare dalla velocità normale a quella della voce e ritorno (0 = di colpo)
+const float SIRIO_COMPAGNA_ARRIVO_S = 1.5;          // negli ultimi tanti secondi dei giri il puntino si regola per arrivare dietro Sirio in tempo (più alto = correzione più dolce ma più lunga)
 const float SIRIO_PARTENZA_TOLLERANZA = 0.02; // non va tarato: l'animazione parte solo se la stella è tornata (quasi) alla grandezza normale
 
 // Stato MALATA (in decadenza): sotto MALATA_SOGLIA_ENTRATA lo schermo diventa rosso e la stella nera lampeggia affannata;
