@@ -74,7 +74,7 @@ const int   TRIOON_CANALE_GLITCH = 7;            // non va tarato: nei file del 
 // Unisono di gruppo — radio (radio_gruppo.ino): l'orologio comune di riferimenti/TestSincronia
 const int   GRUPPO_MINIMO = 3;                   // quante board servono (compresa chi invita, contando anche quelle con TestSincronia) perché il gruppo parta
 const float GRUPPO_ATTESA_MAX_S = 30;            // secondi di raccolta: se intanto non si arriva a GRUPPO_MINIMO, l'invito scade
-const float GRUPPO_DURATA_S = 60;                // secondi di musica del gruppo (la specifica dice 180)
+const float GRUPPO_DURATA_S = 64;                // secondi di musica del gruppo (64 = 3 giri interi della melodia a 90 bpm, così finisce a fine giro; la specifica dice 180)
 const float GRUPPO_RIPOSO_S = 30;                // secondi dopo la fine in cui non si invita e non si accetta
 const uint32_t GRUPPO_PARTENZA_MS = 3000;        // ms fra "siamo abbastanza" e la prima nota: tutti ricevono l'orologio prima che inizi
 const uint32_t GRUPPO_RESIDUA_MIN_MS = 10000;    // ms: se al gruppo in corso ne mancano meno di tanti, non si entra più
@@ -117,17 +117,39 @@ const int   INVITO_TESTO_GRANDEZZA = 1;          // grandezza della scritta (1 =
 
 // Unisono di gruppo — melodia (logica_melodia_frigia.ino): scala frigia di Do. Le note della melodia passano da una stella
 // all'altra: ogni nota va a una board estratta a sorte, e la board che suona si illumina. Il tempo è GRUPPO_BPM.
-const float SCALA_FRIGIA_HZ[7] = { 261.63, 277.18, 311.13, 349.23, 392.00, 415.30, 466.16 };   // Do, Re bemolle, Mi bemolle, Fa, Sol, La bemolle, Si bemolle (Hz, ottava centrale)
+// Melodia e ritmo del glitch: da "Aurora" di Alva Noto & Ryuichi Sakamoto (album "Insen", 2005).
+const float SCALA_FRIGIA_HZ[7] = { 523.25, 554.37, 622.25, 698.46, 783.99, 830.61, 932.33 };   // Do, Re bemolle, Mi bemolle, Fa, Sol, La bemolle, Si bemolle (Hz, un'ottava sopra la centrale: si sente meglio sull'altoparlante)
 // La melodia: un numero per nota, 0 = Do, 1 = Re bemolle ... 6 = Si bemolle, 7 = Do un'ottava sopra, 8 = Re bemolle sopra...; -1 = pausa.
-// Ogni numero dura MELODIA_PASSI_PER_NOTA passi; finita la melodia si ricomincia. Si può riscrivere liberamente (anche più lunga)
+// Ogni numero dura MELODIA_PASSI_PER_NOTA passi; finita la melodia si ricomincia. Si può riscrivere liberamente (anche più lunga).
+// Un giro = 8 battute da 8 ottavi (21,3 s a 90 bpm); ogni nota ha la sua "eco" un quarto dopo, che rimbalza su un'altra board
 const int8_t MELODIA_FRIGIA[] = {
-   0,  1,  0, -1,  4,  5,  4, -1,     // Do Reb Do . Sol Lab Sol .
-   3,  2,  1,  0,  1, -1,  0, -1,     // Fa Mib Reb Do Reb . Do .
-   7,  8,  7,  6,  5,  4,  5, -1,     // Do Reb Do Sib Lab Sol Lab .  (un'ottava sopra)
-   4,  3,  2,  1,  0, -1, -1, -1 };   // Sol Fa Mib Reb Do . . .
+   7, -1,  7, -1,  6, -1,  6, -1,     // Do . Do . Sib . Sib .
+   5, -1,  5, -1, -1, -1, -1, -1,     // Lab . Lab . . . . .
+   3, -1,  3, -1,  4, -1,  4, -1,     // Fa . Fa . Sol . Sol .
+   7, -1,  7, -1,  2, -1,  2, -1,     // Do . Do . Mib . Mib .
+   6, -1,  6, -1,  5, -1,  5, -1,     // Sib . Sib . Lab . Lab .
+   7, -1,  7, -1, -1, -1, -1, -1,     // Do . Do . . . . .
+   3, -1,  3, -1,  1, -1,  1, -1,     // Fa . Fa . Reb . Reb .
+   2, -1,  2, -1,  5, -1,  5, -1 };   // Mib . Mib . Lab . Lab .
 const int   MELODIA_LUNGHEZZA = sizeof(MELODIA_FRIGIA) / sizeof(MELODIA_FRIGIA[0]);   // non va tarato: si conta da solo
 const int   MELODIA_PASSI_PER_NOTA = 2;          // passi (sedicesimi) per ogni nota: 2 = ottavi, 4 = quarti (più alto = melodia più lenta)
-const uint32_t MELODIA_NOTA_MS = 280;            // durata di ogni nota suonata, in ms (più basso = note più staccate)
+const uint32_t MELODIA_NOTA_MS = 180;            // durata di ogni nota suonata, in ms (più basso = note più staccate, più silenzio fra l'una e l'altra)
 const uint8_t MELODIA_VOLUME = 255;              // volume della melodia (0-255), rispetto al volume scelto nel menu
-const float MELODIA_FINE_PRIMA_S = 1.5;          // la melodia smette tanti secondi prima della fine, mentre le stelle ripartono
+const float MELODIA_FINE_PRIMA_S = 0.6;          // melodia e glitch smettono tanti secondi prima della fine, mentre le stelle ripartono (fino a 0.6 l'ultima nota del giro si sente ancora)
 const uint32_t GRUPPO_DOPPIO_TOCCO_MS = 400;     // due tocchi sulla stella entro tanti ms = uscire dall'Unisono di gruppo (più alto = più facile, ma anche per sbaglio)
+
+// Unisono di gruppo — glitch di sottofondo (logica_glitch_gruppo.ino): click e impulsi brevi sempre accesi sotto la melodia,
+// a botta e risposta: le Vega suonano i passi pari, le Sirio i dispari (una sola a turno se ce n'è più d'una);
+// se nel gruppo c'è una sola stella suona lei tutti i passi. Le board TestSincronia non suonano glitch.
+// Le altezze dei suoni sono diverse per Sirio e Vega (GLITCH_CLICK_HZ, GLITCH_IMPULSO_HZ in config_sirio.h / config_vega.h)
+const int   GLITCH_NIENTE = 0, GLITCH_CLICK = 1, GLITCH_IMPULSO = 2, GLITCH_CLICK_DEBOLE = 3;   // non va tarato: i codici usati nel ritmo qui sotto
+const uint8_t GLITCH_RITMO[] = {                 // un codice per passo (sedicesimo); finito il ritmo si ricomincia. Si può riscrivere
+  2, 1, 1, 0,  2, 1, 2, 0,  2, 0, 1, 0,  2, 0, 2, 0,     // battuta A
+  1, 0, 1, 3,  1, 0, 1, 1,  2, 0, 2, 0,  2, 0, 1, 3 };   // battuta B
+const int   GLITCH_LUNGHEZZA = sizeof(GLITCH_RITMO) / sizeof(GLITCH_RITMO[0]);   // non va tarato: si conta da solo
+const int   GLITCH_CANALE = 7;                   // canale dell'altoparlante (0-7) solo per il glitch: così un click non interrompe la nota della melodia (canale 0)
+const uint32_t GLITCH_CLICK_MS = 15;             // durata del click, in ms (più alto = click più "pieno")
+const uint32_t GLITCH_IMPULSO_MS = 40;           // durata dell'impulso, in ms
+const uint32_t GLITCH_CLICK_DEBOLE_MS = 10;      // durata del click debole, in ms
+const uint8_t GLITCH_VOLUME = 100;               // volume del glitch (0-255; 100 = circa il 40% della melodia): più alto = sottofondo più presente
+const float GLITCH_DEBOLE_FRAZIONE = 0.5;        // volume del click debole rispetto a GLITCH_VOLUME (0-1; 0.5 = metà)

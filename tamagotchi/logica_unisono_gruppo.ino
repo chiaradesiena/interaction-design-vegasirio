@@ -18,6 +18,7 @@ void controllaInizioUnisonoGruppo(uint32_t ora) {
   luceMia = 0;
   luceVisibile = 0;                              // il braccio di luce dell'Unisono a due qui non c'è
   iniziaMelodiaFrigia();
+  iniziaGlitchGruppo();                          // sottofondo di click e impulsi (logica_glitch_gruppo.ino)
   Serial.println("gruppo: galassia");
 }
 
@@ -64,6 +65,7 @@ float partenzaGalassiaGruppo() {
 void fineUnisonoGruppo() {
   if (gruppoInRiposo()) bisogni.socialita = BISOGNO_MAX;
   ripristinaVolumiOrchestra();
+  fineGlitchGruppo();
   numeroGalassia = 0;
   schermataCorrente = HOME;
   Serial.println(gruppoInRiposo() ? "gruppo: finito, socialita al 100%" : "gruppo: finito");
@@ -82,6 +84,7 @@ void aggiornaUnisonoGruppo(uint32_t ora, float dt) {
   aggiungiStelleGruppo(ora);
   spegniLuciGruppo(dt);
   aggiornaMelodiaFrigia();
+  aggiornaGlitchGruppo();
   calcolaGalassia(ora, dt);
   suonoInCorso = true;                           // il microfono resta spento per tutta la musica
 }
