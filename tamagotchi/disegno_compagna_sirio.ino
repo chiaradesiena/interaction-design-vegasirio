@@ -1,7 +1,8 @@
 // =====================================================================
-//  DISEGNO COMPAGNA SIRIO — il puntino bianco di "Sirio e la sua compagna" (logica_sirio_compagna.ino):
-//  un puntino bianco pieno, molto luminoso, con un alone sottile che sfuma nel fondo.
-//  Si chiama due volte: prima della stella (quando il puntino è dietro) e dopo (quando è davanti).
+//  DISEGNO COMPAGNA SIRIO — la nana bianca di "Sirio e la sua compagna" (logica_sirio_compagna.ino):
+//  una piccola stella bianca rotonda, fatta di puntini come Sirio (halftone), con una griglia più fitta.
+//  Resta a puntini anche quando Sirio è nella versione a raggi.
+//  Si chiama due volte: prima di Sirio (quando la nana è dietro) e dopo (quando è davanti).
 //  Legge compagnaSirioX/Y, compagnaSirioLuce, compagnaSirioDietro, costellazioneZoom e coloreFondo.
 // =====================================================================
 
@@ -9,17 +10,18 @@
 void disegnaCompagnaSirio(M5Canvas& c, int cx, int cy, bool dietro) {
   if (STATO_PROPRIO_TIPO != PROPRIO_SIRIO || compagnaSirioLuce <= 0 || compagnaSirioDietro != dietro) return;
   float zoom = costellazioneZoom > 0 ? costellazioneZoom : 1.0f;   // se la scena è rimpicciolita, anche l'orbita
-  int x = cx + (int)(compagnaSirioX * zoom);
-  int y = cy + (int)(compagnaSirioY * zoom);
-  float raggio = STELLA_RAGGIO * STELLA_SCALA * SIRIO_COMPAGNA_GRANDEZZA * zoom;
-  float raggioAlone = raggio * SIRIO_COMPAGNA_ALONE;
-  // Alone: cerchi dal più grande (quasi del colore del fondo) al più piccolo (più chiaro)
-  for (int i = SIRIO_COMPAGNA_ALONE_ANELLI; i >= 1; i--) {
-    float k = i / (float)SIRIO_COMPAGNA_ALONE_ANELLI;              // 1 = bordo dell'alone, vicino a 0 = bordo del puntino
-    int r = (int)(raggio + (raggioAlone - raggio) * k);
-    float forza = compagnaSirioLuce * SIRIO_COMPAGNA_ALONE_LUCE * (1 - k);
-    c.fillCircle(x, y, r, mescolaColori(coloreFondo, BIANCO, forza));
-  }
-  // Il puntino vero e proprio
-  if (raggio >= 1) c.fillCircle(x, y, (int)raggio, mescolaColori(coloreFondo, BIANCO, compagnaSirioLuce));
+  AspettoStella nana;
+  nana.colore = mescolaColori(coloreFondo, BIANCO, compagnaSirioLuce);   // si accende e si spegne sfumando dal fondo
+  nana.raggio = STELLA_RAGGIO * STELLA_SCALA * SIRIO_COMPAGNA_GRANDEZZA * zoom;
+  nana.numeroPunte = STELLA_NUMERO_PUNTE;
+  nana.vita = 1;                                   // 1 = niente punte: un dischetto rotondo
+  nana.affilatura = 1;
+  nana.rotazione = 0;
+  nana.spostamentoX = 0;
+  nana.spostamentoY = 0;
+  nana.buco = 0;
+  nana.luminosita = 1;
+  nana.passoGriglia = SIRIO_COMPAGNA_PASSO_GRIGLIA;   // > 0: sempre a puntini, anche se Sirio è a raggi
+  nana.giroVerticale = 0;
+  disegnaStella(c, cx + (int)(compagnaSirioX * zoom), cy + (int)(compagnaSirioY * zoom), nana);
 }
