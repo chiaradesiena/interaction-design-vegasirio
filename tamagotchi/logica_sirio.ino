@@ -103,7 +103,11 @@ void iniziaSirio(uint32_t ora) {
   sirioAngoloX = casuale01() < 0.5f ? -1.0f : 1.0f;
   sirioAngoloY = casuale01() < 0.5f ? -1.0f : 1.0f;
   sirioQuale = casuale01() < SIRIO_PROBABILITA_GUARDA ? SIRIO_GUARDA : SIRIO_ILLUMINA;
-  if (sirioQuale == SIRIO_GUARDA) {
+  if (casuale01() < SIRIO_PROBABILITA_COMPAGNA) sirioQuale = SIRIO_COMPAGNA;   // terza animazione (logica_sirio_compagna.ino)
+  if (sirioQuale == SIRIO_COMPAGNA) {
+    iniziaCompagnaSirio();
+    Serial.println("sirio: inizio, la sua compagna");
+  } else if (sirioQuale == SIRIO_GUARDA) {
     iniziaTappaSirio(0);
     Serial.println("sirio: inizio, si guarda intorno");
   } else {
@@ -178,6 +182,7 @@ void aggiornaSirio(uint32_t ora, float dt) {
   statoProprio = proprio;
   if (!sirioAttiva && statoProprio && (int32_t)(ora - prossimaSirioMs) >= 0 && sirioLibera()) iniziaSirio(ora);
   if (sirioAttiva && sirioQuale == SIRIO_GUARDA) aggiornaGuardaSirio(ora, dt);
+  else if (sirioAttiva && sirioQuale == SIRIO_COMPAGNA) aggiornaCompagnaSirio(ora, dt);   // logica_sirio_compagna.ino
   else if (sirioAttiva) aggiornaIlluminaSirio(ora, dt);
   aggiornaStarnutoSirio(ora);
 }
@@ -311,6 +316,7 @@ void applicaSirio() {
   aspetto.raggio = STELLA_RAGGIO * STELLA_SCALA * (1 + PULSAZIONE_AMPIEZZA * sinf(2 * PI * fase));
   aspetto.vita = STELLA_VITA;
   if (sirioQuale == SIRIO_ILLUMINA) { applicaIlluminaSirio(); return; }   // qui la stella resta al suo posto
+  if (sirioQuale == SIRIO_COMPAGNA) { applicaCompagnaSirio(); return; }   // qui la stella ondeggia attorno al suo posto (logica_sirio_compagna.ino)
   aspetto.spostamentoX = sirioX.valore;
   aspetto.spostamentoY = sirioY.valore;
 }
