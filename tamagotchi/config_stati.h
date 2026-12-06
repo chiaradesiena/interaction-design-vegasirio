@@ -160,7 +160,7 @@ const float ESPLOSIONE_BIANCO_PASSO_PX = 6;     // ogni quanti px cambia la sfum
 const uint32_t ESPLOSIONE_BIANCO_TENUTA_MS = 1000;   // quanto resta tutto bianco, in ms
 const uint32_t ESPLOSIONE_BIANCO_RITORNO_MS = 500;   // durata del ritorno dal bianco allo sfondo di prima, in ms (0 = cambio netto)
 // Rinascita: da esplosa la stella accetta l'invito di Unisono di una stella vicina; alla fine di Unisono si ricostruisce
-const float ESPLOSIONE_RINASCITA_BISOGNI = 60;  // nutrimento, socialità ed energia (0-100) con cui rinasce (sotto MALATA_SOGLIA_ENTRATA si riammalerebbe subito)
+const float ESPLOSIONE_RINASCITA_BISOGNI = 60;  // nutrimento, socialità, energia e umore (0-100) con cui rinasce (sotto MALATA_SOGLIA_ENTRATA si riammalerebbe subito)
 const uint32_t ESPLOSIONE_RINASCITA_NUCLEO_MS = 2000;   // col pulsante di prova: quanto ci mette il nucleo a ricrescere prima che tornino i raggi, in ms
 const float ESPLOSIONE_RINASCITA_NUCLEO_FRAZIONE = 0.25;  // in Unisono la rinascita dura quanto la musica dell'altra stella: il nucleo ne prende questa parte (0.25 = un quarto), i raggi il resto
 // (i raggi tornano 2-3 alla volta, ogni ESPLOSIONE_PASSO_SPEGNIMENTO_MS come quando sono spariti)

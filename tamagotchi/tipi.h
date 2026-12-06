@@ -40,6 +40,8 @@ struct Sensi {
   uint32_t orologioS;             // ora dell'orologio, in secondi dal 1° gennaio 2000 (va avanti anche da spento)
   int   batteriaPercento;         // carica della batteria, da 0 a 100
   bool  inCarica;                 // vero = il cavo è collegato e la batteria si sta caricando
+  bool  luceOk;                   // il sensore di luce (LTR553) è acceso
+  uint16_t luce;                  // luce ambiente, numero grezzo del sensore (circa 0 = buio pesto, 65535 = il massimo)
 };
 
 // Aspetto della stella: la logica (sezione 5) cambia questi numeri,
@@ -56,6 +58,7 @@ struct AspettoStella {
   float luminosita;      // 1 = stella accesa, 0 = spenta (serve al lampeggio)
   int   passoGriglia;    // px fra un puntino e l'altro (0 = STELLA_PASSO_GRIGLIA; le stelle piccole della costellazione ne usano uno più fitto)
   float giroVerticale;   // gradi di giro attorno all'asse verticale, come una moneta che gira (0 = di fronte, 90 = di taglio; Vega, stato proprio)
+  float opacita = 1;     // 1 = piena, più bassa = trasparente: si vede il cielo attraverso (umore, logica_umore.ino)
 };
 
 // I bisogni della stella e la sua salute, tutti da 100 (al massimo) a 0 (per niente)
@@ -132,6 +135,7 @@ enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di 
                       ESPLOSIONE_RINASCITA };   // dopo Unisono: prima il nucleo, poi i raggi
 
 enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
+enum ZonaLuce { LUCE_OMBRA, LUCE_PENOMBRA, LUCE_NATURALE, LUCE_PIENA };   // quanta luce sente il sensore, dalla meno alla più forte (logica_umore.ino)
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
 
 // Comportamenti che si possono scegliere in config_sirio.h / config_vega.h (e scambiare fra le due stelle)

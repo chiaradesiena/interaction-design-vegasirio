@@ -105,6 +105,7 @@ bool statoProprio = false;                       // salute alta: si è nello sta
 // Sensori
 uint32_t ultimaLetturaOrologioMs = 0;            // quando si è letto l'orologio l'ultima volta
 bool orologioAvvisato = false;                   // già scritto sul Monitor seriale che l'orologio non c'è
+bool orologioControllato = false;                // già confrontato l'orologio con l'ora del computer (si fa una volta sola)
 // Il giroscopio da fermo non segna mai zero esatto: questo errore (offset)
 // si misura all'accensione e poi si sottrae
 float offsetX = 0, offsetY = 0, offsetZ = 0;
@@ -131,6 +132,7 @@ uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
 // Pagina della batteria (dopo il menu)
 bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
 Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+uint32_t ultimaLetturaLuceMs = 0;               // quando si è letto il sensore di luce l'ultima volta
 uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
 // Menu di sinistra (Unisono di gruppo, logica_menu_sinistra.ino)
 bool menuSinistraAperto = false;               // vero = il menu di sinistra deve stare sullo schermo (dopo lo swipe verso destra)
@@ -242,3 +244,6 @@ uint32_t ultimoAggiornamento = 0;
 // Numeri "casuali" ripetibili: con lo stesso seme esce sempre lo stesso cielo
 uint32_t statoCasuale = SEME_CIELO;
 int puntiVisibili = 0;   // quanti punti sono sullo schermo, per il Monitor seriale
+
+// Umore (logica_umore.ino scrive, disegno_indicatore_umore.ino legge)
+int umoreTendenza = 0;   // segno dell'indicatore secondo la zona di luce: +2 = ++, +1 = +, -1 = -, -2 = --, 0 = nessun segno

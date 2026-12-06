@@ -12,13 +12,19 @@ uint16_t scurisciColore(uint16_t c, float k) {
   return (r << 11) | (g << 5) | b;
 }
 
+// Colore di una stella trasparente (opacita sotto 1, umore basso): mescolato con lo sfondo,
+// per i disegni che non coprono il cielo (raggi, pallini e tratti della costellazione)
+uint16_t coloreConOpacita(const AspettoStella& a) {
+  return mescolaColori(coloreFondo, a.colore, a.opacita);
+}
+
 // Tratti: ogni stella piccola è unita alla sua stella (stellaCollegata: sul cerchio la precedente, nella costellazione
 // disegnata quella della tabella); sul cerchio, a costellazione completa, l'ultima si unisce alla prima. Poi le stelle piccole.
 void disegnaCostellazione(M5Canvas& c, int cx, int cy, const AspettoStella& piccola) {
   int n = costellazioneStelleMostrate - 1;               // quante stelle piccole
   if (n <= 0 || costellazioneVisibile < 0.05f) return;   // nessuna, oppure nascoste (festa)
   bool completa = costellazioneStelleMostrate >= COSTELLAZIONE_NUMERO_STELLE;
-  uint16_t coloreTratto = scurisciColore(piccola.colore, COSTELLAZIONE_LUCE_TRATTO * costellazioneVisibile);
+  uint16_t coloreTratto = scurisciColore(coloreConOpacita(piccola), COSTELLAZIONE_LUCE_TRATTO * costellazioneVisibile);
   int xPrima = cx, yPrima = cy;                          // l'ultima stella disegnata (serve a chiudere il cerchio)
   for (int i = 0; i < n; i++) {
     int x, y;
@@ -92,8 +98,8 @@ void disegnaPallinoCostellazione(M5Canvas& c, int x, int y, const AspettoStella&
   int raggio = (int)(COSTELLAZIONE_PALLINO_PX * k + 0.5f);
   if (raggio < 1 && k > 0.05f) raggio = 1;                // anche la più piccola resta almeno un pixel
   if (raggio < 1) return;
-  c.fillCircle(x, y, raggio, piccola.colore);
-  uint16_t coloreAnello = scurisciColore(piccola.colore, COSTELLAZIONE_ANELLO_LUCE);
+  c.fillCircle(x, y, raggio, coloreConOpacita(piccola));
+  uint16_t coloreAnello = scurisciColore(coloreConOpacita(piccola), COSTELLAZIONE_ANELLO_LUCE);
   float r = max(COSTELLAZIONE_ANELLO_PX * k, raggio + COSTELLAZIONE_ANELLO_STACCO_MIN_PX * costellazioneVisibile);   // mai attaccato al pallino
   int quanti = max(6, (int)(COSTELLAZIONE_ANELLO_PUNTINI * r / COSTELLAZIONE_ANELLO_PX + 0.5f));   // anelli piccoli = meno puntini, così restano staccati
   for (int i = 0; i < quanti; i++) {

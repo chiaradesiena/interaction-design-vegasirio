@@ -56,6 +56,7 @@ void setup() {
   CoreS3.Display.setTextColor(BIANCO);
   CoreS3.Display.drawCenterString("tienimi fermo...", LARGHEZZA / 2, ALTEZZA / 2);
   calibraGiroscopio();
+  avviaSensoreLuce();   // luce ambiente, per l'umore (sensori.ino)
   avviaRadio();
   ultimoAggiornamento = millis();
   Serial.println("HOME pronta");
@@ -99,6 +100,7 @@ void loop() {
     Serial.printf("malata %d   guarigione %.2f   uscita %d   rosso %.2f   bianco %.2f   (si ammala sotto %.0f, guarisce da %.0f)\n",
                   malata, malataGuarigione, malataInUscita, malataRosso, malataBianco, MALATA_SOGLIA_ENTRATA, MALATA_SOGLIA_USCITA);
     stampaEsplosione(millis());
+    stampaUmore();
     stampaRadio();
     stampaGruppo();
     Serial.printf("stato proprio %d\n", statoProprio);

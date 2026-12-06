@@ -69,7 +69,7 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
   int punte = max(a.numeroPunte, 1);
   int n = constrain(carattere.numero, 1, RAGGI_MAX);
 
-  if (!raggiDellEsplosione || nucleoEsplosioneVisibile()) disegnaNucleoRaggi(c, cx, cy, rNucleo, rBuco, giro, a.colore);
+  if (!raggiDellEsplosione || nucleoEsplosioneVisibile()) disegnaNucleoRaggi(c, cx, cy, rNucleo, rBuco, giro, coloreConOpacita(a));
 
   for (int i = 0; i < n; i++) {
     if (raggiDellEsplosione && !raggioEsplosioneVisibile(i)) continue;   // esplosione: raggio spento in questo momento
@@ -95,7 +95,7 @@ void disegnaStellaRaggiCon(M5Canvas& c, int cx, int cy, const AspettoStella& a, 
         if (casualeRaggio(i, col * 1000 + passo, 6) < RAGGI_VUOTI) continue;   // qualche puntino manca, come nell'immagine
         float x = cx + (r * ca - scostamento * sa) * raggiLarghezza;
         float y = cy - r * sa - scostamento * ca;
-        puntinoRaggi(c, x, y, sqrtf(r * r + scostamento * scostamento), rBuco, a.colore);
+        puntinoRaggi(c, x, y, sqrtf(r * r + scostamento * scostamento), rBuco, coloreConOpacita(a));
       }
     }
   }

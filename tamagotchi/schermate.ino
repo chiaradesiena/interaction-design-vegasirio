@@ -12,6 +12,7 @@ void schermataHome(M5Canvas& c) {
   disegnaOndaEsplosione(c);                          // l'onda bianca quando la stella è appena sparita (disegno_esplosione.ino)
   disegnaPulsanteProva(c);                           // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)
   disegnaInvitoGruppo(c);                            // "Accettare l'invito?" sotto la stella, se arriva un invito (disegno_invito_gruppo.ino)
+  disegnaIndicatoreUmore(c);                         // "umore 87% +" in alto a sinistra (disegno_indicatore_umore.ino)
 }
 
 // Menu delle impostazioni: mentre entra o esce si vede ancora la stella dietro, poi solo il pannello

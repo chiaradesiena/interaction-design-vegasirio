@@ -11,6 +11,7 @@ const uint32_t COSTELLAZIONE_PAUSA_S = 3600;   // secondi minimi fra una stella 
 const bool  COSTELLAZIONE_AZZERA_CON_RESET = true;   // true = il reset (come per i bisogni) riporta la costellazione alla sola stella principale
 const uint32_t OROLOGIO_INTERVALLO_MS = 1000;    // ogni quanto leggere l'orologio della board (non serve cambiarlo)
 const int   OROLOGIO_ANNO_PARTENZA = 2026;       // se l'orologio della board non è mai stato regolato, riparte dal 1° gennaio di quest'anno (non serve l'ora vera)
+const bool  OROLOGIO_REGOLA_DAL_COMPUTER = true; // true = all'accensione, se l'orologio è indietro, prende l'ora del computer che ha caricato lo sketch (serve per giorno e notte); false = non lo tocca
 // Le stelle piccole stanno su un cerchio che gira attorno alla stella principale, alla stessa distanza fra loro,
 // unite da tratti sottili: la prima alla principale, ognuna alla precedente; a costellazione completa il cerchio si chiude
 const float COSTELLAZIONE_GRANDEZZA = 0.2;       // grandezza delle stelle piccole rispetto alla principale (0.2 = 20%)
