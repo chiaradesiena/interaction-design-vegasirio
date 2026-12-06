@@ -30,7 +30,7 @@ const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 200;   // esplosione: ogni quan
 const bool ESPLOSIONE_PULSANTE_PROVA = true;   // TEMPORANEO, per le prove: true = da esplosa compare un cerchio al centro; toccandolo la stella rinasce (logica_prova_esplosione.ino)
 
 // Bisogni
-const float MOLTIPLICATORE_TEMPO = 25;        // velocità dei bisogni di Vega: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
+const float MOLTIPLICATORE_TEMPO = 1;        // velocità dei bisogni di Vega: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
 const float NUTRIMENTO_INIZIALE = 60;          // nutrimento all'accensione (0-100)
 const float SOCIALITA_INIZIALE = 100;           // socialità all'accensione (0-100)
 const float SOCIALITA_INTERVALLO_S = 9;         // ogni quanti secondi perde quei punti (Vega: 9 s = più in fretta del nutrimento che usa 15 s; più basso = scende più in fretta)
