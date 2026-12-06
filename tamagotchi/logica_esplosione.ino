@@ -301,7 +301,7 @@ void accendiGruppoRaggi() {
 
 // Ricostruzione: il nucleo cresce in rinascitaNucleoMs, poi i raggi tornano 2-3 alla volta: a ritmo fisso,
 // oppure (in Unisono) quanti servono per finire in rinascitaRaggiMs, insieme alla musica.
-// Quando ci sono tutti la stella torna normale (e nello stile scelto con lo swipe)
+// Quando ci sono tutti la stella torna normale (a raggi)
 void aggiornaRinascita(uint32_t ora) {
   if ((int32_t)(ora - esplosioneFaseMs) < 0) return;   // in Unisono può partire un attimo dopo: si aspetta
   uint32_t t = ora - esplosioneFaseMs;

@@ -34,7 +34,6 @@ void aggiornaStato() {
   aggiornaMenu(ora, dt);                             // prima di tutto: col menu aperto i tocchi non arrivano alla stella
   controllaUscitaGruppoHome(ora);                    // due tocchi sulla stella: si esce dall'Unisono di gruppo (logica_uscita_gruppo.ino)
   aggiornaInvitoGruppo();                         // un tocco sulla stella accetta l'invito all'Unisono di gruppo (logica_invito_gruppo.ino)
-  aggiornaStile();                                   // swipe verticale: stella a puntini di sempre o puntini fitti (logica_stile.ino)
   aggiornaOrientamento(dt);
   aggiornaDragStella(dt);
   aggiornaRespiroCielo(ora);

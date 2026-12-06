@@ -24,6 +24,15 @@ struct Molla {
   float velocita;
 };
 
+// Transizione: una pagina del menu che entra o esce in un tempo fisso, con curva easy-out (parte veloce, rallenta, nessun rimbalzo).
+// valore va da 0 (fuori dallo schermo) a 1 (al suo posto)
+struct Transizione {
+  float valore;      // dove è adesso (0-1)
+  float partenza;    // dove era quando ha cambiato direzione
+  float tempo;       // secondi passati dall'ultimo cambio di direzione
+  float obiettivo;   // dove sta andando (0 o 1)
+};
+
 // Tutto quello che i sensori dicono in questo fotogramma
 struct Sensi {
   bool  imuOk;
@@ -148,7 +157,7 @@ enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA, PROPRIO_SIRIO };   // sal
 enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA, SIRIO_COMPAGNA };   // stato proprio di Sirio: "si guarda intorno" / "illumina lo schermo" (logica_sirio.ino) / "Sirio e la sua compagna" (logica_sirio_compagna.ino)
 enum TipoMusica   { MUSICA_RITMO, MUSICA_TRIOON };           // Unisono: il vecchio ritmo di 0 e 1 / Trioon I (vega_song.h e sirio_song.h)
 
-// Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Si cambia con uno swipe verticale.
+// Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Ora la stella è sempre a raggi (stileStella in dati.h).
 enum StileStella { STILE_PUNTINI, STILE_FITTO, STILE_RAGGI, STILI_NUMERO };   // STILI_NUMERO = quante versioni ci sono (va sempre per ultimo)
 
 // Il carattere della versione a raggi di una stella (i numeri sono in config_stella.h: RAGGI_SIRIO, RAGGI_VEGA)

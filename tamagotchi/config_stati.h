@@ -194,3 +194,5 @@ const float IRRADIARE_COMPARSA_S = 2;           // secondi per crescere del tutt
 const float IRRADIARE_LUNGHEZZA = 1.6;          // lunghezza dei raggi rispetto al raggio della stella (1 = nascosti dietro la stella)
 const float IRRADIARE_LARGHEZZA = 2;            // larghezza alla base rispetto a una punta della stella (2 = il doppio)
 const float IRRADIARE_LUCE = 0.6;               // colore dei raggi rispetto a quello della stella (1 = uguale, più basso = più tenue)
+const float IRRADIARE_SFUMATURA_INTENSITA = 1.0; // intensità della sfumatura dal basso sul bordo dello schermo (1 = 100%, colore pieno; più basso = più trasparente; a metà schermo è sempre 0)
+const int   IRRADIARE_SFUMATURA_FASCIA_PX = 4;  // altezza di ogni striscia della sfumatura, in px (più basso = più morbida ma più lenta da disegnare)

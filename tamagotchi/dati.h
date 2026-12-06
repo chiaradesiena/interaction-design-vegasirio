@@ -26,7 +26,7 @@ Molla elasticoX = {0, 0}, elasticoY = {0, 0}, elasticoZ = {0, 0};
 Molla dragX = {0, 0}, dragY = {0, 0};
 
 AspettoStella aspetto;
-StileStella stileStella = STILE_PUNTINI;          // come si disegna la stella (logica_stile.ino); all'accensione si riprende dalla memoria
+const StileStella stileStella = STILE_RAGGI;      // come si disegna la stella: sempre a raggi (lo swipe verticale per cambiarla non c'è più)
 
 // Bisogni (per ora scendono nutrimento, socialità ed energia) e colore della stella legato alla salute
 Bisogni bisogni = { NUTRIMENTO_INIZIALE, SOCIALITA_INIZIALE, ENERGIA_INIZIALE, BISOGNO_MAX, BISOGNO_MAX };
@@ -125,23 +125,23 @@ int volumeCorrente = VOLUME_LIVELLI[VOLUME_LIVELLO_INIZIALE - 1];   // volume de
 
 // Menu delle impostazioni
 bool menuAperto = false;                  // vero = il menu deve stare sullo schermo (dopo lo swipe verso destra)
-Molla menuApertura = {0, 0};              // 0 = menu fuori dallo schermo, 1 = menu al suo posto (elastico)
+Transizione menuApertura = {0, 0};              // 0 = menu fuori dallo schermo, 1 = menu al suo posto (easy-out)
 int volumeLivello = VOLUME_LIVELLO_INIZIALE;   // livello del volume scelto nel menu (1 = muto ... VOLUME_NUMERO_LIVELLI = massimo)
 TastoMenu menuTastoAcceso = TASTO_NESSUNO;     // il tasto appena toccato, che si illumina per un attimo
 uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
 // Pagina della batteria (dopo il menu)
 bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
-Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+Transizione batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (easy-out)
 // Pagina giorno/notte (fra il menu e la batteria, logica_menu.ino)
 bool orarioAperto = false;                     // vero = la pagina giorno/notte deve stare sullo schermo (sopra il menu)
-Molla orarioApertura = {0, 0};                 // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+Transizione orarioApertura = {0, 0};                 // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (easy-out)
 ModalitaOrario modalitaOrario = ORARIO_AUTOMATICO;   // giorno e notte dall'orologio, oppure forzati per le prove (non si salva: alla riaccensione torna automatico)
 uint32_t orarioTastoMs = 0;                    // quando è stato toccato il tasto della pagina (0 = non è illuminato)
 uint32_t ultimaLetturaLuceMs = 0;               // quando si è letto il sensore di luce l'ultima volta
 uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
 // Menu di sinistra (Unisono di gruppo, logica_menu_sinistra.ino)
 bool menuSinistraAperto = false;               // vero = il menu di sinistra deve stare sullo schermo (dopo lo swipe verso destra)
-Molla menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (elastico)
+Transizione menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (easy-out)
 uint32_t menuSinistraTastoMs = 0;              // quando è stato toccato il tasto "invito" (0 = non è illuminato)
 
 // Suoni

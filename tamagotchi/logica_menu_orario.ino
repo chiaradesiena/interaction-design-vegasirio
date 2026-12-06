@@ -24,6 +24,6 @@ void aggiornaPaginaOrario(uint32_t ora, float dt) {
     }
   }
   if (orarioTastoMs != 0 && ora - orarioTastoMs >= MENU_LAMPO_TASTO_MS) orarioTastoMs = 0;
-  aggiornaMolla(orarioApertura, orarioAperto ? 1.0f : 0.0f, MENU_FREQUENZA, MENU_SMORZAMENTO, dt);
-  if (!orarioAperto && orarioApertura.valore < 0.01f && fabsf(orarioApertura.velocita) < 0.1f) orarioApertura = {0, 0};   // finita di uscire
+  aggiornaTransizione(orarioApertura, orarioAperto ? 1.0f : 0.0f, dt);
+  if (!orarioAperto && orarioApertura.valore < 0.01f) orarioApertura = {0, 0};   // finita di uscire
 }

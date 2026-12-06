@@ -38,10 +38,9 @@ void setup() {
   caricaStato();
   caricaMalata();    // se era malata allo spegnimento, resta malata (logica_malata.ino)
   caricaEsplosione();   // se era esplosa allo spegnimento, resta esplosa (logica_esplosione.ino)
-  caricaStile();     // stella a puntini di sempre o puntini fitti, come l'ultima volta (logica_stile.ino)
 
   CoreS3.Display.setBrightness(LUMINOSITA_SCHERMO);
-  CoreS3.Speaker.setVolume(volumeCorrente);   // livello di partenza: VOLUME_LIVELLO_INIZIALE
+  CoreS3.Speaker.setVolume(volumeCorrente);   // livello ripreso dalla memoria (o VOLUME_LIVELLO_INIZIALE)
   CoreS3.Display.fillScreen(NERO);
 
   tela.setColorDepth(16);

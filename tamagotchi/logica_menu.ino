@@ -1,6 +1,6 @@
 // =====================================================================
 //  LOGICA MENU — la schermata delle impostazioni: entra da destra con uno swipe verso sinistra e
-//  si chiude con uno swipe verso destra, con un movimento elastico (molla menuApertura).
+//  si chiude con uno swipe verso destra, con una curva easy-out, senza rimbalzo (transizione menuApertura).
 //  Dentro: volume a 10 livelli e numero di stelle della costellazione, con i tasti + e -. Legge "sensi" (swipe e tocchi);
 //  scrive menuAperto, menuApertura, volumeLivello, menuTastoAcceso e schermataCorrente.
 // =====================================================================
@@ -11,6 +11,22 @@ bool swipeVerso(int verso) {
   if (!sensi.swipe) return false;
   int dx = sensi.swipeDX * verso;
   return dx >= MENU_SWIPE_MIN_PX && dx >= abs(sensi.swipeDY) * MENU_SWIPE_ORIZZONTALE;
+}
+
+// Fa entrare o uscire una pagina in MENU_DURATA_MS con una curva easy-out (cubica): parte veloce e rallenta
+// fino a fermarsi, senza rimbalzo. Se la direzione cambia a metà, riparte da dove si trova.
+void aggiornaTransizione(Transizione& t, float obiettivo, float dt) {
+  if (obiettivo != t.obiettivo) {
+    t.obiettivo = obiettivo;
+    t.partenza = t.valore;
+    t.tempo = 0;
+  }
+  if (t.valore == t.obiettivo) return;
+  t.tempo += dt;
+  float x = MENU_DURATA_MS > 0 ? min(t.tempo * 1000.0f / MENU_DURATA_MS, 1.0f) : 1.0f;   // avanzamento da 0 a 1, a ritmo costante
+  float resto = 1.0f - x;
+  float curva = 1.0f - resto * resto * resto;                                              // easy-out
+  t.valore = t.partenza + (t.obiettivo - t.partenza) * curva;
 }
 
 // Il dito ha toccato vicino al tasto con centro (cx, cy)?
@@ -26,7 +42,18 @@ void cambiaVolume(int passo) {
   volumeLivello = nuovo;
   volumeCorrente = VOLUME_LIVELLI[volumeLivello - 1];
   impostaVolume(volumeCorrente);
+  memoria.putUChar("volume", (uint8_t)volumeLivello);   // si ricorda anche da spenta
   if (volumeCorrente > 0) suona(VOLUME_NOTA_PROVA_HZ, VOLUME_NOTA_PROVA_MS);
+  Serial.printf("volume: livello %d (%d su 255)\n", volumeLivello, volumeCorrente);
+}
+
+// All'accensione: riprende dalla memoria il livello del volume scelto l'ultima volta.
+// Se non c'è, non vale, o c'è stato un reset (azzera), resta VOLUME_LIVELLO_INIZIALE.
+void caricaVolume(bool azzera) {
+  if (azzera) memoria.remove("volume");
+  int letto = memoria.isKey("volume") ? memoria.getUChar("volume", VOLUME_LIVELLO_INIZIALE) : VOLUME_LIVELLO_INIZIALE;
+  volumeLivello = (letto >= 1 && letto <= VOLUME_NUMERO_LIVELLI) ? letto : VOLUME_LIVELLO_INIZIALE;
+  volumeCorrente = VOLUME_LIVELLI[volumeLivello - 1];
   Serial.printf("volume: livello %d (%d su 255)\n", volumeLivello, volumeCorrente);
 }
 
@@ -74,10 +101,10 @@ void aggiornaMenu(uint32_t ora, float dt) {
   aggiornaTastiMenu(ora);
   aggiornaPaginaOrario(ora, dt);                    // pagina giorno/notte: tasto e molla (logica_menu_orario.ino)
   if (menuTastoAcceso != TASTO_NESSUNO && ora - menuTastoAccesoMs >= MENU_LAMPO_TASTO_MS) menuTastoAcceso = TASTO_NESSUNO;
-  aggiornaMolla(menuApertura, menuAperto ? 1.0f : 0.0f, MENU_FREQUENZA, MENU_SMORZAMENTO, dt);
-  aggiornaMolla(batteriaApertura, batteriaAperta ? 1.0f : 0.0f, MENU_FREQUENZA, MENU_SMORZAMENTO, dt);
-  if (!batteriaAperta && batteriaApertura.valore < 0.01f && fabsf(batteriaApertura.velocita) < 0.1f) batteriaApertura = {0, 0};   // finita di uscire
-  if (!menuAperto && menuApertura.valore < 0.01f && fabsf(menuApertura.velocita) < 0.1f) {   // finito di uscire: si torna alla stella
+  aggiornaTransizione(menuApertura, menuAperto ? 1.0f : 0.0f, dt);
+  aggiornaTransizione(batteriaApertura, batteriaAperta ? 1.0f : 0.0f, dt);
+  if (!batteriaAperta && batteriaApertura.valore < 0.01f) batteriaApertura = {0, 0};   // finita di uscire
+  if (!menuAperto && menuApertura.valore < 0.01f) {   // finito di uscire: si torna alla stella
     menuApertura = {0, 0};
     schermataCorrente = HOME;
   }

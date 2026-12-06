@@ -1,5 +1,5 @@
 // =====================================================================
-//  DISEGNO RAGGI — la terza versione della stella (si sceglie con lo swipe, logica_stile.ino):
+//  DISEGNO RAGGI — la versione della stella in uso (stileStella in dati.h):
 //  un nucleo di puntini e tanti raggi fatti di colonne di puntini, disposti in cerchio,
 //  un po' più fitti dove la stella ha le punte. I raggi girano intorno al nucleo e respirano
 //  (si allungano e si accorciano). Legge solo "aspetto": fame (buco), solitudine (lampeggio),

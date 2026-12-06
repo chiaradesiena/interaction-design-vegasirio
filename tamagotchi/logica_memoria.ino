@@ -40,6 +40,7 @@ void caricaStato() {
   bisogniSalvati = bisogni;
   livelloSalvato = calcolaLivelloSalute(bisogni.salute);
   caricaCostellazione((AZZERA_CON_RESET && resetPremuto) || toccoAvvio);   // anche la costellazione (logica_costellazione.ino)
+  caricaVolume((AZZERA_CON_RESET && resetPremuto) || toccoAvvio);          // e il volume (logica_menu.ino)
 }
 
 float differenzaMassima(const Bisogni& a, const Bisogni& b) {
