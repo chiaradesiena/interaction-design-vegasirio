@@ -26,6 +26,7 @@ void aggiornaStato() {
   float dt = (ora - ultimoAggiornamento) / 1000.0;   // secondi dall'ultimo fotogramma
   ultimoAggiornamento = ora;
   if (dt > 0.1) dt = 0.1;                            // evita salti se un fotogramma tarda
+  aggiornaSuonoEsplosione(ora);                      // i suoni dell'esplosione vanno avanti in ogni schermata (logica_suono_esplosione.ino)
   if (schermataCorrente == ANIMAZIONE_COSTELLAZIONE) { aggiornaAnimazioneCostellazione(ora, dt); return; }   // tutto il resto aspetta
   if (schermataCorrente == UNISONO) { aggiornaUnisono(ora, dt); return; }   // anche durante Unisono
   if (schermataCorrente == UNISONO_GRUPPO) { aggiornaUnisonoGruppo(ora, dt); return; }   // Unisono di gruppo (logica_unisono_gruppo.ino)
@@ -79,5 +80,6 @@ void aggiornaStato() {
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
   salvaStato(ora);
-  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0;   // il microfono aspetta finché c'è un suono
+  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0
+                 || suonoEsplosioneInCorso();     // il microfono aspetta finché c'è un suono
 }
