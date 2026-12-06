@@ -102,6 +102,7 @@ void iniziaEsplosione(uint32_t ora) {
   suonoNotaCorrente = -1;                         // e il richiamo della fame si interrompe: da esplosa non chiama più
   esplosioneBisogni = bisogni;
   memoria.putBool("esplosa", true);               // resta esplosa anche dopo lo spegnimento
+  suonoEsplosioneCarica(ora);                     // si fermano gli altri suoni e parte la carica (logica_suono_esplosione.ino)
   Serial.printf("esplosione: la stella esplode (%d raggi)\n", n);
 }
 
@@ -132,10 +133,12 @@ void spegniGruppoRaggi(uint32_t ora) {
       break;
     }
   }
+  suonoEsplosioneScintilla(n - raggiRimasti, n);  // una scintilla, più grave man mano che la stella si svuota (logica_suono_esplosione.ino)
   if (raggiRimasti <= 0) {
     esplosioneNucleoAcceso = false;
     faseEsplosione = ESPLOSIONE_LAMPO_BIANCO;
     esplosioneFaseMs = ora;
+    suonoEsplosioneColpoFinale(ora);              // il fragore si ferma e parte il colpo finale, con l'onda bianca
     Serial.println("esplosione: la stella e' sparita, lampo bianco");
   }
 }
@@ -163,6 +166,7 @@ void aggiornaEsplosione(uint32_t ora, float dt) {
         faseEsplosione = ESPLOSIONE_SPEGNIMENTO;
         esplosioneFaseMs = ora;
         esplosioneProssimoSpegnimentoMs = ora;
+        suonoEsplosioneFragore(ora);              // parte il fragore, lungo quanto lo spegnimento (logica_suono_esplosione.ino)
       }
       break;
     case ESPLOSIONE_SPEGNIMENTO:
@@ -181,7 +185,7 @@ void aggiornaEsplosione(uint32_t ora, float dt) {
       aggiornaRinascita(ora);
       break;
   }
-  unisonoInvitata = faseEsplosione == ESPLOSIONE_SPARITA;   // da esplosa può entrare in Unisono anche se è malata (logica_unisono.ino)
+  unisonoInvitata = faseEsplosione == ESPLOSIONE_SPARITA && !suonoEsplosioneInCorso();   // finito il colpo finale (se no la musica non si sentirebbe); da esplosa può entrare in Unisono anche se è malata (logica_unisono.ino)
   cieloNeroEsplosione(ora);
   imbiancaSfondoEsplosione();
   aggiornaAllungamentoEsplosione(dt);
