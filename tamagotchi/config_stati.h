@@ -187,3 +187,10 @@ const uint32_t ESPLOSIONE_SEME = 1312;
 // TEMPORANEO, solo per le prove: pulsante al centro per far rinascere la stella esplosa (si accende in config_sirio.h / config_vega.h)
 const float ESPLOSIONE_PULSANTE_RAGGIO_PX = 30; // grandezza del cerchio da toccare, in px (più alto = più facile da prendere)
 const float ESPLOSIONE_PULSANTE_LUCE = 0.5;     // luce del cerchio disegnato (0 = invisibile, 1 = bianco pieno)          // cambia questo numero per avere un'altra sequenza di lampi e di raggi che spariscono
+
+// Stato IRRADIARE: di notte, al buio (zona ombra), con l'umore alto la stella emette raggi larghi dietro al corpo
+const float IRRADIARE_SOGLIA_UMORE = 90;        // umore oltre il quale compaiono i raggi (0-100)
+const float IRRADIARE_COMPARSA_S = 2;           // secondi per crescere del tutto o sparire (più alto = più lento; 0 = di colpo)
+const float IRRADIARE_LUNGHEZZA = 1.6;          // lunghezza dei raggi rispetto al raggio della stella (1 = nascosti dietro la stella)
+const float IRRADIARE_LARGHEZZA = 2;            // larghezza alla base rispetto a una punta della stella (2 = il doppio)
+const float IRRADIARE_LUCE = 0.6;               // colore dei raggi rispetto a quello della stella (1 = uguale, più basso = più tenue)

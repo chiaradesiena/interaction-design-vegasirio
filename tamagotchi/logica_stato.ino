@@ -45,6 +45,9 @@ void aggiornaStato() {
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
   aggiornaUmore(dt);                                 // luce di giorno, buio di notte (logica_umore.ino)
+  aggiornaBrillare();                                // di notte con umore basso: ha bisogno di buio (logica_brillare.ino)
+  aggiornaIrradiare(dt);                             // di notte, al buio, con umore alto: raggi dietro la stella (logica_irradiare.ino)
+  aggiornaStelleCadenti(ora, dt);                    // di notte, ogni tanto, una stella cadente (logica_stelle_cadenti.ino)
   bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
   bloccaBisogniEsplosione();                         // da esplosa i bisogni restano fermi (logica_esplosione.ino)
   aggiornaSalute();

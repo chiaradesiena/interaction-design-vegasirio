@@ -12,8 +12,11 @@ int minutoDelGiorno() {
   return (sensi.orologioS % 86400UL) / 60;
 }
 
-// Giorno dalle GIORNO_INIZIO alle GIORNO_FINE comprese, notte il resto
+// Giorno dalle GIORNO_INIZIO alle GIORNO_FINE comprese, notte il resto.
+// Dalla pagina giorno/notte del menu si può forzare uno dei due, per le prove (modalitaOrario).
 bool eGiorno() {
+  if (modalitaOrario == ORARIO_GIORNO) return true;
+  if (modalitaOrario == ORARIO_NOTTE) return false;
   if (!sensi.orologioOk) return GIORNO_SENZA_OROLOGIO;
   int m = minutoDelGiorno();
   return m >= GIORNO_INIZIO_ORA * 60 + GIORNO_INIZIO_MINUTI && m <= GIORNO_FINE_ORA * 60 + GIORNO_FINE_MINUTI;
@@ -36,14 +39,19 @@ const char* nomeZonaLuce(ZonaLuce z) {
   }
 }
 
-// L'umore scende col tempo (più in fretta di giorno) e sale secondo la zona di luce:
+// L'umore scende col tempo (più in fretta di giorno, il doppio nella zona del "--") e sale secondo la zona di luce:
 // di giorno guadagna con la luce, di notte col buio (tabelle UMORE_AUMENTO_GIORNO / _NOTTE).
 void aggiornaUmore(float dt) {
   bool giorno = eGiorno();
   float intervallo = giorno ? UMORE_INTERVALLO_GIORNO_S : UMORE_INTERVALLO_NOTTE_S;
-  bisogni.umore -= UMORE_DECADIMENTO / intervallo * MOLTIPLICATORE_TEMPO * dt;
+  float perdita = 1;                               // nella zona del "--" scende più in fretta (UMORE_PERDITA_GIORNO / _NOTTE)
   umoreAumento = 0;
-  if (sensi.luceOk) umoreAumento = giorno ? UMORE_AUMENTO_GIORNO[zonaLuce()] : UMORE_AUMENTO_NOTTE[zonaLuce()];
+  if (sensi.luceOk) {
+    ZonaLuce z = zonaLuce();
+    umoreAumento = giorno ? UMORE_AUMENTO_GIORNO[z] : UMORE_AUMENTO_NOTTE[z];
+    perdita      = giorno ? UMORE_PERDITA_GIORNO[z] : UMORE_PERDITA_NOTTE[z];
+  }
+  bisogni.umore -= UMORE_DECADIMENTO / intervallo * perdita * MOLTIPLICATORE_TEMPO * dt;
   bisogni.umore += umoreAumento * dt;
   if (bisogni.umore < 0) bisogni.umore = 0;
   if (bisogni.umore > BISOGNO_MAX) bisogni.umore = BISOGNO_MAX;
@@ -56,6 +64,8 @@ void stampaUmore() {
                 m / 60, m % 60, eGiorno() ? "giorno" : "notte", sensi.orologioOk ? "ok" : "non risponde",
                 (unsigned)sensi.luce, sensi.luceOk ? nomeZonaLuce(zonaLuce()) : "sensore spento",
                 bisogni.umore, umoreAumento, opacitaUmore() * 100);
+  Serial.printf("giorno/notte %s   brillare %d   irradiare %d (raggi %.0f%%)   stella cadente %d\n",
+                nomeModalitaOrario(modalitaOrario), brillare, irradiare, irradiareCrescita * 100, stellaCadenteAttiva);
 }
 
 // Opacità della stella: con umore 100 è piena (non si vede attraverso), più l'umore scende più è trasparente,

@@ -136,6 +136,7 @@ enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di 
 
 enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
 enum ZonaLuce { LUCE_OMBRA, LUCE_PENOMBRA, LUCE_NATURALE, LUCE_PIENA };   // quanta luce sente il sensore, dalla meno alla più forte (logica_umore.ino)
+enum ModalitaOrario { ORARIO_AUTOMATICO, ORARIO_GIORNO, ORARIO_NOTTE };   // giorno e notte: dall'orologio / sempre giorno / sempre notte (per le prove, dal menu)
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
 
 // Comportamenti che si possono scegliere in config_sirio.h / config_vega.h (e scambiare fra le due stelle)
