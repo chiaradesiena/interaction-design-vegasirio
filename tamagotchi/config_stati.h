@@ -134,6 +134,16 @@ const float SIRIO_COMPAGNA_ECCENTRICITA = 0.4;  // quanto l'ovale è allungato e
 const float SIRIO_COMPAGNA_INCLINAZIONE = 0.3;  // quanto l'orbita è vista di traverso (1 = vista dall'alto, ovale pieno; più basso = ovale più schiacciato)
 const float SIRIO_COMPAGNA_ONDEGGIO_PX = 6;     // quanto si sposta Sirio quando il puntino è più lontano, in px (più alto = ondeggia di più)
 const float SIRIO_COMPAGNA_SPARISCE_S = 0.6;    // secondi in cui il puntino si spegne passando dietro Sirio alla fine (più alto = sparisce più piano)
+// Suoni e voce di "Sirio e la sua compagna"
+const float SIRIO_COMPAGNA_DISTACCO_HZ = 1567.98;   // nota alta quando il puntino si stacca, in Hz (sol acuto; più alto = più acuta)
+const uint16_t SIRIO_COMPAGNA_DISTACCO_MS = 150;    // durata della nota del distacco, in ms
+const float SIRIO_COMPAGNA_RIENTRO_HZ = 783.99;     // nota quando passa dietro Sirio e sparisce, in Hz (lo stesso sol un'ottava sotto)
+const uint16_t SIRIO_COMPAGNA_RIENTRO_MS = 200;     // durata della nota del rientro, in ms
+const float SIRIO_COMPAGNA_TIN_HZ = 2637.02;        // "tin" a ogni giro completo fatto mentre si parla, in Hz (mi molto acuto)
+const uint16_t SIRIO_COMPAGNA_TIN_MS = 40;          // durata del "tin", in ms (più alto = meno "tin" e più "tiiin")
+const float SIRIO_COMPAGNA_VOCE_VELOCITA = 2;       // finché si parla il puntino gira tante volte più veloce (1 = la voce non cambia niente)
+const float SIRIO_COMPAGNA_VOCE_CAMBIO_S = 0.3;     // secondi per passare dalla velocità normale a quella della voce e ritorno (0 = di colpo)
+const float SIRIO_COMPAGNA_ARRIVO_S = 1.5;          // negli ultimi tanti secondi dei giri il puntino si regola per arrivare dietro Sirio in tempo (più alto = correzione più dolce ma più lunga)
 const float SIRIO_PARTENZA_TOLLERANZA = 0.02; // non va tarato: l'animazione parte solo se la stella è tornata (quasi) alla grandezza normale
 
 // Stato MALATA (in decadenza): sotto MALATA_SOGLIA_ENTRATA lo schermo diventa rosso e la stella nera lampeggia affannata;
