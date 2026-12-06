@@ -45,8 +45,10 @@ void disegnaStella(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
       int x = cx + i * passo, y = cy - j * passo;
       float rf = raggioMax * densita;
       if (rf < 0.25f) continue;                       // troppo piccolo: niente puntino
-      c.fillRect(x - passo / 2, y - passo / 2, passo, passo, coloreFondo);   // copre il cielo dietro la stella (col colore dello sfondo: nero, o rosso da malata)
-      c.fillCircle(x, y, (int)(rf + 0.5f), a.colore); // raggio 0 = un solo pixel
+      uint16_t colore = a.colore;
+      if (a.opacita >= 1) c.fillRect(x - passo / 2, y - passo / 2, passo, passo, coloreFondo);   // stella piena: copre il cielo dietro (col colore dello sfondo: nero, o rosso da malata)
+      else colore = mescolaColori(c.readPixel(x, y), a.colore, a.opacita);                     // stella trasparente: il cielo resta e il puntino si mescola con quello che ha dietro
+      c.fillCircle(x, y, (int)(rf + 0.5f), colore);   // raggio 0 = un solo pixel
     }
   }
 }

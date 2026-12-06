@@ -248,6 +248,7 @@ void iniziaRinascita(uint32_t ora, uint32_t nucleoMs, uint32_t raggiMs) {
   bisogni.nutrimento = ESPLOSIONE_RINASCITA_BISOGNI;
   bisogni.socialita  = ESPLOSIONE_RINASCITA_BISOGNI;
   bisogni.energia    = ESPLOSIONE_RINASCITA_BISOGNI;
+  bisogni.umore      = ESPLOSIONE_RINASCITA_BISOGNI;
   aggiornaSalute();
   esplosioneBisogni = bisogni;                    // durante la ricostruzione restano fermi a questi valori
   memoria.putBytes("bisogni", &bisogni, sizeof(Bisogni));
@@ -347,6 +348,7 @@ void bloccaBisogniEsplosione() {
   bisogni.nutrimento = esplosioneBisogni.nutrimento;
   bisogni.socialita  = esplosioneBisogni.socialita;
   bisogni.energia    = esplosioneBisogni.energia;
+  bisogni.umore      = esplosioneBisogni.umore;
 }
 
 // All'accensione (dopo caricaMalata): se era esplosa quando si è spenta, resta solo lo sfondo.

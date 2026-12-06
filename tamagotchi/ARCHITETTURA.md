@@ -17,7 +17,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | Cosa | Dove |
 |---|---|
 | Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata, esplosione). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE` o `UNISONO` gira solo quel modulo. |
-| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE`, `UNISONO` o `UNISONO_GRUPPO` gira solo quel modulo. |
+| Aggiornamento a ogni fotogramma | `aggiornaStato()` in `logica_stato.ino`: elenco di chiamate **in ordine**. Prima tutti gli `aggiornaX` (calcolano), poi `aggiornaAspettoStella` (riparte dai valori di base), poi gli `applicaX` (ritoccano `aspetto`: movimento, ascolto, costellazione, Vega, Sirio, umore, zoom, malata). Un effetto nuovo sulla stella = `aggiornaX` prima di `aggiornaAspettoStella` + `applicaX` dopo. Con `ANIMAZIONE_COSTELLAZIONE`, `UNISONO` o `UNISONO_GRUPPO` gira solo quel modulo. |
 | Aspetto base della stella | `aggiornaAspettoStella()` in `logica_stato.ino`: colore dalla salute, pulsazione, buco, lampeggio, tremolio, punte/vita/affilatura da config |
 | Cosa si disegna | `schermate.ino`: una funzione per schermata. Lo `switch` è nel `loop`, l'`enum Schermata` in `tipi.h` (`HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO`; `UNISONO_GRUPPO` riusa `schermataUnisono`) |
 | Chi cambia schermata | `logica_menu.ino` (MENU), `logica_menu_sinistra.ino` (MENU_SINISTRA), `logica_animazione_costellazione.ino`, `logica_unisono.ino`, `logica_unisono_gruppo.ino` (UNISONO_GRUPPO) |
@@ -30,8 +30,8 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 ## Dati condivisi principali
 
 - `Sensi sensi` (`tipi.h`): giroscopio, tocco/swipe/clic, `volumeVoce`, `scossa`, orologio, batteria. Lo scrive `sensori.ino`; il menu ci spegne i tocchi quando è aperto.
-- `Bisogni bisogni` (`tipi.h`): `nutrimento, socialita, energia, umore, salute` (0–100). La scrive `logica_bisogni.ino`; `salute` oggi è la media di **3** bisogni (nutrimento, socialità, energia). **`umore` esiste ma nessuno lo aggiorna** (parte da `BISOGNO_MAX`). **Non aggiungere campi a `Bisogni`**: si salva in blocco con `putBytes` e, se cambia la dimensione, i valori già salvati sulla board non si caricano più. Per un valore nuovo da ricordare usa una chiave di memoria a parte.
-- `AspettoStella aspetto` (`tipi.h`): colore, raggio, punte, vita, affilatura, rotazione, spostamento, buco, luminosità, passo griglia, giro verticale. La scrive la logica, la legge solo il disegno. Uno stato nuovo cambia questi numeri; un campo nuovo si aggiunge solo se serve un effetto grafico che oggi non c'è (e allora va letto in `disegno_stella.ino` e `disegno_raggi.ino`).
+- `Bisogni bisogni` (`tipi.h`): `nutrimento, socialita, energia, umore, salute` (0–100). La scrive `logica_bisogni.ino`; `salute` è la media dei **4** bisogni. `umore` lo scrive `logica_umore.ino` (parte da `BISOGNO_MAX`). **Non aggiungere campi a `Bisogni`**: si salva in blocco con `putBytes` e, se cambia la dimensione, i valori già salvati sulla board non si caricano più. Per un valore nuovo da ricordare usa una chiave di memoria a parte.
+- `AspettoStella aspetto` (`tipi.h`): colore, raggio, punte, vita, affilatura, rotazione, spostamento, buco, luminosità, passo griglia, giro verticale, opacità (trasparenza: `disegno_stella.ino` non copre il cielo e mescola ogni puntino con quello che ha dietro; raggi e costellazione usano `coloreConOpacita`). La scrive la logica, la legge solo il disegno. Uno stato nuovo cambia questi numeri; un campo nuovo si aggiunge solo se serve un effetto grafico che oggi non c'è (e allora va letto in `disegno_stella.ino` e `disegno_raggi.ino`).
 - `schermataCorrente`, `stileStella`, `festaAttiva`, `malata`, `statoProprio`, `costellazioneStelle`, `carezzando`/`tempoContinuoS`, `voceAttiva`, `scossaRecente`, `dragX/dragY`: in `dati.h`.
 - Unisono di gruppo: `gruppoFase` (`GRUPPO_LIBERO / RACCOLTA / IN_CORSO`), `gruppoSonoOrigine`, `gruppoSessione`, `gruppoInizioMusicaMs`, `gruppoRiposoFinoMs`, `gruppoAppenaFinito` in `dati.h`; le scrive solo `radio_gruppo.ino`. Le sue variabili interne (tabelle delle stelle, aspetto, coda) non si vedono dai file che vengono prima in ordine alfabetico: si leggono con `idsNelGruppo`, `stelleNelGruppo`, `aspettoStellaGruppo`, `mioIdGruppo`, `passoGruppo`, `residuoGruppoMs`, `invitoGruppoInArrivo`.
 
@@ -39,11 +39,12 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 
 | File | Cosa fa | Legge → Scrive |
 |---|---|---|
-| `sensori.ino` | IMU, tocco, microfono, altoparlante, orologio, batteria | hardware → `sensi` |
+| `sensori.ino` | IMU, tocco, microfono, altoparlante, orologio, batteria, luce ambiente (`avviaSensoreLuce` in `setup()`, `sensi.luce`). All'accensione, se l'orologio è indietro, gli dà l'ora in cui il computer ha compilato lo sketch (`regolaOrologioDalComputer`, `OROLOGIO_REGOLA_DAL_COMPUTER`): così l'orologio ha l'ora vera | hardware → `sensi` |
 | `radio.ino` | ESP-NOW: chiamate di Unisono, elenco stelle vicine | radio, `aspetto.colore` → `stelleVicine` |
 | `logica_orientamento.ino` | cielo che ruota, molle (`aggiornaMolla`), drag, respiro del cielo | `sensi` → `orientamento`, `dragX/Y` |
 | `logica_bisogni.ino` | nutrimento, socialità, energia, salute, colore della salute, buco, lampeggio | `sensi`, carezza → `bisogni`, `coloreStellaRGB`, `bucoCorrente`, `luminositaStella` |
 | `logica_memoria.ino` | salva e riprende i bisogni, reset | `bisogni` ↔ memoria |
+| `logica_umore.ino` | giorno e notte (`eGiorno`, `minutoDelGiorno`; orari `GIORNO_*`), 4 zone di luce (`zonaLuce`, `ZonaLuce` in `tipi.h`, soglie `LUCE_SOGLIA_*`), `aggiornaUmore`: scende col tempo (più in fretta di giorno), sale secondo la zona (`UMORE_AUMENTO_GIORNO` / `_NOTTE`); riga `stampaUmore` nel Monitor seriale. `applicaUmore` (dopo `applicaSirio`, prima di `applicaMalata`): mette `aspetto.opacita` e `aspettoPiccola.opacita` (costellazione) da 100% a `UMORE_OPACITA_MINIMA` secondo l'umore (verso il 100% da malata); `umoreTendenza` (in `dati.h`) = segno della zona di luce per l'indicatore (++ + - --) | `sensi.orologioS`, `sensi.luce` → `bisogni.umore`, `aspetto.colore` |
 | `logica_carezza.ino` | carezza, crescita (`CRESCITA_TIPO`), tremolio | `sensi` → `carezzando`, `scalaCarezza`, `tremolio*` |
 | `logica_ascolto.ino` | reazione alla voce (`ASCOLTO_TIPO`) | `voceAttiva` → `aspetto` |
 | `logica_movimento.ino` | statica con energia bassa, orbite (`ORBITA_TIPO`), festa al 100% di energia (`FESTA_TIPO`) | `bisogni.energia`, `sensi.scossa` → `attivita`, `festaAttiva`, `aspetto` |
@@ -73,7 +74,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `disegno_cielo.ino` | punti del cielo e scie | `orientamento`, `cielo` |
 | `disegno_stella.ino` / `disegno_raggi.ino` | stella halftone / versione a raggi | `aspetto` |
 | `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_esplosione.ino` (onda bianca, sopra a tutto), `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
-| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_menu_sinistra.ino`, `disegno_invito_gruppo.ino`, `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
+| `disegno_costellazione.ino`, `disegno_galassia.ino`, `disegno_menu.ino`, `disegno_batteria.ino`, `disegno_scia_vega.ino`, `disegno_menu_sinistra.ino`, `disegno_indicatore_umore.ino` ("umore 87% +" in alto a sinistra nella HOME, si spegne con `UMORE_INDICATORE`), `disegno_invito_gruppo.ino`, `disegno_alone_sirio.ino` (luce sfumata a cerchi pieni, sopra il cielo e sotto la stella) | disegno delle rispettive parti | i dati del modulo logico corrispondente |
 | `schermate.ino` | compone le schermate | — |
 
 ## Configurazione (dove sta un numero)
@@ -85,7 +86,7 @@ Gli `.ino` sono uniti in ordine alfabetico dopo `tamagotchi.ino`. I tipi stanno 
 | `config_sirio.h`, `config_vega.h` | tutto ciò che è diverso fra le due stelle: `*_TIPO`, punte, scala, colori, note, costellazione, bisogni iniziali |
 | `config_cielo.h` | schermo, punti del cielo, giroscopio, `SEGNO_ASSE_*`, elasticità, respiro, drag, conversioni |
 | `config_stella.h` | forma halftone, pulsazione, rotazione, stili con lo swipe, raggi (`RAGGI_SIRIO`, `RAGGI_VEGA`), buco |
-| `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia (`MOLTIPLICATORE_TEMPO` è nei config di Sirio e Vega) |
+| `config_bisogni.h` | soglie della salute, nutrimento, socialità, microfono, carezza e crescita, memoria, energia, orari del giorno e della notte (`GIORNO_*`), zone di luce (`LUCE_*`), umore (`UMORE_*`) (`MOLTIPLICATORE_TEMPO` è nei config di Sirio e Vega) |
 | `config_stati.h` | ascolto, movimento/orbite, festa, stato proprio (Vega, Sirio), malata, esplosione (il passo dello spegnimento dei raggi è in `config_sirio.h`/`config_vega.h`) |
 | `config_suoni.h` | richiamo, battito, melodia del pieno, suono della festa |
 | `config_menu.h` | menu, pagina della batteria, livelli del volume, menu di sinistra (`MENU_INVITO_*`) |

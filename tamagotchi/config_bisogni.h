@@ -60,3 +60,28 @@ const float ENERGIA_AUMENTO_PUNTI_S = 10;       // quanti punti di energia al se
 const float ENERGIA_SOGLIA_STATICA = 10;        // con energia pari o sotto questo valore la stella si ferma al centro (0-100)
 const float ENERGIA_SOGLIA_USCITA_STATICA = 20; // per ripartire l'energia deve superare questo valore (più alto = resta ferma più a lungo)
 const float ENERGIA_ATTIVITA_VELOCITA = 2;      // quanto in fretta la stella si ferma o riparte (più alto = più rapido)
+
+// Umore: giorno e notte (l'ora viene dall'orologio della board, regolato col computer: vedi OROLOGIO_REGOLA_DAL_COMPUTER)
+const int   GIORNO_INIZIO_ORA = 7;              // il giorno comincia a quest'ora... (0-23)
+const int   GIORNO_INIZIO_MINUTI = 0;           // ...e a questi minuti (0-59): 7:00
+const int   GIORNO_FINE_ORA = 18;               // ultimo minuto del giorno: quest'ora... (0-23)
+const int   GIORNO_FINE_MINUTI = 30;            // ...e questi minuti (0-59): 18:30 è ancora giorno, dalle 18:31 è notte
+const bool  GIORNO_SENZA_OROLOGIO = true;       // se l'orologio della board non risponde: true = si fa finta che sia giorno, false = notte
+
+// Umore: di giorno sale con la luce, di notte col buio; col tempo scende sempre (un po' più in fretta di giorno)
+const uint32_t LUCE_INTERVALLO_MS = 200;        // ogni quanto leggere il sensore di luce, in ms (non serve cambiarlo)
+const uint16_t LUCE_SOGLIA_PENOMBRA = 10;       // da qui in su è penombra; sotto è ombra (numero grezzo del sensore: guardalo sul Monitor seriale)
+const uint16_t LUCE_SOGLIA_NATURALE = 300;      // da qui in su è luce naturale
+const uint16_t LUCE_SOGLIA_PIENA = 5000;        // da qui in su è luce piena (sole, lampada vicina)
+const float UMORE_DECADIMENTO = 1;              // quanti punti perde l'umore a ogni intervallo
+const float UMORE_INTERVALLO_GIORNO_S = 12;     // di giorno perde quei punti ogni tanti secondi (più basso = scende più in fretta)
+const float UMORE_INTERVALLO_NOTTE_S = 15;      // di notte perde quei punti ogni tanti secondi (più alto della riga sopra = di notte scende più piano)
+// Punti di umore guadagnati al secondo in ogni zona di luce: { ombra, penombra, luce naturale, luce piena }
+const float UMORE_AUMENTO_GIORNO[4] = { 0, 0, 2, 5 };   // di giorno la stella si ricarica con la luce
+const float UMORE_AUMENTO_NOTTE[4]  = { 5, 2, 0, 0 };   // di notte la stella brilla al buio
+const float UMORE_OPACITA_MINIMA = 0.1;         // quanto si vede la stella con umore a 0 (0.1 = 10%; con umore 100 è al 100%). Più alto = sbiadisce meno
+// Indicatore dell'umore in alto a sinistra (scritta piccola "umore 87% +"), utile per le prove
+const bool  UMORE_INDICATORE = true;            // true = si vede nella schermata principale; false = nascosto
+const int   UMORE_INDICATORE_X = 6;             // px dal bordo sinistro
+const int   UMORE_INDICATORE_Y = 6;             // px dal bordo alto
+const int   UMORE_INDICATORE_TESTO = 1;         // grandezza della scritta (1 = la più piccola, 2 = doppia)

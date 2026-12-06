@@ -17,7 +17,8 @@ void aggiornaAspettoStella(uint32_t ora) {
   aspetto.vita        = STELLA_VITA;
   aspetto.affilatura  = STELLA_AFFILATURA;
   aspetto.rotazione   = fmodf(ora / 1000.0f * STELLA_ROTAZIONE_GRADI_S, 360);
-  aspetto.giroVerticale = 0;                         // di fronte; lo cambia solo l'animazione di Vega (logica_vega.ino)
+  aspetto.opacita = 1;                               // piena; la cambia l'umore (applicaUmore in logica_umore.ino)
+  aspetto.giroVerticale = 0;                        // di fronte; lo cambia solo l'animazione di Vega (logica_vega.ino)
 }
 
 void aggiornaStato() {
@@ -42,6 +43,7 @@ void aggiornaStato() {
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
+  aggiornaUmore(dt);                                 // luce di giorno, buio di notte (logica_umore.ino)
   bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
   bloccaBisogniEsplosione();                         // da esplosa i bisogni restano fermi (logica_esplosione.ino)
   aggiornaSalute();
@@ -71,7 +73,8 @@ void aggiornaStato() {
   applicaCostellazione();
   applicaVega();
   applicaSirio();
-  applicaZoomCostellazione();                        // anche la stella principale rimpicciolisce con la scena
+  applicaUmore();                                    // umore basso: la stella sbiadisce verso il nero (logica_umore.ino)
+  applicaZoomCostellazione();                       // anche la stella principale rimpicciolisce con la scena
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)

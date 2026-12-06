@@ -306,6 +306,7 @@ void bloccaBisogniSirio() {
   bisogni.nutrimento = sirioBisogni.nutrimento;
   bisogni.socialita  = sirioBisogni.socialita;
   bisogni.energia    = sirioBisogni.energia;
+  bisogni.umore      = sirioBisogni.umore;
 }
 
 // Applica l'animazione all'aspetto già calcolato: in "si guarda intorno" la stella sta dove la porta la molla;
