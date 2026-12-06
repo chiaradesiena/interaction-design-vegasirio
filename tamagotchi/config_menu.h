@@ -62,3 +62,13 @@ const int   MENU_INVITO_AREA_PX = 55;           // zona sensibile attorno al cen
 const int   MENU_INVITO_ANELLO_PX = 8;          // px fra il tasto e il cerchio che compare quando l'invito è partito
 const int   MENU_INVITO_TESTO = 2;              // grandezza della scritta "invito" (1 = piccola, 2 = doppia)
 const int   MENU_INVITO_STATO_Y = 195;          // px dal bordo alto, altezza della riga sotto il tasto (es. "stelle 2 di 3")
+
+// Pagina giorno/notte: fra il menu delle impostazioni e la batteria (swipe verso sinistra dal menu). Serve per le prove
+const int   ORARIO_TITOLO_Y = 30;               // px dal bordo alto, altezza della scritta "giorno e notte"
+const int   ORARIO_TASTO_X = 160;               // px dal bordo sinistro, centro del tasto
+const int   ORARIO_TASTO_Y = 105;               // px dal bordo alto, centro del tasto
+const int   ORARIO_TASTO_RAGGIO_PX = 42;        // grandezza del cerchio del tasto, in px
+const int   ORARIO_TASTO_AREA_PX = 55;          // zona sensibile attorno al centro del tasto, in px (più alto = più facile da toccare)
+const int   ORARIO_TESTO = 2;                   // grandezza della scritta nel tasto (1 = piccola, 2 = doppia)
+const int   ORARIO_STATO_Y = 185;               // px dal bordo alto, altezza della riga con l'ora
+const int   ORARIO_INTERLINEA_PX = 18;          // px fra la riga con l'ora e "tocca per cambiare"

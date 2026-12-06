@@ -79,6 +79,13 @@ const float UMORE_INTERVALLO_NOTTE_S = 15;      // di notte perde quei punti ogn
 // Punti di umore guadagnati al secondo in ogni zona di luce: { ombra, penombra, luce naturale, luce piena }
 const float UMORE_AUMENTO_GIORNO[4] = { 0, 0, 2, 5 };   // di giorno la stella si ricarica con la luce
 const float UMORE_AUMENTO_NOTTE[4]  = { 5, 2, 0, 0 };   // di notte la stella brilla al buio
+// Quanto più in fretta scende l'umore in ogni zona (1 = normale, 2 = il doppio): { ombra, penombra, luce naturale, luce piena }
+const float UMORE_PERDITA_GIORNO[4] = { 2, 1, 1, 1 };   // di giorno l'ombra (il "--") lo fa scendere il doppio
+const float UMORE_PERDITA_NOTTE[4]  = { 1, 1, 1, 2 };   // di notte la luce piena (il "--") lo fa scendere il doppio
+
+// Stato BRILLARE (di notte): la stella ha bisogno di buio per poter brillare
+const float BRILLARE_SOGLIA_ENTRATA = 40;       // di notte, con umore sotto questo valore, la stella entra in BRILLARE (0-100)
+const float BRILLARE_SOGLIA_USCITA = 80;        // ne esce quando l'umore supera questo valore (o quando arriva il giorno)
 const float UMORE_OPACITA_MINIMA = 0.1;         // quanto si vede la stella con umore a 0 (0.1 = 10%; con umore 100 è al 100%). Più alto = sbiadisce meno
 // Indicatore dell'umore in alto a sinistra (scritta piccola "umore 87% +"), utile per le prove
 const bool  UMORE_INDICATORE = true;            // true = si vede nella schermata principale; false = nascosto

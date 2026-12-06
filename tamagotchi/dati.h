@@ -132,6 +132,11 @@ uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
 // Pagina della batteria (dopo il menu)
 bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
 Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+// Pagina giorno/notte (fra il menu e la batteria, logica_menu.ino)
+bool orarioAperto = false;                     // vero = la pagina giorno/notte deve stare sullo schermo (sopra il menu)
+Molla orarioApertura = {0, 0};                 // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+ModalitaOrario modalitaOrario = ORARIO_AUTOMATICO;   // giorno e notte dall'orologio, oppure forzati per le prove (non si salva: alla riaccensione torna automatico)
+uint32_t orarioTastoMs = 0;                    // quando è stato toccato il tasto della pagina (0 = non è illuminato)
 uint32_t ultimaLetturaLuceMs = 0;               // quando si è letto il sensore di luce l'ultima volta
 uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
 // Menu di sinistra (Unisono di gruppo, logica_menu_sinistra.ino)
@@ -251,3 +256,11 @@ int puntiVisibili = 0;   // quanti punti sono sullo schermo, per il Monitor seri
 
 // Umore (logica_umore.ino scrive, disegno_indicatore_umore.ino legge)
 int umoreTendenza = 0;   // segno dell'indicatore secondo la zona di luce: +2 = ++, +1 = +, -1 = -, -2 = --, 0 = nessun segno
+// Notte (logica_brillare.ino, logica_irradiare.ino, logica_stelle_cadenti.ino scrivono; i disegni leggono)
+bool brillare = false;          // stato BRILLARE: di notte, con l'umore basso, la stella ha bisogno di buio
+bool irradiare = false;         // stato IRRADIARE: di notte, al buio, con l'umore alto la stella emette raggi
+float irradiareCrescita = 0;    // quanto sono cresciuti i raggi di IRRADIARE (0 = spariti, 1 = interi)
+bool stellaCadenteAttiva = false;            // c'è una stella cadente in viaggio sullo schermo
+float stellaCadenteX = 0, stellaCadenteY = 0;     // dove è adesso la testa, in px
+float stellaCadenteDX = 0, stellaCadenteDY = 0;   // direzione del viaggio (lunga 1)
+float stellaCadenteLuce = 0;                 // luminosità della stella cadente (0-1): si accende e si spegne
