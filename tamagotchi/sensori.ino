@@ -24,6 +24,7 @@ float zonaMorta(float v) {
 // di solito ascolta il microfono; quando serve un suono si passa all'altoparlante e, finito il suono, si torna al microfono.
 // Tutti i suoni passano di qui (al posto di CoreS3.Speaker.tone): se il microfono è acceso, lo spegne e riaccende l'altoparlante
 void suona(float hz, uint32_t durataMs) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro (logica_suono_esplosione.ino)
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -38,6 +39,7 @@ void suona(float hz, uint32_t durataMs) {
 // Come suona(), ma su un canale scelto (0-7). L'altoparlante mescola da solo fino a 8 canali,
 // come le piste di un mixer: note su canali diversi si sentono insieme (serve all'orchestra di Unisono)
 void suonaSuCanale(float hz, uint32_t durataMs, int canale) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -53,6 +55,7 @@ void suonaSuCanale(float hz, uint32_t durataMs, int canale) {
 // Come suonaSuCanale(), ma con una forma d'onda scelta: una tabella di valori (0-255) che disegna una vibrazione
 // e si ripete. Cambia il timbro della nota: sinusoide = morbida, triangolare = più presente (serve a Trioon)
 void suonaOndaSuCanale(float hz, uint32_t durataMs, int canale, const uint8_t* onda, size_t lunghezza) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione passano solo le sue note
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -67,17 +70,25 @@ void suonaOndaSuCanale(float hz, uint32_t durataMs, int canale, const uint8_t* o
 
 // Volume di un solo canale (0-255), rispetto al volume generale scelto nel menu
 void impostaVolumeCanale(int canale, uint8_t volume) {
+  if (altriSuoniBloccati()) return;               // durante l'esplosione i volumi dei canali li decide lei
   CoreS3.Speaker.setChannelVolume(canale, volume);
 }
 
 // Volume dell'altoparlante (0-255): lo sceglie il menu, qui lo si manda all'hardware
 void impostaVolume(uint8_t volume) {
+  if (altriSuoniBloccati()) return;               // durante l'esplosione resta alto: il volume del menu (volumeCorrente) torna alla fine
   CoreS3.Speaker.setVolume(volume);
+}
+
+// Ferma subito tutto quello che sta suonando, su tutti gli 8 canali (all'inizio dell'esplosione e prima del colpo finale)
+void fermaAltoparlante() {
+  if (!micAttivo) CoreS3.Speaker.stop();          // col microfono acceso l'altoparlante è già spento
 }
 
 // Come suona(), ma per un suono già pronto fatto di campioni (oggi non la usa nessuno: è pronta per suoni futuri).
 // I campioni devono restare in memoria finché il suono finisce (per questo stanno in dati.h).
 void suonaCampioni(const int16_t* campioni, size_t numero, uint32_t campioniAlSecondo) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
