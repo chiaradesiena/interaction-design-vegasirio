@@ -97,3 +97,6 @@ const uint16_t ORCHESTRA_DURATA_MS = 70;        // durata di ogni nota, in ms (p
 
 // Timbro di Vega in Trioon: sinusoide (morbida, "stellare"). I 16 valori (0-255) disegnano una vibrazione, che si ripete
 const uint8_t TRIOON_ONDA[16] = { 128, 177, 218, 245, 255, 245, 218, 177, 128,  79,  38,  11,   1,  11,  38,  79 };
+// Glitch dell'Unisono di gruppo (logica_glitch_gruppo.ino): gli stessi colpi dei glitch di Vega in Trioon
+const float GLITCH_CLICK_HZ = 4000;              // altezza del click (e del click debole), in Hz (più alto = più acuto e secco)
+const float GLITCH_IMPULSO_HZ = 1500;            // altezza dell'impulso, in Hz
