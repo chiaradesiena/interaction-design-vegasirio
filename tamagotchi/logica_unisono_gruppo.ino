@@ -86,5 +86,6 @@ void aggiornaUnisonoGruppo(uint32_t ora, float dt) {
   aggiornaMelodiaFrigia();
   aggiornaGlitchGruppo();
   calcolaGalassia(ora, dt);
-  suonoInCorso = true;                           // il microfono resta spento per tutta la musica
+  applicaOrbiteGruppo(ora, dt);                  // niente bracci: le stelle girano su orbite lente (logica_orbite_gruppo.ino)
+  suonoInCorso = true;                          // il microfono resta spento per tutta la musica
 }
