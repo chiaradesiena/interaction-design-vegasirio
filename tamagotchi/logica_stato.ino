@@ -69,6 +69,7 @@ void aggiornaStato() {
   aggiornaSirio(ora, dt);                            // stato proprio di Sirio: le sue animazioni (logica_sirio.ino)
   aggiornaAttivita(dt);
   aggiornaMovimento(ora);
+  aggiornaScossa(dt);                                // risposta visiva allo scuotimento (logica_scossa.ino)
   aggiornaAscolto(dt);
   aggiornaAspettoStella(ora);
   applicaMovimento();
@@ -80,9 +81,11 @@ void aggiornaStato() {
   applicaSirio();
   applicaUmore();                                    // umore basso: la stella sbiadisce verso il nero (logica_umore.ino)
   applicaZoomCostellazione();                       // anche la stella principale rimpicciolisce con la scena
+  applicaScossa();                                   // scossa: la stella si sposta col rimbalzo (logica_scossa.ino)
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
+  aggiornaSciaScossa(dt);                            // scia di carica della scossa (logica_scossa.ino)
   salvaStato(ora);
   suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0
                  || suonoEsplosioneInCorso();     // il microfono aspetta finché c'è un suono

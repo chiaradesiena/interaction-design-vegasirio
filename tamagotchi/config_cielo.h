@@ -25,6 +25,9 @@ const int   CAMPIONI_CALIBRAZIONE = 100;        // letture all'accensione, a dis
 const float SEGNO_ASSE_X = 1;                   // inclinare avanti/indietro
 const float SEGNO_ASSE_Y = 1;                   // girare a destra/sinistra
 const float SEGNO_ASSE_Z = 1;                   // ruotare come un volante
+// Inclinazione per il rimbalzo della scossa: metti -1 se la stella va verso il lato alto invece che verso quello basso
+const float SEGNO_GRAVITA_X = 1;                // lato destro / sinistro
+const float SEGNO_GRAVITA_Y = 1;                // lato alto / basso
 const float MOLLA_PASSO_MAX_S = 0.01;           // le molle (cielo, drag, carezza) si calcolano a passi di al massimo tanti secondi: evita che "impazziscano" quando gli FPS sono bassi (non serve cambiarlo)
 
 // Elasticità e motion blur del cielo

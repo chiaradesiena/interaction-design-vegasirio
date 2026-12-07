@@ -11,6 +11,7 @@ const TipoAscolto  ASCOLTO_TIPO  = ASCOLTO_RAGGI;       // voce: i raggi si allu
 const TipoCrescita CRESCITA_TIPO = CRESCITA_CONTINUA;   // carezza: cresce di continuo (CRESCITA_TRATTI = come Sirio)
 const TipoOrbita   ORBITA_TIPO   = ORBITA_CASUALE;      // movimento: orbite casuali con profondità (ORBITA_OTTO = come Sirio)
 const TipoFesta    FESTA_TIPO    = FESTA_RIMBALZI;      // energia al 100%: rimbalzi fra alto e basso (FESTA_SALTI_BORDO = come Sirio)
+const TipoScossa   SCOSSA_TIPO   = SCOSSA_RIMBALZA;     // mentre si scuote: rimbalza seguendo l'inclinazione (SCOSSA_PARABOLE = come Sirio, SCOSSA_NESSUNA = niente)
 const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_VEGA;   // salute alta: ogni tanto gira su se stessa e scivola via con la scia (PROPRIO_NESSUNO = niente)
 const TipoMusica   MUSICA_TIPO   = MUSICA_TRIOON;       // Unisono: suona la parte di Vega di Trioon I (MUSICA_RITMO = il vecchio ritmo qui sotto)
 

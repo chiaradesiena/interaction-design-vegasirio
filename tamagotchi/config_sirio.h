@@ -11,6 +11,7 @@ const TipoAscolto  ASCOLTO_TIPO  = ASCOLTO_PALLINO;     // voce: la stella diven
 const TipoCrescita CRESCITA_TIPO = CRESCITA_TRATTI;     // carezza: cresce a tratti (CRESCITA_CONTINUA = come Vega)
 const TipoOrbita   ORBITA_TIPO   = ORBITA_OTTO;         // movimento: disegna un 8 (ORBITA_CASUALE = come Vega)
 const TipoFesta    FESTA_TIPO    = FESTA_SALTI_BORDO;   // energia al 100%: salti lungo il bordo (FESTA_RIMBALZI = come Vega)
+const TipoScossa   SCOSSA_TIPO   = SCOSSA_PARABOLE;     // mentre si scuote: parabole ampie e lente seguendo l'inclinazione (SCOSSA_RIMBALZA = come Vega, SCOSSA_NESSUNA = niente)
 const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_SIRIO;   // salute alta: ogni tanto, da solo, fa una sua animazione (PROPRIO_VEGA = come Vega, PROPRIO_NESSUNO = niente)
 const TipoMusica   MUSICA_TIPO   = MUSICA_TRIOON;       // Unisono: suona la parte di Sirio di Trioon I (MUSICA_RITMO = il vecchio ritmo qui sotto)
 
