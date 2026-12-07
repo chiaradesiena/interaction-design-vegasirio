@@ -27,9 +27,11 @@ void aggiornaStato() {
   ultimoAggiornamento = ora;
   if (dt > 0.1) dt = 0.1;                            // evita salti se un fotogramma tarda
   aggiornaSuonoEsplosione(ora);                      // i suoni dell'esplosione vanno avanti in ogni schermata (logica_suono_esplosione.ino)
+  annullaRichiestaInUnisono(ora);                    // Unisono ha la precedenza sul gioco (logica_gioco.ino)
   if (schermataCorrente == ANIMAZIONE_COSTELLAZIONE) { aggiornaAnimazioneCostellazione(ora, dt); return; }   // tutto il resto aspetta
   if (schermataCorrente == UNISONO) { aggiornaUnisono(ora, dt); return; }   // anche durante Unisono
   if (schermataCorrente == UNISONO_GRUPPO) { aggiornaUnisonoGruppo(ora, dt); return; }   // Unisono di gruppo (logica_unisono_gruppo.ino)
+  if (schermataCorrente == GIOCO) { aggiornaGioco(ora, dt); return; }   // durante il gioco il resto aspetta (logica_gioco.ino)
   aggiornaMenuSinistra(ora, dt);                     // menu di sinistra, Unisono di gruppo (logica_menu_sinistra.ino)
   aggiornaMenu(ora, dt);                             // prima di tutto: col menu aperto i tocchi non arrivano alla stella
   controllaUscitaGruppoHome(ora);                    // due tocchi sulla stella: si esce dall'Unisono di gruppo (logica_uscita_gruppo.ino)
@@ -41,6 +43,7 @@ void aggiornaStato() {
   fermaReazioniSirio();                              // durante l'animazione di Sirio la carezza non fa crescere la stella (logica_sirio.ino)
   fermaReazioniVega();                               // durante "stella polare" carezza e voce non cambiano Vega (logica_vega_polare.ino)
   fermaReazioniEsplosione();                         // da esplosa i tocchi e la voce non fanno niente (logica_esplosione.ino)
+  fermaReazioniGioco();                              // mentre chiede di giocare il dito non la accarezza (logica_gioco.ino)
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
@@ -65,6 +68,7 @@ void aggiornaStato() {
   aggiornaMelodiaPieno(ora);
   aggiornaSuonoCarezza(ora);
   aggiornaFesta(ora);
+  aggiornaRichiesta(ora, dt);                        // la stella chiede di giocare (logica_gioco.ino)
   aggiornaVega(ora, dt);                             // stato proprio di Vega: giro come una trottola e scivolata (logica_vega.ino)
   aggiornaSirio(ora, dt);                            // stato proprio di Sirio: le sue animazioni (logica_sirio.ino)
   aggiornaAttivita(dt);
@@ -82,6 +86,7 @@ void aggiornaStato() {
   applicaUmore();                                    // umore basso: la stella sbiadisce verso il nero (logica_umore.ino)
   applicaZoomCostellazione();                       // anche la stella principale rimpicciolisce con la scena
   applicaScossa();                                   // scossa: la stella si sposta col rimbalzo (logica_scossa.ino)
+  applicaGioco();                                    // richiesta di gioco: la stella si avvicina (logica_gioco.ino)
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)

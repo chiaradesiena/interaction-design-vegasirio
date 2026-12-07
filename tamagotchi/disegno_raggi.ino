@@ -47,7 +47,7 @@ void disegnaNucleoRaggi(M5Canvas& c, int cx, int cy, float rNucleo, float rBuco,
 // La propria stella: i suoi raggi (RAGGI_MIEI) e la sua larghezza fra le punte (STELLA_VITA)
 void disegnaStellaRaggi(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
   raggiDellEsplosione = esplosioneInCorso();          // solo la propria stella esplode, le altre restano intere
-  raggiAllungamento = allungamentoRaggiEsplosione();  // a salute 0 i raggi si allungano (logica_esplosione.ino)
+  raggiAllungamento = allungamentoRaggiEsplosione() * allungamentoRaggiGioco();   // a salute 0 (logica_esplosione.ino) e nella richiesta di gioco (logica_gioco.ino)
   disegnaStellaRaggiCon(c, cx, cy, a, RAGGI_MIEI, STELLA_VITA);
   raggiDellEsplosione = false;
   raggiAllungamento = 1;

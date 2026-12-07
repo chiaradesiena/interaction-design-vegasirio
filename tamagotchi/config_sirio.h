@@ -24,6 +24,8 @@ const float STELLA_AFFILATURA     = 2;          // più alto = punte più sottil
 const float STELLA_SCALA          = 1.3;        // Sirio: grandezza sullo schermo rispetto a STELLA_RAGGIO (1 = come Vega, 1.3 = 30% più grande); vale per tutte le versioni, il cielo non cambia
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_SIRIO)
+const TipoGioco GIOCO_TIPO = GIOCO_NASCONDINO;     // il suo gioco: nascondino nel cielo
+const float RICHIESTA_RAGGI_ALLUNGAMENTO = 1.4;    // richiesta di gioco: i raggi si allungano per riempire lo schermo (1 = come sempre; Sirio ha raggi corti)
 const CarattereRaggi RAGGI_MIEI = RAGGI_SIRIO;  // i raggi di questa stella
 const float ESPLOSIONE_RAGGI_ALLUNGAMENTO = 2.0;   // salute a 0 (e durante l'esplosione): i raggi diventano tante volte più lunghi, così escono dal buco della fame (1 = come sempre; Sirio ha raggi corti)
 const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 700;   // esplosione: ogni quanti ms sparisce (e nella rinascita ricompare) un gruppo di 2-3 raggi (Sirio ne ha 21: circa 6 s; più basso = sparisce prima)

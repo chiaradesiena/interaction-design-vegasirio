@@ -122,7 +122,7 @@ void aggiornaScossa(float dt) {
   aggiornaInclinazioneScossa(dt);
   scossaForza = max(sensi.scossa, scossaForza * expf(-dt / SCOSSA_FORZA_CALO_S));
 
-  bool reagisce = scossaRecente && !festaAttiva && !vegaAttiva && !sirioOccupato() && !esplosioneInCorso();
+  bool reagisce = scossaRecente && !festaAttiva && !vegaAttiva && !sirioOccupato() && !esplosioneInCorso() && giocoFase != GIOCO_RICHIESTA;
   float k = min((reagisce ? SCOSSA_ENTRATA : SCOSSA_USCITA) * dt, 1.0f);
   scossaMix += ((reagisce ? 1.0f : 0.0f) - scossaMix) * k;
   bool parabole = SCOSSA_TIPO == SCOSSA_PARABOLE;

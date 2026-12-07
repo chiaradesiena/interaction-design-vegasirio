@@ -76,6 +76,7 @@ void loop() {
     case UNISONO: schermataUnisono(tela); break;
     case UNISONO_GRUPPO: schermataUnisono(tela); break;   // stessa galassia, con le stelle del gruppo
     case MENU_SINISTRA: schermataMenuSinistra(tela); break;
+    case GIOCO: schermataGioco(tela); break;
   }
   tela.pushSprite(0, 0);
 

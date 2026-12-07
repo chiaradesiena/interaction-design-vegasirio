@@ -24,6 +24,8 @@ const float STELLA_AFFILATURA     = 5;          // più alto = punte più sottil
 const float STELLA_SCALA          = 1.0;        // Vega: grandezza sullo schermo rispetto a STELLA_RAGGIO (più alto = più grande; Sirio 1.3); il cielo non cambia
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_VEGA)
+const TipoGioco GIOCO_TIPO = GIOCO_PERCORSO;       // il suo gioco: rifare il percorso
+const float RICHIESTA_RAGGI_ALLUNGAMENTO = 1.0;    // richiesta di gioco: i raggi si allungano per riempire lo schermo (1 = come sempre; Vega li ha già lunghi)
 const CarattereRaggi RAGGI_MIEI = RAGGI_VEGA;   // i raggi di questa stella
 const float ESPLOSIONE_RAGGI_ALLUNGAMENTO = 1.6;   // salute a 0 (e durante l'esplosione): i raggi diventano tante volte più lunghi, così escono dal buco della fame (1 = come sempre)
 const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 200;   // esplosione: ogni quanti ms sparisce (e nella rinascita ricompare) un gruppo di 2-3 raggi (Vega ne ha 96: circa 8 s; più basso = sparisce prima)
