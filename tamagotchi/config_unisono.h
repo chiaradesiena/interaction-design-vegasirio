@@ -71,6 +71,16 @@ const int   SOLISTA_ORBITA_PUNTINO_PX = 1;       // raggio di ogni puntino in px
 const float SOLISTA_VOLUME_ALTRA = 1.0;          // volume della parte dell'altra stella rispetto alla propria (0-1; più basso = si sente di più la propria)
 const int   TRIOON_CANALE_GLITCH = 7;            // non va tarato: nei file del brano il canale 7 sono i "glitch" (colpi brevi); con questi le stelle non si illuminano
 
+// Unisono di gruppo — orbite (logica_orbite_gruppo.ino): niente bracci; ogni stella piccola gira intorno alla propria
+// su un'ellisse sua, un po' inclinata. Le orbite più vicine al centro girano più veloci (come i pianeti)
+const float GRUPPO_ORBITA_RAGGIO_MIN_PX = 75;    // larghezza (metà) dell'orbita più vicina al centro, in px
+const float GRUPPO_ORBITA_RAGGIO_MAX_PX = 140;   // larghezza (metà) dell'orbita più lontana, in px (oltre 140 le stelle toccano il bordo dello schermo)
+const float GRUPPO_ORBITA_SCHIACCIAMENTO = 0.65; // altezza delle orbite rispetto alla larghezza (1 = cerchi; più basso = ellissi più schiacciate, che stanno meglio nello schermo)
+const float GRUPPO_ORBITA_INCLINAZIONE_GRADI = 20;   // ogni orbita è storta a caso fra -tanti e +tanti gradi (0 = tutte orizzontali)
+const float GRUPPO_ORBITA_VELOCITA_MIN_GRADI_S = 8;  // velocità dell'orbita più lontana, in gradi al secondo (più alto = più veloce)
+const float GRUPPO_ORBITA_VELOCITA_MAX_GRADI_S = 25; // velocità dell'orbita più vicina, in gradi al secondo
+const float GRUPPO_ORBITA_VERSO = 1;             // 1 = girano in senso antiorario, -1 = orario
+
 // Unisono di gruppo — radio (radio_gruppo.ino): l'orologio comune di riferimenti/TestSincronia
 const int   GRUPPO_MINIMO = 3;                   // quante board servono (compresa chi invita, contando anche quelle con TestSincronia) perché il gruppo parta
 const float GRUPPO_ATTESA_MAX_S = 30;            // secondi di raccolta: se intanto non si arriva a GRUPPO_MINIMO, l'invito scade
