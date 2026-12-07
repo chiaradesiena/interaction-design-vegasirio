@@ -203,7 +203,7 @@ const float ESPLOSIONE_BIANCO_PASSO_PX = 6;     // ogni quanti px cambia la sfum
 const uint32_t ESPLOSIONE_BIANCO_TENUTA_MS = 1000;   // quanto resta tutto bianco, in ms
 const uint32_t ESPLOSIONE_BIANCO_RITORNO_MS = 500;   // durata del ritorno dal bianco allo sfondo di prima, in ms (0 = cambio netto)
 // Rinascita: da esplosa la stella accetta l'invito di Unisono di una stella vicina; alla fine di Unisono si ricostruisce
-const float ESPLOSIONE_RINASCITA_BISOGNI = 60;  // nutrimento, socialità ed energia (0-100) con cui rinasce (sotto MALATA_SOGLIA_ENTRATA si riammalerebbe subito)
+const float ESPLOSIONE_RINASCITA_BISOGNI = 60;  // nutrimento, socialità, energia e umore (0-100) con cui rinasce (sotto MALATA_SOGLIA_ENTRATA si riammalerebbe subito)
 const uint32_t ESPLOSIONE_RINASCITA_NUCLEO_MS = 2000;   // col pulsante di prova: quanto ci mette il nucleo a ricrescere prima che tornino i raggi, in ms
 const float ESPLOSIONE_RINASCITA_NUCLEO_FRAZIONE = 0.25;  // in Unisono la rinascita dura quanto la musica dell'altra stella: il nucleo ne prende questa parte (0.25 = un quarto), i raggi il resto
 // (i raggi tornano 2-3 alla volta, ogni ESPLOSIONE_PASSO_SPEGNIMENTO_MS come quando sono spariti)
@@ -211,3 +211,12 @@ const uint32_t ESPLOSIONE_SEME = 1312;
 // TEMPORANEO, solo per le prove: pulsante al centro per far rinascere la stella esplosa (si accende in config_sirio.h / config_vega.h)
 const float ESPLOSIONE_PULSANTE_RAGGIO_PX = 30; // grandezza del cerchio da toccare, in px (più alto = più facile da prendere)
 const float ESPLOSIONE_PULSANTE_LUCE = 0.5;     // luce del cerchio disegnato (0 = invisibile, 1 = bianco pieno)          // cambia questo numero per avere un'altra sequenza di lampi e di raggi che spariscono
+
+// Stato IRRADIARE: di notte, al buio (zona ombra), con l'umore alto la stella emette raggi larghi dietro al corpo
+const float IRRADIARE_SOGLIA_UMORE = 90;        // umore oltre il quale compaiono i raggi (0-100)
+const float IRRADIARE_COMPARSA_S = 2;           // secondi per crescere del tutto o sparire (più alto = più lento; 0 = di colpo)
+const float IRRADIARE_LUNGHEZZA = 1.6;          // lunghezza dei raggi rispetto al raggio della stella (1 = nascosti dietro la stella)
+const float IRRADIARE_LARGHEZZA = 2;            // larghezza alla base rispetto a una punta della stella (2 = il doppio)
+const float IRRADIARE_LUCE = 0.6;               // colore dei raggi rispetto a quello della stella (1 = uguale, più basso = più tenue)
+const float IRRADIARE_SFUMATURA_INTENSITA = 1.0; // intensità della sfumatura dal basso sul bordo dello schermo (1 = 100%, colore pieno; più basso = più trasparente; a metà schermo è sempre 0)
+const int   IRRADIARE_SFUMATURA_FASCIA_PX = 4;  // altezza di ogni striscia della sfumatura, in px (più basso = più morbida ma più lenta da disegnare)

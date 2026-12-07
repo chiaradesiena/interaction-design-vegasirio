@@ -14,11 +14,7 @@ const float PULSAZIONE_AMPIEZZA   = 0.10;       // la stella cresce e cala del 6
 const uint32_t PULSAZIONE_PERIODO_MS = 3500;    // durata di un respiro di luce completo
 const float STELLA_ROTAZIONE_GRADI_S = 0.5;       // rotazione lenta della stella su sé stessa (0 = ferma)
 
-// Versioni della stella, si cambiano con lo swipe: puntini di sempre -> puntini fitti (solo con STILE_FITTO_ATTIVO) -> raggi di puntini.
-// Swipe verso l'alto = versione successiva, verso il basso = precedente.
-// Puntini fitti: la stessa stella halftone, ma con più puntini e più piccoli.
-const int   STILE_SWIPE_MIN_PX = 60;            // px che il dito deve percorrere in verticale perché lo swipe conti (più alto = serve uno swipe più lungo)
-const float STILE_SWIPE_VERTICALE = 1.5;        // lo swipe deve essere tante volte più verticale che orizzontale (più alto = deve essere più dritto)
+// Versione della stella: sempre a raggi (stileStella in dati.h). Puntini fitti: la stessa stella halftone, ma con più puntini e più piccoli.
 const int   FITTO_PASSO_GRIGLIA = 4;            // px fra un puntino e l'altro nella versione fitta (il puntino più grande è largo quanto il passo: più basso = più puntini e più piccoli; quella di sempre usa STELLA_PASSO_GRIGLIA = 8)
 
 // Stella a raggi di puntini (la terza versione, disegno_raggi.ino): nucleo di puntini e raggi fatti di colonne di puntini.

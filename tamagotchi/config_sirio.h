@@ -21,7 +21,6 @@ const float MOTION_BLUR                = 0.5;   // lunghezza della scia (0 = nie
 const int   STELLA_NUMERO_PUNTE   = 4;          // Sirio: stella a 4 punte
 const float STELLA_AFFILATURA     = 2;          // più alto = punte più sottili e curve; 2 = angoli morbidi e arrotondati
 const float STELLA_SCALA          = 1.3;        // Sirio: grandezza sullo schermo rispetto a STELLA_RAGGIO (1 = come Vega, 1.3 = 30% più grande); vale per tutte le versioni, il cielo non cambia
-const bool  STILE_FITTO_ATTIVO    = false;      // false = Sirio non ha la versione a puntini fitti (con lo swipe passa subito ai raggi); true = ce l'ha
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_SIRIO)
 const CarattereRaggi RAGGI_MIEI = RAGGI_SIRIO;  // i raggi di questa stella
@@ -103,3 +102,6 @@ const uint16_t ORCHESTRA_DURATA_MS = 900;       // durata di ogni nota, in ms (p
 
 // Timbro di Sirio in Trioon: triangolare (un po' più presente). I 16 valori (0-255) disegnano una vibrazione, che si ripete
 const uint8_t TRIOON_ONDA[16] = { 128, 160, 192, 224, 255, 224, 192, 160, 128,  96,  64,  32,   1,  32,  64,  96 };
+// Glitch dell'Unisono di gruppo (logica_glitch_gruppo.ino): gli stessi colpi dei glitch di Sirio in Trioon
+const float GLITCH_CLICK_HZ = 2500;              // altezza del click (e del click debole), in Hz (più alto = più acuto e secco)
+const float GLITCH_IMPULSO_HZ = 800;             // altezza dell'impulso, in Hz

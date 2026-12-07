@@ -1,7 +1,7 @@
 // =====================================================================
 //  DISEGNO MENU — il pannello delle impostazioni: nero, con una griglia di puntini grigi,
 //  la riga del volume e quella delle stelle (tasti - e +, in mezzo un puntino per livello o per stella)
-//  e in basso i parametri (salute, nutrimento, socialita, energia).
+//  e in basso i parametri (salute, nutrimento, socialita, energia, umore).
 //  Legge menuApertura, volumeLivello, costellazioneStelle, bisogni e menuTastoAcceso; non legge i sensori.
 // =====================================================================
 
@@ -39,7 +39,7 @@ void disegnaParametroMenu(M5Canvas& c, int x, int y, const char* nome, float val
   c.drawString(testo, x, y);
 }
 
-// I quattro parametri in basso, su due colonne, aggiornati a ogni fotogramma
+// I cinque parametri in basso: quattro su due colonne e l'umore da solo al centro, aggiornati a ogni fotogramma
 void disegnaParametriMenu(M5Canvas& c, int x0, const Bisogni& b) {
   c.setTextColor(COLORE_VALORI);
   c.setTextSize(MENU_PARAMETRI_DIMENSIONE_TESTO);
@@ -50,10 +50,10 @@ void disegnaParametriMenu(M5Canvas& c, int x0, const Bisogni& b) {
   disegnaParametroMenu(c, xDestra,   ySopra, "nutrimento", b.nutrimento);
   disegnaParametroMenu(c, xSinistra, ySotto, "socialita", b.socialita);
   disegnaParametroMenu(c, xDestra,   ySotto, "energia", b.energia);
+  disegnaParametroMenu(c, x0 + LARGHEZZA / 2, MENU_PARAMETRI_Y + 2 * MENU_PARAMETRI_INTERLINEA_PX, "umore", b.umore);
 }
 
 // Il pannello entra da destra: x0 è dove sta il suo bordo sinistro (da LARGHEZZA a 0).
-// Se la molla va un po' oltre (x0 < 0) il fondo resta nero e si spostano solo i puntini: si vede il rimbalzo.
 void disegnaMenu(M5Canvas& c, int x0) {
   int destra = max(x0 + LARGHEZZA, LARGHEZZA);
   c.fillRect(x0, 0, destra - x0, ALTEZZA, NERO);

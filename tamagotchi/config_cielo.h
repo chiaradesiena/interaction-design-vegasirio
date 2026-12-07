@@ -46,3 +46,13 @@ const float DRAG_SMORZAMENTO  = 0.35;           // più basso = oscilla di più 
 
 // Conversioni fisse (non vanno tarate)
 const float GRADI_A_RADIANTI = PI / 180.0;
+
+// Stelle cadenti: solo di notte, ogni tanto una attraversa un pezzo di cielo in diagonale
+const float STELLE_CADENTI_ATTESA_MIN_S = 20;   // secondi minimi fra una stella cadente e la prossima
+const float STELLE_CADENTI_ATTESA_MAX_S = 60;   // secondi massimi (si sceglie a caso fra i due)
+const float STELLE_CADENTI_DURATA_S = 1;        // quanto dura il viaggio, in secondi (più alto = più lenta)
+const float STELLE_CADENTI_PERCORSO_PX = 140;   // quanta strada fa sullo schermo, in px
+const float STELLE_CADENTI_ANGOLO_GRADI = 30;   // inclinazione verso il basso (0 = orizzontale, 90 = cade dritta)
+const int   STELLE_CADENTI_SCIA_PX = 40;        // lunghezza della scia, in px
+const int   STELLE_CADENTI_SCIA_PASSO_PX = 2;   // px fra i puntini della scia (1 = scia continua)
+const int   STELLE_CADENTI_TESTA_PX = 1;        // grandezza della testa (raggio in px)

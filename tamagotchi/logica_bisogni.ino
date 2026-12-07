@@ -45,10 +45,10 @@ void aggiornaEnergia(uint32_t ora, float dt) {
   if (bisogni.energia > BISOGNO_MAX) bisogni.energia = BISOGNO_MAX;
 }
 
-// Salute = media dei bisogni già attivi: per ora nutrimento, socialità ed energia.
+// Salute = media dei 4 bisogni: nutrimento, socialità, energia e umore.
 // Quando si aggiungeranno altri bisogni: sommarli qui e dividere per quanti sono.
 void aggiornaSalute() {
-  bisogni.salute = (bisogni.nutrimento + bisogni.socialita + bisogni.energia) / 3.0f;
+  bisogni.salute = (bisogni.nutrimento + bisogni.socialita + bisogni.energia + bisogni.umore) / 4.0f;
 }
 
 // Da 0 a 4: 0 = salute 100-80, 1 = 79-60, 2 = 59-40, 3 = 39-20, 4 = 19-0

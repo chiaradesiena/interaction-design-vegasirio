@@ -17,7 +17,8 @@ void aggiornaAspettoStella(uint32_t ora) {
   aspetto.vita        = STELLA_VITA;
   aspetto.affilatura  = STELLA_AFFILATURA;
   aspetto.rotazione   = fmodf(ora / 1000.0f * STELLA_ROTAZIONE_GRADI_S, 360);
-  aspetto.giroVerticale = 0;                         // di fronte; lo cambia solo l'animazione di Vega (logica_vega.ino)
+  aspetto.opacita = 1;                               // piena; la cambia l'umore (applicaUmore in logica_umore.ino)
+  aspetto.giroVerticale = 0;                        // di fronte; lo cambia solo l'animazione di Vega (logica_vega.ino)
 }
 
 void aggiornaStato() {
@@ -25,6 +26,7 @@ void aggiornaStato() {
   float dt = (ora - ultimoAggiornamento) / 1000.0;   // secondi dall'ultimo fotogramma
   ultimoAggiornamento = ora;
   if (dt > 0.1) dt = 0.1;                            // evita salti se un fotogramma tarda
+  aggiornaSuonoEsplosione(ora);                      // i suoni dell'esplosione vanno avanti in ogni schermata (logica_suono_esplosione.ino)
   if (schermataCorrente == ANIMAZIONE_COSTELLAZIONE) { aggiornaAnimazioneCostellazione(ora, dt); return; }   // tutto il resto aspetta
   if (schermataCorrente == UNISONO) { aggiornaUnisono(ora, dt); return; }   // anche durante Unisono
   if (schermataCorrente == UNISONO_GRUPPO) { aggiornaUnisonoGruppo(ora, dt); return; }   // Unisono di gruppo (logica_unisono_gruppo.ino)
@@ -32,7 +34,6 @@ void aggiornaStato() {
   aggiornaMenu(ora, dt);                             // prima di tutto: col menu aperto i tocchi non arrivano alla stella
   controllaUscitaGruppoHome(ora);                    // due tocchi sulla stella: si esce dall'Unisono di gruppo (logica_uscita_gruppo.ino)
   aggiornaInvitoGruppo();                         // un tocco sulla stella accetta l'invito all'Unisono di gruppo (logica_invito_gruppo.ino)
-  aggiornaStile();                                   // swipe verticale: stella a puntini di sempre o puntini fitti (logica_stile.ino)
   aggiornaOrientamento(dt);
   aggiornaDragStella(dt);
   aggiornaRespiroCielo(ora);
@@ -43,6 +44,10 @@ void aggiornaStato() {
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
+  aggiornaUmore(dt);                                 // luce di giorno, buio di notte (logica_umore.ino)
+  aggiornaBrillare();                                // di notte con umore basso: ha bisogno di buio (logica_brillare.ino)
+  aggiornaIrradiare(dt);                             // di notte, al buio, con umore alto: raggi dietro la stella (logica_irradiare.ino)
+  aggiornaStelleCadenti(ora, dt);                    // di notte, ogni tanto, una stella cadente (logica_stelle_cadenti.ino)
   bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
   bloccaBisogniVega();                               // durante "stella polare" nutrimento ed energia fermi, socialità sale solo parlando (logica_vega_polare.ino)
   bloccaBisogniEsplosione();                         // da esplosa i bisogni restano fermi (logica_esplosione.ino)
@@ -73,10 +78,12 @@ void aggiornaStato() {
   applicaCostellazione();
   applicaVega();
   applicaSirio();
-  applicaZoomCostellazione();                        // anche la stella principale rimpicciolisce con la scena
+  applicaUmore();                                    // umore basso: la stella sbiadisce verso il nero (logica_umore.ino)
+  applicaZoomCostellazione();                       // anche la stella principale rimpicciolisce con la scena
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)
   salvaStato(ora);
-  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0;   // il microfono aspetta finché c'è un suono
+  suonoInCorso = suonoNotaCorrente >= 0 || pienoNotaCorrente >= 0 || festaNotaCorrente >= 0 || sirioNotaCorrente >= 0
+                 || suonoEsplosioneInCorso();     // il microfono aspetta finché c'è un suono
 }

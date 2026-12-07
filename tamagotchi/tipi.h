@@ -24,6 +24,15 @@ struct Molla {
   float velocita;
 };
 
+// Transizione: una pagina del menu che entra o esce in un tempo fisso, con curva easy-out (parte veloce, rallenta, nessun rimbalzo).
+// valore va da 0 (fuori dallo schermo) a 1 (al suo posto)
+struct Transizione {
+  float valore;      // dove è adesso (0-1)
+  float partenza;    // dove era quando ha cambiato direzione
+  float tempo;       // secondi passati dall'ultimo cambio di direzione
+  float obiettivo;   // dove sta andando (0 o 1)
+};
+
 // Tutto quello che i sensori dicono in questo fotogramma
 struct Sensi {
   bool  imuOk;
@@ -40,6 +49,8 @@ struct Sensi {
   uint32_t orologioS;             // ora dell'orologio, in secondi dal 1° gennaio 2000 (va avanti anche da spento)
   int   batteriaPercento;         // carica della batteria, da 0 a 100
   bool  inCarica;                 // vero = il cavo è collegato e la batteria si sta caricando
+  bool  luceOk;                   // il sensore di luce (LTR553) è acceso
+  uint16_t luce;                  // luce ambiente, numero grezzo del sensore (circa 0 = buio pesto, 65535 = il massimo)
 };
 
 // Aspetto della stella: la logica (sezione 5) cambia questi numeri,
@@ -56,6 +67,7 @@ struct AspettoStella {
   float luminosita;      // 1 = stella accesa, 0 = spenta (serve al lampeggio)
   int   passoGriglia;    // px fra un puntino e l'altro (0 = STELLA_PASSO_GRIGLIA; le stelle piccole della costellazione ne usano uno più fitto)
   float giroVerticale;   // gradi di giro attorno all'asse verticale, come una moneta che gira (0 = di fronte, 90 = di taglio; Vega, stato proprio)
+  float opacita = 1;     // 1 = piena, più bassa = trasparente: si vede il cielo attraverso (umore, logica_umore.ino)
 };
 
 // I bisogni della stella e la sua salute, tutti da 100 (al massimo) a 0 (per niente)
@@ -132,6 +144,8 @@ enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di 
                       ESPLOSIONE_RINASCITA };   // dopo Unisono: prima il nucleo, poi i raggi
 
 enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
+enum ZonaLuce { LUCE_OMBRA, LUCE_PENOMBRA, LUCE_NATURALE, LUCE_PIENA };   // quanta luce sente il sensore, dalla meno alla più forte (logica_umore.ino)
+enum ModalitaOrario { ORARIO_AUTOMATICO, ORARIO_GIORNO, ORARIO_NOTTE };   // giorno e notte: dall'orologio / sempre giorno / sempre notte (per le prove, dal menu)
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
 
 // Comportamenti che si possono scegliere in config_sirio.h / config_vega.h (e scambiare fra le due stelle)
@@ -144,7 +158,7 @@ enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA, SIRIO_COMPAGNA };   // stat
 enum AnimazioneVega { VEGA_TROTTOLA, VEGA_POLARE };   // stato proprio di Vega: gira come una trottola con la scia (logica_vega.ino) / "futura stella polare" (logica_vega_polare.ino)
 enum TipoMusica   { MUSICA_RITMO, MUSICA_TRIOON };           // Unisono: il vecchio ritmo di 0 e 1 / Trioon I (vega_song.h e sirio_song.h)
 
-// Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Si cambia con uno swipe verticale.
+// Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Ora la stella è sempre a raggi (stileStella in dati.h).
 enum StileStella { STILE_PUNTINI, STILE_FITTO, STILE_RAGGI, STILI_NUMERO };   // STILI_NUMERO = quante versioni ci sono (va sempre per ultimo)
 
 // Il carattere della versione a raggi di una stella (i numeri sono in config_stella.h: RAGGI_SIRIO, RAGGI_VEGA)

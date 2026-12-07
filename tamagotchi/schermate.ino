@@ -8,8 +8,11 @@ void schermataHome(M5Canvas& c) {
   disegnaAloneSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY));   // l'alone di Sirio, sopra il cielo e sotto la stella (disegno_alone_sirio.ino)
   disegnaSciaVega(c);                                // la scia di Vega, dietro alla stella (disegno_scia_vega.ino)
   disegnaVegaPolare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY));   // stelline e archi di "stella polare", dietro a Vega (disegno_vega_polare.ino)
+  disegnaStellaCadente(c);                           // di notte, ogni tanto, una stella cadente nel cielo (disegno_stelle_cadenti.ino)
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), true);    // il puntino di Sirio quando è dietro: la stella lo copre (disegno_compagna_sirio.ino)
+  disegnaSfumaturaIrradiare(c, aspetto);             // IRRADIARE: luce dal basso nel colore dello stato (disegno_sfumatura_irradiare.ino)
+  disegnaRaggiIrradiare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);   // IRRADIARE: raggi dietro la stella (disegno_raggi_irradiare.ino)
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // il puntino di Sirio quando è davanti
   disegnaOndaEsplosione(c);                          // l'onda bianca quando la stella è appena sparita (disegno_esplosione.ino)
@@ -22,6 +25,7 @@ void schermataMenu(M5Canvas& c) {
   int x0 = (int)((1.0f - menuApertura.valore) * LARGHEZZA);
   if (x0 > 0) schermataHome(c);
   disegnaMenu(c, x0);
+  if (orarioApertura.valore > 0.001f) disegnaPaginaOrario(c, (int)((1.0f - orarioApertura.valore) * LARGHEZZA));   // la pagina giorno/notte scorre sopra il menu (disegno_menu_orario.ino)
   if (batteriaApertura.valore > 0.001f) disegnaBatteria(c, (int)((1.0f - batteriaApertura.valore) * LARGHEZZA));   // la pagina della batteria scorre sopra il menu
 }
 

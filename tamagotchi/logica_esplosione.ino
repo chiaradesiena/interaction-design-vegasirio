@@ -102,6 +102,7 @@ void iniziaEsplosione(uint32_t ora) {
   suonoNotaCorrente = -1;                         // e il richiamo della fame si interrompe: da esplosa non chiama più
   esplosioneBisogni = bisogni;
   memoria.putBool("esplosa", true);               // resta esplosa anche dopo lo spegnimento
+  suonoEsplosioneCarica(ora);                     // si fermano gli altri suoni e parte la carica (logica_suono_esplosione.ino)
   Serial.printf("esplosione: la stella esplode (%d raggi)\n", n);
 }
 
@@ -132,10 +133,12 @@ void spegniGruppoRaggi(uint32_t ora) {
       break;
     }
   }
+  suonoEsplosioneScintilla(n - raggiRimasti, n);  // una scintilla, più grave man mano che la stella si svuota (logica_suono_esplosione.ino)
   if (raggiRimasti <= 0) {
     esplosioneNucleoAcceso = false;
     faseEsplosione = ESPLOSIONE_LAMPO_BIANCO;
     esplosioneFaseMs = ora;
+    suonoEsplosioneColpoFinale(ora);              // il fragore si ferma e parte il colpo finale, con l'onda bianca
     Serial.println("esplosione: la stella e' sparita, lampo bianco");
   }
 }
@@ -163,6 +166,7 @@ void aggiornaEsplosione(uint32_t ora, float dt) {
         faseEsplosione = ESPLOSIONE_SPEGNIMENTO;
         esplosioneFaseMs = ora;
         esplosioneProssimoSpegnimentoMs = ora;
+        suonoEsplosioneFragore(ora);              // parte il fragore, lungo quanto lo spegnimento (logica_suono_esplosione.ino)
       }
       break;
     case ESPLOSIONE_SPEGNIMENTO:
@@ -181,7 +185,7 @@ void aggiornaEsplosione(uint32_t ora, float dt) {
       aggiornaRinascita(ora);
       break;
   }
-  unisonoInvitata = faseEsplosione == ESPLOSIONE_SPARITA;   // da esplosa può entrare in Unisono anche se è malata (logica_unisono.ino)
+  unisonoInvitata = faseEsplosione == ESPLOSIONE_SPARITA && !suonoEsplosioneInCorso();   // finito il colpo finale (se no la musica non si sentirebbe); da esplosa può entrare in Unisono anche se è malata (logica_unisono.ino)
   cieloNeroEsplosione(ora);
   imbiancaSfondoEsplosione();
   aggiornaAllungamentoEsplosione(dt);
@@ -248,6 +252,7 @@ void iniziaRinascita(uint32_t ora, uint32_t nucleoMs, uint32_t raggiMs) {
   bisogni.nutrimento = ESPLOSIONE_RINASCITA_BISOGNI;
   bisogni.socialita  = ESPLOSIONE_RINASCITA_BISOGNI;
   bisogni.energia    = ESPLOSIONE_RINASCITA_BISOGNI;
+  bisogni.umore      = ESPLOSIONE_RINASCITA_BISOGNI;
   aggiornaSalute();
   esplosioneBisogni = bisogni;                    // durante la ricostruzione restano fermi a questi valori
   memoria.putBytes("bisogni", &bisogni, sizeof(Bisogni));
@@ -296,7 +301,7 @@ void accendiGruppoRaggi() {
 
 // Ricostruzione: il nucleo cresce in rinascitaNucleoMs, poi i raggi tornano 2-3 alla volta: a ritmo fisso,
 // oppure (in Unisono) quanti servono per finire in rinascitaRaggiMs, insieme alla musica.
-// Quando ci sono tutti la stella torna normale (e nello stile scelto con lo swipe)
+// Quando ci sono tutti la stella torna normale (a raggi)
 void aggiornaRinascita(uint32_t ora) {
   if ((int32_t)(ora - esplosioneFaseMs) < 0) return;   // in Unisono può partire un attimo dopo: si aspetta
   uint32_t t = ora - esplosioneFaseMs;
@@ -347,6 +352,7 @@ void bloccaBisogniEsplosione() {
   bisogni.nutrimento = esplosioneBisogni.nutrimento;
   bisogni.socialita  = esplosioneBisogni.socialita;
   bisogni.energia    = esplosioneBisogni.energia;
+  bisogni.umore      = esplosioneBisogni.umore;
 }
 
 // All'accensione (dopo caricaMalata): se era esplosa quando si è spenta, resta solo lo sfondo.

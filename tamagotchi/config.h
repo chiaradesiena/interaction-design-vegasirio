@@ -19,8 +19,10 @@
   #error "In personaggio.h sono attive due righe: lasciane una sola (metti // davanti all'altra)"
 #elif defined(PERSONAGGIO_SIRIO)
   #include "config_sirio.h"
+  #include "esplosione_sirio.h"   // suoni dell'esplosione di Sirio (li suona logica_suono_esplosione.ino)
 #elif defined(PERSONAGGIO_VEGA)
   #include "config_vega.h"
+  #include "esplosione_vega.h"    // suoni dell'esplosione di Vega (li suona logica_suono_esplosione.ino)
 #else
   #error "In personaggio.h non e' attiva nessuna stella: togli // davanti a una riga #define"
 #endif

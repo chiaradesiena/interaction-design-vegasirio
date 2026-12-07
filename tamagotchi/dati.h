@@ -26,7 +26,7 @@ Molla elasticoX = {0, 0}, elasticoY = {0, 0}, elasticoZ = {0, 0};
 Molla dragX = {0, 0}, dragY = {0, 0};
 
 AspettoStella aspetto;
-StileStella stileStella = STILE_PUNTINI;          // come si disegna la stella (logica_stile.ino); all'accensione si riprende dalla memoria
+const StileStella stileStella = STILE_RAGGI;      // come si disegna la stella: sempre a raggi (lo swipe verticale per cambiarla non c'è più)
 
 // Bisogni (per ora scendono nutrimento, socialità ed energia) e colore della stella legato alla salute
 Bisogni bisogni = { NUTRIMENTO_INIZIALE, SOCIALITA_INIZIALE, ENERGIA_INIZIALE, BISOGNO_MAX, BISOGNO_MAX };
@@ -105,6 +105,7 @@ bool statoProprio = false;                       // salute alta: si è nello sta
 // Sensori
 uint32_t ultimaLetturaOrologioMs = 0;            // quando si è letto l'orologio l'ultima volta
 bool orologioAvvisato = false;                   // già scritto sul Monitor seriale che l'orologio non c'è
+bool orologioControllato = false;                // già confrontato l'orologio con l'ora del computer (si fa una volta sola)
 // Il giroscopio da fermo non segna mai zero esatto: questo errore (offset)
 // si misura all'accensione e poi si sottrae
 float offsetX = 0, offsetY = 0, offsetZ = 0;
@@ -124,17 +125,23 @@ int volumeCorrente = VOLUME_LIVELLI[VOLUME_LIVELLO_INIZIALE - 1];   // volume de
 
 // Menu delle impostazioni
 bool menuAperto = false;                  // vero = il menu deve stare sullo schermo (dopo lo swipe verso destra)
-Molla menuApertura = {0, 0};              // 0 = menu fuori dallo schermo, 1 = menu al suo posto (elastico)
+Transizione menuApertura = {0, 0};              // 0 = menu fuori dallo schermo, 1 = menu al suo posto (easy-out)
 int volumeLivello = VOLUME_LIVELLO_INIZIALE;   // livello del volume scelto nel menu (1 = muto ... VOLUME_NUMERO_LIVELLI = massimo)
 TastoMenu menuTastoAcceso = TASTO_NESSUNO;     // il tasto appena toccato, che si illumina per un attimo
 uint32_t menuTastoAccesoMs = 0;                // quando è stato toccato
 // Pagina della batteria (dopo il menu)
 bool batteriaAperta = false;                   // vero = la pagina della batteria deve stare sullo schermo (sopra il menu)
-Molla batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (elastico)
+Transizione batteriaApertura = {0, 0};               // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (easy-out)
+// Pagina giorno/notte (fra il menu e la batteria, logica_menu.ino)
+bool orarioAperto = false;                     // vero = la pagina giorno/notte deve stare sullo schermo (sopra il menu)
+Transizione orarioApertura = {0, 0};                 // 0 = pagina fuori dallo schermo, 1 = pagina al suo posto (easy-out)
+ModalitaOrario modalitaOrario = ORARIO_AUTOMATICO;   // giorno e notte dall'orologio, oppure forzati per le prove (non si salva: alla riaccensione torna automatico)
+uint32_t orarioTastoMs = 0;                    // quando è stato toccato il tasto della pagina (0 = non è illuminato)
+uint32_t ultimaLetturaLuceMs = 0;               // quando si è letto il sensore di luce l'ultima volta
 uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria l'ultima volta
 // Menu di sinistra (Unisono di gruppo, logica_menu_sinistra.ino)
 bool menuSinistraAperto = false;               // vero = il menu di sinistra deve stare sullo schermo (dopo lo swipe verso destra)
-Molla menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (elastico)
+Transizione menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (easy-out)
 uint32_t menuSinistraTastoMs = 0;              // quando è stato toccato il tasto "invito" (0 = non è illuminato)
 
 // Suoni
@@ -255,3 +262,14 @@ uint32_t ultimoAggiornamento = 0;
 // Numeri "casuali" ripetibili: con lo stesso seme esce sempre lo stesso cielo
 uint32_t statoCasuale = SEME_CIELO;
 int puntiVisibili = 0;   // quanti punti sono sullo schermo, per il Monitor seriale
+
+// Umore (logica_umore.ino scrive, disegno_indicatore_umore.ino legge)
+int umoreTendenza = 0;   // segno dell'indicatore secondo la zona di luce: +2 = ++, +1 = +, -1 = -, -2 = --, 0 = nessun segno
+// Notte (logica_brillare.ino, logica_irradiare.ino, logica_stelle_cadenti.ino scrivono; i disegni leggono)
+bool brillare = false;          // stato BRILLARE: di notte, con l'umore basso, la stella ha bisogno di buio
+bool irradiare = false;         // stato IRRADIARE: di notte, al buio, con l'umore alto la stella emette raggi
+float irradiareCrescita = 0;    // quanto sono cresciuti i raggi di IRRADIARE (0 = spariti, 1 = interi)
+bool stellaCadenteAttiva = false;            // c'è una stella cadente in viaggio sullo schermo
+float stellaCadenteX = 0, stellaCadenteY = 0;     // dove è adesso la testa, in px
+float stellaCadenteDX = 0, stellaCadenteDY = 0;   // direzione del viaggio (lunga 1)
+float stellaCadenteLuce = 0;                 // luminosità della stella cadente (0-1): si accende e si spegne

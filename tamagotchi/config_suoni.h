@@ -18,3 +18,6 @@ const uint16_t PIENO_PAUSA_MS = 20;             // silenzio fra una nota e l'alt
 
 // Suono della festa (le note sono in config_sirio.h / config_vega.h)
 const uint16_t FESTA_PAUSA_MS = 20;            // silenzio fra una nota e l'altra, in ms
+
+// Suoni dell'esplosione (le note stanno in esplosione_sirio.h / esplosione_vega.h, li suona logica_suono_esplosione.ino)
+const uint8_t ESPLOSIONE_SUONO_VOLUME = 255;    // volume generale (0-255) mentre suona l'esplosione; alla fine torna quello del menu (più basso = esplosione meno forte)

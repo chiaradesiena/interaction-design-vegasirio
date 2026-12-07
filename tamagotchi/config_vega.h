@@ -21,7 +21,6 @@ const float MOTION_BLUR                = 0.2;   // lunghezza della scia (0 = nie
 const int   STELLA_NUMERO_PUNTE   = 7;          // Vega: stella a 7 punte
 const float STELLA_AFFILATURA     = 5;          // più alto = punte più sottili e curve
 const float STELLA_SCALA          = 1.0;        // Vega: grandezza sullo schermo rispetto a STELLA_RAGGIO (più alto = più grande; Sirio 1.3); il cielo non cambia
-const bool  STILE_FITTO_ATTIVO    = true;       // true = Vega ha anche la versione a puntini fitti (swipe verso l'alto); false = con lo swipe passa subito ai raggi
 
 // Versione a raggi di puntini (disegno_raggi.ino): i numeri sono in config_stella.h (RAGGI_VEGA)
 const CarattereRaggi RAGGI_MIEI = RAGGI_VEGA;   // i raggi di questa stella
@@ -30,7 +29,7 @@ const uint32_t ESPLOSIONE_PASSO_SPEGNIMENTO_MS = 200;   // esplosione: ogni quan
 const bool ESPLOSIONE_PULSANTE_PROVA = true;   // TEMPORANEO, per le prove: true = da esplosa compare un cerchio al centro; toccandolo la stella rinasce (logica_prova_esplosione.ino)
 
 // Bisogni
-const float MOLTIPLICATORE_TEMPO = 25;        // velocità dei bisogni di Vega: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
+const float MOLTIPLICATORE_TEMPO = 1;        // velocità dei bisogni di Vega: 1 = normale; 10 = dieci volte più veloci (utile per le prove)
 const float NUTRIMENTO_INIZIALE = 60;          // nutrimento all'accensione (0-100)
 const float SOCIALITA_INIZIALE = 100;           // socialità all'accensione (0-100)
 const float SOCIALITA_INTERVALLO_S = 9;         // ogni quanti secondi perde quei punti (Vega: 9 s = più in fretta del nutrimento che usa 15 s; più basso = scende più in fretta)
@@ -97,3 +96,6 @@ const uint16_t ORCHESTRA_DURATA_MS = 70;        // durata di ogni nota, in ms (p
 
 // Timbro di Vega in Trioon: sinusoide (morbida, "stellare"). I 16 valori (0-255) disegnano una vibrazione, che si ripete
 const uint8_t TRIOON_ONDA[16] = { 128, 177, 218, 245, 255, 245, 218, 177, 128,  79,  38,  11,   1,  11,  38,  79 };
+// Glitch dell'Unisono di gruppo (logica_glitch_gruppo.ino): gli stessi colpi dei glitch di Vega in Trioon
+const float GLITCH_CLICK_HZ = 4000;              // altezza del click (e del click debole), in Hz (più alto = più acuto e secco)
+const float GLITCH_IMPULSO_HZ = 1500;            // altezza dell'impulso, in Hz

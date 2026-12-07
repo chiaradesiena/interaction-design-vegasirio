@@ -38,10 +38,9 @@ void setup() {
   caricaStato();
   caricaMalata();    // se era malata allo spegnimento, resta malata (logica_malata.ino)
   caricaEsplosione();   // se era esplosa allo spegnimento, resta esplosa (logica_esplosione.ino)
-  caricaStile();     // stella a puntini di sempre o puntini fitti, come l'ultima volta (logica_stile.ino)
 
   CoreS3.Display.setBrightness(LUMINOSITA_SCHERMO);
-  CoreS3.Speaker.setVolume(volumeCorrente);   // livello di partenza: VOLUME_LIVELLO_INIZIALE
+  CoreS3.Speaker.setVolume(volumeCorrente);   // livello ripreso dalla memoria (o VOLUME_LIVELLO_INIZIALE)
   CoreS3.Display.fillScreen(NERO);
 
   tela.setColorDepth(16);
@@ -56,6 +55,7 @@ void setup() {
   CoreS3.Display.setTextColor(BIANCO);
   CoreS3.Display.drawCenterString("tienimi fermo...", LARGHEZZA / 2, ALTEZZA / 2);
   calibraGiroscopio();
+  avviaSensoreLuce();   // luce ambiente, per l'umore (sensori.ino)
   avviaRadio();
   ultimoAggiornamento = millis();
   Serial.println("HOME pronta");
@@ -99,6 +99,7 @@ void loop() {
     Serial.printf("malata %d   guarigione %.2f   uscita %d   rosso %.2f   bianco %.2f   (si ammala sotto %.0f, guarisce da %.0f)\n",
                   malata, malataGuarigione, malataInUscita, malataRosso, malataBianco, MALATA_SOGLIA_ENTRATA, MALATA_SOGLIA_USCITA);
     stampaEsplosione(millis());
+    stampaUmore();
     stampaRadio();
     stampaGruppo();
     Serial.printf("stato proprio %d\n", statoProprio);

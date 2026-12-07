@@ -24,6 +24,7 @@ float zonaMorta(float v) {
 // di solito ascolta il microfono; quando serve un suono si passa all'altoparlante e, finito il suono, si torna al microfono.
 // Tutti i suoni passano di qui (al posto di CoreS3.Speaker.tone): se il microfono è acceso, lo spegne e riaccende l'altoparlante
 void suona(float hz, uint32_t durataMs) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro (logica_suono_esplosione.ino)
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -38,6 +39,7 @@ void suona(float hz, uint32_t durataMs) {
 // Come suona(), ma su un canale scelto (0-7). L'altoparlante mescola da solo fino a 8 canali,
 // come le piste di un mixer: note su canali diversi si sentono insieme (serve all'orchestra di Unisono)
 void suonaSuCanale(float hz, uint32_t durataMs, int canale) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -53,6 +55,7 @@ void suonaSuCanale(float hz, uint32_t durataMs, int canale) {
 // Come suonaSuCanale(), ma con una forma d'onda scelta: una tabella di valori (0-255) che disegna una vibrazione
 // e si ripete. Cambia il timbro della nota: sinusoide = morbida, triangolare = più presente (serve a Trioon)
 void suonaOndaSuCanale(float hz, uint32_t durataMs, int canale, const uint8_t* onda, size_t lunghezza) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione passano solo le sue note
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -67,17 +70,25 @@ void suonaOndaSuCanale(float hz, uint32_t durataMs, int canale, const uint8_t* o
 
 // Volume di un solo canale (0-255), rispetto al volume generale scelto nel menu
 void impostaVolumeCanale(int canale, uint8_t volume) {
+  if (altriSuoniBloccati()) return;               // durante l'esplosione i volumi dei canali li decide lei
   CoreS3.Speaker.setChannelVolume(canale, volume);
 }
 
 // Volume dell'altoparlante (0-255): lo sceglie il menu, qui lo si manda all'hardware
 void impostaVolume(uint8_t volume) {
+  if (altriSuoniBloccati()) return;               // durante l'esplosione resta alto: il volume del menu (volumeCorrente) torna alla fine
   CoreS3.Speaker.setVolume(volume);
+}
+
+// Ferma subito tutto quello che sta suonando, su tutti gli 8 canali (all'inizio dell'esplosione e prima del colpo finale)
+void fermaAltoparlante() {
+  if (!micAttivo) CoreS3.Speaker.stop();          // col microfono acceso l'altoparlante è già spento
 }
 
 // Come suona(), ma per un suono già pronto fatto di campioni (oggi non la usa nessuno: è pronta per suoni futuri).
 // I campioni devono restare in memoria finché il suono finisce (per questo stanno in dati.h).
 void suonaCampioni(const int16_t* campioni, size_t numero, uint32_t campioniAlSecondo) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro
   if (micAttivo) {
     CoreS3.Mic.end();
     CoreS3.Speaker.begin();
@@ -122,6 +133,43 @@ uint32_t giorniDal2000(int anno, int mese, int giorno) {
   return (uint32_t)(era * 146097 + giornoEra - 730425);         // 730425 = giorni dall'anno 0 al 2000
 }
 
+// Ora in cui il computer ha compilato lo sketch (__DATE__ = "Nov 30 2026", __TIME__ = "14:03:22"),
+// trasformata nel formato dell'orologio della board. Serve a dare all'orologio l'ora vera.
+m5::rtc_datetime_t oraDelComputer() {
+  const char* d = __DATE__;
+  const char* mesi = "JanFebMarAprMayJunJulAugSepOctNovDec";
+  m5::rtc_datetime_t t;
+  t.date.month = (strstr(mesi, String(d).substring(0, 3).c_str()) - mesi) / 3 + 1;
+  t.date.date  = atoi(d + 4);
+  t.date.year  = atoi(d + 7);
+  t.date.weekDay = 0;
+  t.time.hours   = atoi(__TIME__);
+  t.time.minutes = atoi(__TIME__ + 3);
+  t.time.seconds = atoi(__TIME__ + 6);
+  return t;
+}
+
+// Secondi dal 1° gennaio 2000 di una data e ora dell'orologio
+uint32_t secondiDal2000(const m5::rtc_datetime_t& t) {
+  return giorniDal2000(t.date.year, t.date.month, t.date.date) * 86400UL
+         + t.time.hours * 3600UL + t.time.minutes * 60UL + t.time.seconds;
+}
+
+// Alla prima lettura: se l'orologio della board è indietro rispetto a quando lo sketch è stato compilato
+// (mai regolato, o regolato a una data finta), gli si dà l'ora del computer. Se è avanti non si tocca,
+// così riaccendere la board non lo rimette indietro.
+bool regolaOrologioDalComputer(const m5::rtc_datetime_t& letta) {
+  if (!OROLOGIO_REGOLA_DAL_COMPUTER || orologioControllato) return false;
+  orologioControllato = true;
+  m5::rtc_datetime_t computer = oraDelComputer();
+  bool valida = letta.date.year >= 2000 && letta.date.month >= 1 && letta.date.month <= 12 && letta.date.date >= 1;
+  if (valida && secondiDal2000(letta) >= secondiDal2000(computer)) return false;
+  CoreS3.Rtc.setDateTime(computer);
+  Serial.printf("orologio: regolato con l'ora del computer, %02d/%02d/%d %02d:%02d\n",
+                computer.date.date, computer.date.month, computer.date.year, computer.time.hours, computer.time.minutes);
+  return true;
+}
+
 // Orologio della board (RTC): va a batteria tampone, quindi conta il tempo anche da spenta.
 // Si legge una volta al secondo; se non risponde, orologioOk resta falso e si usa millis().
 void leggiOrologio(uint32_t ora) {
@@ -133,6 +181,7 @@ void leggiOrologio(uint32_t ora) {
     return;
   }
   auto dt = CoreS3.Rtc.getDateTime();
+  if (regolaOrologioDalComputer(dt)) return;                    // appena regolato: si legge di nuovo fra un secondo
   if (dt.date.year < 2000 || dt.date.month < 1 || dt.date.month > 12 || dt.date.date < 1) {
     // orologio mai regolato: lo si fa partire da una data qualsiasi (OROLOGIO_ANNO_PARTENZA): conta solo il tempo che passa
     m5::rtc_datetime_t partenza;
@@ -156,9 +205,29 @@ void leggiBatteria(uint32_t ora) {
   sensi.inCarica = CoreS3.Power.isCharging();
 }
 
+// Sensore di luce e prossimità (LTR553): si accende una volta in setup(), come nello sketch del professore.
+// Il driver non segnala errori: se la luce resta sempre a 0, il sensore non risponde.
+void avviaSensoreLuce() {
+  Ltr5xx_Init_Basic_Para p = LTR5XX_BASE_PARA_CONFIG_DEFAULT;
+  p.als_gain = LTR5XX_ALS_GAIN_48X;                                // stessa sensibilità dello sketch del professore: le soglie si confrontano coi suoi numeri
+  p.als_measurement_rate = LTR5XX_ALS_MEASUREMENT_RATE_100MS;     // una misura nuova ogni 100 ms
+  CoreS3.Ltr553.begin(&p);
+  CoreS3.Ltr553.setAlsMode(LTR5XX_ALS_ACTIVE_MODE);
+  sensi.luceOk = true;
+}
+
+// Luce ambiente, letta ogni LUCE_INTERVALLO_MS (il sensore non ne fa di più)
+void leggiLuce(uint32_t ora) {
+  if (!sensi.luceOk) return;
+  if (ultimaLetturaLuceMs != 0 && ora - ultimaLetturaLuceMs < LUCE_INTERVALLO_MS) return;
+  ultimaLetturaLuceMs = ora;
+  sensi.luce = CoreS3.Ltr553.getAlsValue();
+}
+
 void leggiSensori() {
   leggiOrologio(millis());
   leggiBatteria(millis());
+  leggiLuce(millis());
   auto tocco = CoreS3.Touch.getDetail();
   sensi.toccato = tocco.wasPressed();
   sensi.premuto = tocco.isPressed();

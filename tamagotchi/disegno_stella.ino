@@ -28,7 +28,7 @@ void disegnaStella(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
   if ((stileStella == STILE_RAGGI || esplosioneInCorso()) && a.passoGriglia <= 0) { disegnaStellaRaggi(c, cx, cy, a); return; }   // versione a raggi (disegno_raggi.ino), solo la stella grande; durante l'esplosione sempre a raggi (logica_esplosione.ino)
   if (a.luminosita <= 0) return;                      // fase "spenta" del lampeggio: la stella non si vede
   if (!isfinite(a.raggio) || a.raggio <= 0) return;  // grandezza sbagliata (es. molla impazzita): meglio non disegnare che bloccarsi
-  const int passoPrincipale = stileStella == STILE_FITTO ? FITTO_PASSO_GRIGLIA : STELLA_PASSO_GRIGLIA;   // versione a puntini fitti (swipe verso l'alto, logica_stile.ino)
+  const int passoPrincipale = stileStella == STILE_FITTO ? FITTO_PASSO_GRIGLIA : STELLA_PASSO_GRIGLIA;
   const int passoStella = a.passoGriglia > 0 ? a.passoGriglia : passoPrincipale;   // le stelle piccole usano puntini più fitti
   const int passo = passoStella;
   const float raggioMax = passo / 2.0f;
@@ -45,8 +45,10 @@ void disegnaStella(M5Canvas& c, int cx, int cy, const AspettoStella& a) {
       int x = cx + i * passo, y = cy - j * passo;
       float rf = raggioMax * densita;
       if (rf < 0.25f) continue;                       // troppo piccolo: niente puntino
-      c.fillRect(x - passo / 2, y - passo / 2, passo, passo, coloreFondo);   // copre il cielo dietro la stella (col colore dello sfondo: nero, o rosso da malata)
-      c.fillCircle(x, y, (int)(rf + 0.5f), a.colore); // raggio 0 = un solo pixel
+      uint16_t colore = a.colore;
+      if (a.opacita >= 1) c.fillRect(x - passo / 2, y - passo / 2, passo, passo, coloreFondo);   // stella piena: copre il cielo dietro (col colore dello sfondo: nero, o rosso da malata)
+      else colore = mescolaColori(c.readPixel(x, y), a.colore, a.opacita);                     // stella trasparente: il cielo resta e il puntino si mescola con quello che ha dietro
+      c.fillCircle(x, y, (int)(rf + 0.5f), colore);   // raggio 0 = un solo pixel
     }
   }
 }
