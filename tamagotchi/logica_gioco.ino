@@ -6,9 +6,7 @@
 
 uint32_t richiestaProssimaMs = 0;    // quando la stella chiederà di giocare (0 = ancora da decidere)
 uint32_t richiestaInizioMs = 0;      // quando ha cominciato a chiedere
-uint32_t giocoUltimoToccoMs = 0;     // ultimo tocco durante il gioco (per il doppio tocco; 0 = nessuno)
 uint32_t giocoUltimaAttivitaMs = 0;  // ultima volta che si è fatto qualcosa durante il gioco
-int giocoUltimoToccoX = 0, giocoUltimoToccoY = 0;   // dove è stato l'ultimo tocco
 
 // Sceglie a caso fra quanto arriva la prossima richiesta
 void programmaRichiesta(uint32_t ora) {
@@ -31,7 +29,6 @@ void fineRichiesta(uint32_t ora) {
 void iniziaGioco(uint32_t ora) {
   giocoFase = GIOCO_IN_CORSO;
   schermataCorrente = GIOCO;
-  giocoUltimoToccoMs = 0;
   giocoUltimaAttivitaMs = ora;
   dragX = {0, 0}; dragY = {0, 0};
   if (GIOCO_TIPO == GIOCO_NASCONDINO) iniziaNascondino(ora);   // logica_nascondino.ino
@@ -84,7 +81,7 @@ void aggiornaRichiesta(uint32_t ora, float dt) {
   if (schermataCorrente == HOME && !menuAperto && sensi.cliccato) iniziaGioco(ora);
 }
 
-// Dentro il gioco: il cielo continua a ruotare; doppio tocco o troppo tempo senza far niente = si esce
+// Dentro il gioco: il cielo continua a ruotare; si esce vincendo o dopo troppo tempo senza far niente
 void aggiornaGioco(uint32_t ora, float dt) {
   aggiornaOrientamento(dt);
   aggiornaRespiroCielo(ora);
@@ -100,12 +97,6 @@ void aggiornaGioco(uint32_t ora, float dt) {
     if (giocoFase != GIOCO_IN_CORSO) return;           // il percorso è riuscito e il gioco è finito
   }
   if (sensi.premuto) giocoUltimaAttivitaMs = ora;
-  if (sensi.cliccato) {
-    bool vicini = abs(sensi.toccoX - giocoUltimoToccoX) <= GIOCO_DOPPIO_TOCCO_PX && abs(sensi.toccoY - giocoUltimoToccoY) <= GIOCO_DOPPIO_TOCCO_PX;
-    if (giocoUltimoToccoMs != 0 && ora - giocoUltimoToccoMs <= GIOCO_DOPPIO_TOCCO_MS && vicini) { fineGioco(ora); return; }
-    giocoUltimoToccoMs = ora;
-    giocoUltimoToccoX = sensi.toccoX; giocoUltimoToccoY = sensi.toccoY;
-  }
   if (ora - giocoUltimaAttivitaMs >= (uint32_t)(GIOCO_INATTIVITA_S * 1000)) fineGioco(ora);
 }
 
