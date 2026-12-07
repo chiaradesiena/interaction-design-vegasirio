@@ -258,6 +258,12 @@ float polareArco = 0;                     // lunghezza degli archi di luce, in r
 Molla polareSpostX[VEGA_POLARE_MAX], polareSpostY[VEGA_POLARE_MAX];   // scossa: quanto ogni stellina è spinta fuori dalla sua orbita, in px
 float polareDisordine = 0;                // scossa: quanto sono sparpagliate (0 = in ordine, 1 = del tutto: rotazione ferma, archi spenti)
 uint16_t sciaColore[VEGA_SCIA_MAX];       // colore della stella quando è nato
+// Stato proprio di Vega: "Il disco di polvere" (lo scrive logica_vega_disco.ino, lo disegna disegno_vega_disco.ino)
+int   discoNumero = 0;                    // quanti puntini di polvere ci sono adesso (0 = animazione spenta)
+float discoX[VEGA_DISCO_MAX], discoY[VEGA_DISCO_MAX];   // dove sta ogni puntino rispetto al centro di Vega, in px
+float discoGrandezza[VEGA_DISCO_MAX];     // raggio di ogni puntino, in px
+float discoLuce[VEGA_DISCO_MAX];          // quanto è acceso adesso ogni puntino (0 = non si vede, 1 = colore di Vega pieno)
+bool  discoDietro[VEGA_DISCO_MAX];        // il puntino è nella metà alta dell'anello, dietro Vega
 int sciaProssimo = 0;                     // quale posto usare per il prossimo puntino
 
 // Tempo e disegno
