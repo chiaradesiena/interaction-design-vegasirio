@@ -2,14 +2,70 @@
 //  LOGICA VEGA DISCO — terza animazione dello stato proprio di Vega: "Il disco di polvere".
 //  Vega è circondata da un disco di polvere (scoperto nel 1983): intorno a lei si forma un anello inclinato, gira e si disperde.
 //  Silenziosa. 3 parti (durate in VEGA_DISCO_DURATE_S): 0 formazione, 1 rotazione, 2 dispersione.
-//  Per ora (fase 1) c'è solo Vega: scivola al centro in VEGA_DISCO_CENTRO_S, resta ferma e calma, alla fine torna dov'era.
+//  Vega scivola al centro in VEGA_DISCO_CENTRO_S, resta ferma e calma, alla fine torna dov'era.
+//  L'anello (fase 2): la polvere arriva a spirale da lontano e si posa sull'anello, che gira; alla fine si allarga e svanisce.
+//  I puntini sono più fitti e luminosi a metà dell'anello, radi ai bordi (halftone). Li disegna disegno_vega_disco.ino.
 //  Durante l'animazione: Unisono aspetta la fine (vegaOccupato), nutrimento ed energia restano fermi, la socialità
 //  non scende ma sale parlando; carezza e voce non la fermano e non cambiano Vega (logica_vega_polare.ino).
-//  La fa partire logica_vega.ino (iniziaVega); legge l'orologio e i bisogni; scrive "aspetto" e vegaBisogni (in dati.h).
+//  La fa partire logica_vega.ino (iniziaVega); legge l'orologio e i bisogni; scrive "aspetto", vegaBisogni e disco* (in dati.h).
 // =====================================================================
 
 // Variabili di questo modulo (le usa solo questo file)
 float discoCentro = 0;               // quanto Vega è al centro (0 = dove la porta il suo movimento, 1 = ferma al centro)
+float discoAngolo = 0;               // quanto ha girato l'anello dall'inizio, in radianti
+float discoRaggioProprio[VEGA_DISCO_MAX];    // distanza di ogni puntino da Vega quando è sull'anello, in px
+float discoAngoloProprio[VEGA_DISCO_MAX];    // dove sta ogni puntino sull'anello all'inizio, in radianti
+float discoPartenza[VEGA_DISCO_MAX];         // da che distanza arriva ogni puntino, in px
+float discoNascita[VEGA_DISCO_MAX];          // quando parte ogni puntino, come frazione della formazione (0 = subito)
+float discoLucePropria[VEGA_DISCO_MAX];      // luce di ogni puntino quando è sull'anello
+float discoAllargaProprio[VEGA_DISCO_MAX];   // di quanto si allarga ogni puntino nella dispersione
+
+// Inizio dell'anello: sceglie per ogni puntino il posto sull'anello, da dove arriva, quando parte, quanto è grande e quanto brilla
+void iniziaPolvereDisco() {
+  discoNumero = min(VEGA_DISCO_PUNTINI, VEGA_DISCO_MAX);
+  for (int i = 0; i < discoNumero; i++) {
+    float scarto = casuale01() - casuale01();      // da -1 a 1, più spesso vicino a 0: puntini fitti a metà dell'anello, radi ai bordi
+    discoRaggioProprio[i] = VEGA_DISCO_RAGGIO_PX + scarto * VEGA_DISCO_SPESSORE_PX / 2;
+    discoAngoloProprio[i] = casuale01() * 2 * PI;
+    discoPartenza[i] = casualeFra(VEGA_DISCO_PARTENZA_MIN_PX, VEGA_DISCO_PARTENZA_MAX_PX);
+    discoNascita[i] = casuale01() * (1 - VEGA_DISCO_ARRIVO);
+    discoLucePropria[i] = VEGA_DISCO_LUCE_MAX - (VEGA_DISCO_LUCE_MAX - VEGA_DISCO_LUCE_MIN) * fabsf(scarto);   // più luminosi a metà
+    discoGrandezza[i] = casualeFra(VEGA_DISCO_GRANDEZZA_MIN_PX, VEGA_DISCO_GRANDEZZA_MAX_PX);
+    discoAllargaProprio[i] = VEGA_DISCO_ALLARGA * casualeFra(1 - VEGA_DISCO_ALLARGA_VARIA, 1 + VEGA_DISCO_ALLARGA_VARIA);
+    discoLuce[i] = 0;
+  }
+  discoAngolo = 0;
+}
+
+// Ogni fotogramma: dove sta ogni puntino (t = secondi dall'inizio dell'animazione) e quanto è acceso
+void aggiornaPolvereDisco(float t, float dt) {
+  float t0 = VEGA_DISCO_DURATE_S[0], t2 = VEGA_DISCO_DURATE_S[2];
+  float inizioDispersione = durataDiscoVega() - t2;
+  discoAngolo += VEGA_DISCO_VELOCITA_GRADI_S * PI / 180.0f * dt;   // l'anello gira sempre, anche mentre si forma
+  float vortice = VEGA_DISCO_VORTICE_GRADI * PI / 180.0f;
+  float inclinazione = VEGA_DISCO_INCLINAZIONE_GRADI * PI / 180.0f;
+  float cosI = cosf(inclinazione), sinI = sinf(inclinazione);
+  // Dispersione: tutti insieme si allargano e svaniscono
+  float via = 0;
+  if (t >= inizioDispersione) via = t2 > 0 ? partenzaArrivoDolci(min((t - inizioDispersione) / t2, 1.0f)) : 1;
+  for (int i = 0; i < discoNumero; i++) {
+    // Formazione: ogni puntino parte al suo momento e arriva in VEGA_DISCO_ARRIVO della formazione
+    float k = 1;
+    if (t0 > 0 && VEGA_DISCO_ARRIVO > 0) k = (t / t0 - discoNascita[i]) / VEGA_DISCO_ARRIVO;
+    if (k < 0) k = 0;
+    if (k > 1) k = 1;
+    float arrivo = partenzaArrivoDolci(k);         // 0 = ancora lontano, 1 = sull'anello
+    float r = discoPartenza[i] + (discoRaggioProprio[i] - discoPartenza[i]) * arrivo;
+    r *= 1 + discoAllargaProprio[i] * via;
+    float a = -VEGA_DISCO_VERSO * (discoAngoloProprio[i] + discoAngolo - vortice * (1 - arrivo));   // arriva girando a spirale
+    float schiaccia = 1 + (VEGA_DISCO_SCHIACCIAMENTO - 1) * arrivo;   // da lontano la polvere è una nuvola tonda, poi si appiattisce nel disco
+    float x = r * cosf(a), y = r * sinf(a) * schiaccia;
+    discoDietro[i] = y < 0;                        // metà alta dell'anello: dietro Vega
+    discoX[i] = x * cosI - y * sinI;               // l'anello è storto di VEGA_DISCO_INCLINAZIONE_GRADI
+    discoY[i] = x * sinI + y * cosI;
+    discoLuce[i] = discoLucePropria[i] * arrivo * (1 - via);
+  }
+}
 
 // Durata di tutta l'animazione, in secondi (somma delle parti)
 float durataDiscoVega() {
@@ -22,6 +78,7 @@ float durataDiscoVega() {
 void iniziaDiscoVega() {
   discoCentro = 0;
   vegaBisogni = bisogni;
+  iniziaPolvereDisco();                            // fase 2: l'anello di polvere
 }
 
 // Ogni fotogramma durante l'animazione: per ora porta Vega al centro e alla fine la riporta dov'era
@@ -30,9 +87,11 @@ void aggiornaDiscoVega(uint32_t ora, float dt) {
   float durata = durataDiscoVega();
   if (t >= durata) {                               // finita
     discoCentro = 0;
+    discoNumero = 0;                               // l'anello sparisce
     fineVega(ora);
     return;
   }
+  aggiornaPolvereDisco(t, dt);                     // fase 2: l'anello di polvere
   float andata = VEGA_DISCO_CENTRO_S > 0 ? min(t / VEGA_DISCO_CENTRO_S, 1.0f) : 1;               // all'inizio scivola al centro
   float ritorno = VEGA_DISCO_CENTRO_S > 0 ? min((durata - t) / VEGA_DISCO_CENTRO_S, 1.0f) : 1;   // alla fine torna dov'era
   discoCentro = partenzaArrivoDolci(min(andata, ritorno));

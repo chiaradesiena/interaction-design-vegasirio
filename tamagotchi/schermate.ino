@@ -9,12 +9,14 @@ void schermataHome(M5Canvas& c) {
   disegnaSciaVega(c);                                // la scia di Vega, dietro alla stella (disegno_scia_vega.ino)
   disegnaSciaScossa(c);                              // la scia di carica della scossa, dietro alla stella (disegno_scia_scossa.ino)
   disegnaVegaPolare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY));   // stelline e archi di "stella polare", dietro a Vega (disegno_vega_polare.ino)
+  disegnaVegaDisco(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), true);    // "disco di polvere": metà alta dell'anello, dietro a Vega (disegno_vega_disco.ino)
   disegnaStellaCadente(c);                           // di notte, ogni tanto, una stella cadente nel cielo (disegno_stelle_cadenti.ino)
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), true);    // il puntino di Sirio quando è dietro: la stella lo copre (disegno_compagna_sirio.ino)
   disegnaSfumaturaIrradiare(c, aspetto);             // IRRADIARE: luce dal basso nel colore dello stato (disegno_sfumatura_irradiare.ino)
   disegnaRaggiIrradiare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);   // IRRADIARE: raggi dietro la stella (disegno_raggi_irradiare.ino)
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
+  disegnaVegaDisco(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // "disco di polvere": metà bassa dell'anello, davanti a Vega (disegno_vega_disco.ino)
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // il puntino di Sirio quando è davanti
   disegnaOndaEsplosione(c);                          // l'onda bianca quando la stella è appena sparita (disegno_esplosione.ino)
   disegnaPulsanteProva(c);                           // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)

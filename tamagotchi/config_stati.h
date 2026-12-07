@@ -145,6 +145,25 @@ const int   VEGA_DISCO_PARTI = 3;               // non va tarato: quante parti h
 const float VEGA_DISCO_DURATE_S[VEGA_DISCO_PARTI] =   // durata di ogni parte, in secondi (somma = durata dell'animazione, ora 8 s)
   { 2.5, 3.5, 2.0 };
 const float VEGA_DISCO_CENTRO_S = 1.0;          // secondi in cui Vega scivola al centro all'inizio e torna dov'era alla fine (più alto = più lenta e morbida)
+// L'anello di polvere (fase 2): puntini nel colore di Vega su un'ellisse inclinata; la metà alta passa dietro Vega, quella bassa davanti
+const int   VEGA_DISCO_MAX = 200;               // non va tarato: quanti puntini possono esserci al massimo
+const int   VEGA_DISCO_PUNTINI = 120;           // quanti puntini di polvere (al massimo VEGA_DISCO_MAX; più alto = anello più pieno)
+const float VEGA_DISCO_RAGGIO_PX = 100;         // distanza del centro dell'anello da Vega, in px (Vega è larga circa 64 px di raggio)
+const float VEGA_DISCO_SPESSORE_PX = 40;        // larghezza dell'anello, in px (i puntini sono fitti a metà e radi verso i bordi)
+const float VEGA_DISCO_SCHIACCIAMENTO = 0.3;    // quanto è schiacciato l'anello (1 = cerchio visto dall'alto, più basso = visto più di taglio)
+const float VEGA_DISCO_INCLINAZIONE_GRADI = 20; // quanto è storto l'anello, in gradi (0 = orizzontale; negativo = storto dall'altra parte)
+const float VEGA_DISCO_VELOCITA_GRADI_S = 30;   // velocità di rotazione dell'anello, in gradi al secondo (più alto = gira più veloce)
+const float VEGA_DISCO_VERSO = 1;               // 1 = la metà davanti va verso destra, -1 = verso sinistra
+const float VEGA_DISCO_GRANDEZZA_MIN_PX = 1;    // raggio del puntino più piccolo, in px
+const float VEGA_DISCO_GRANDEZZA_MAX_PX = 2;    // raggio del puntino più grande, in px
+const float VEGA_DISCO_LUCE_MIN = 0.3;          // luce dei puntini sul bordo dell'anello (0 = spenti, 1 = colore di Vega pieno)
+const float VEGA_DISCO_LUCE_MAX = 0.9;          // luce dei puntini a metà dell'anello
+const float VEGA_DISCO_PARTENZA_MIN_PX = 140;   // formazione: la polvere arriva da questa distanza da Vega...
+const float VEGA_DISCO_PARTENZA_MAX_PX = 220;   // ...fino a questa, in px (220 = oltre gli angoli dello schermo)
+const float VEGA_DISCO_VORTICE_GRADI = 120;     // formazione: quanto gira ogni puntino mentre arriva, in gradi (0 = arriva dritto, più alto = spirale più larga)
+const float VEGA_DISCO_ARRIVO = 0.6;            // quanto ci mette ogni puntino ad arrivare, come parte della formazione (0.6 = 60%; i puntini partono in momenti diversi)
+const float VEGA_DISCO_ALLARGA = 1.2;           // dispersione: di quanto si allarga l'anello mentre svanisce (1.2 = il raggio cresce del 120%)
+const float VEGA_DISCO_ALLARGA_VARIA = 0.4;     // dispersione: quanto cambia l'allargamento da puntino a puntino (0 = tutti uguali, l'anello resta un anello; più alto = la polvere si sfrangia)
 
 // PROPRIO_SIRIO (nato per Sirio): ogni tanto, da solo, Sirio fa un'animazione (logica_sirio.ino).
 // Durante l'animazione: niente Unisono (la chiamata aspetta la fine), bisogni fermi, carezza e voce non cambiano la stella.
