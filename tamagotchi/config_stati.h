@@ -164,6 +164,13 @@ const float VEGA_DISCO_VORTICE_GRADI = 120;     // formazione: quanto gira ogni 
 const float VEGA_DISCO_ARRIVO = 0.6;            // quanto ci mette ogni puntino ad arrivare, come parte della formazione (0.6 = 60%; i puntini partono in momenti diversi)
 const float VEGA_DISCO_ALLARGA = 1.2;           // dispersione: di quanto si allarga l'anello mentre svanisce (1.2 = il raggio cresce del 120%)
 const float VEGA_DISCO_ALLARGA_VARIA = 0.4;     // dispersione: quanto cambia l'allargamento da puntino a puntino (0 = tutti uguali, l'anello resta un anello; più alto = la polvere si sfrangia)
+// Scossa durante "il disco di polvere" (fase 2b): la polvere si sparpaglia e l'anello smette di girare, poi tutto torna in ordine
+const uint32_t VEGA_DISCO_SCOSSA_OGNI_MS = 120;      // finché si scuote, ogni tanti ms i puntini ricevono una spinta (più basso = più agitati)
+const float VEGA_DISCO_SPARPAGLIA_FORZA_PX_S = 250;  // forza di ogni spinta, in px al secondo (più alto = la polvere schizza più lontano)
+const float VEGA_DISCO_SPARPAGLIA_DURATA_S = 1.2;    // circa quanti secondi ci mette la polvere a tornare sull'anello (più alto = ritorno più lento e morbido)
+const float VEGA_DISCO_SPARPAGLIA_SMORZAMENTO = 0.7; // come arriva sull'anello (1 = senza rimbalzo, più basso = oscilla un po' prima di fermarsi)
+const float VEGA_DISCO_SPARPAGLIA_FERMO_PX = 6;      // l'anello riprende a girare del tutto quando i puntini sono, in media, a meno di tanti px dal loro posto
+const float VEGA_DISCO_DISORDINE_S = 0.15;           // non va tarato: secondi in cui la rotazione reagisce alla scossa
 
 // PROPRIO_SIRIO (nato per Sirio): ogni tanto, da solo, Sirio fa un'animazione (logica_sirio.ino).
 // Durante l'animazione: niente Unisono (la chiamata aspetta la fine), bisogni fermi, carezza e voce non cambiano la stella.
