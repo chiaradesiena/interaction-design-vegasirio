@@ -5,6 +5,7 @@
 //  Vega scivola al centro in VEGA_DISCO_CENTRO_S, resta ferma e calma, alla fine torna dov'era.
 //  L'anello (fase 2): la polvere arriva a spirale da lontano e si posa sull'anello, che gira; alla fine si allarga e svanisce.
 //  I puntini sono più fitti e luminosi a metà dell'anello, radi ai bordi (halftone). Li disegna disegno_vega_disco.ino.
+//  Scossa (fase 2b): la polvere si sparpaglia e l'anello smette di girare; smesso di scuotere, una molla la riporta al suo posto.
 //  Durante l'animazione: Unisono aspetta la fine (vegaOccupato), nutrimento ed energia restano fermi, la socialità
 //  non scende ma sale parlando; carezza e voce non la fermano e non cambiano Vega (logica_vega_polare.ino).
 //  La fa partire logica_vega.ino (iniziaVega); legge l'orologio e i bisogni; scrive "aspetto", vegaBisogni e disco* (in dati.h).
@@ -19,6 +20,33 @@ float discoPartenza[VEGA_DISCO_MAX];         // da che distanza arriva ogni punt
 float discoNascita[VEGA_DISCO_MAX];          // quando parte ogni puntino, come frazione della formazione (0 = subito)
 float discoLucePropria[VEGA_DISCO_MAX];      // luce di ogni puntino quando è sull'anello
 float discoAllargaProprio[VEGA_DISCO_MAX];   // di quanto si allarga ogni puntino nella dispersione
+Molla discoSpostX[VEGA_DISCO_MAX], discoSpostY[VEGA_DISCO_MAX];   // scossa: quanto ogni puntino è spinto fuori dal suo posto, in px
+float discoDisordine = 0;                    // scossa: quanto è sparpagliata la polvere (0 = in ordine, 1 = del tutto: l'anello non gira)
+uint32_t discoUltimaSpintaMs = 0;            // quando la scossa ha dato l'ultima spinta alla polvere
+
+// Scossa: finché si scuote, ogni VEGA_DISCO_SCOSSA_OGNI_MS ogni puntino riceve una spinta in una direzione a caso.
+// Una molla lo riporta al suo posto sull'anello. "Disordine" dice quanto è sparpagliata (1 = del tutto: l'anello smette di girare)
+void aggiornaScossaDisco(uint32_t ora, float dt) {
+  if (scossaRecente && ora - discoUltimaSpintaMs >= VEGA_DISCO_SCOSSA_OGNI_MS) {
+    discoUltimaSpintaMs = ora;
+    for (int i = 0; i < discoNumero; i++) {
+      float angolo = casuale01() * 2 * PI;
+      float forza = VEGA_DISCO_SPARPAGLIA_FORZA_PX_S * (0.5f + 0.5f * casuale01());
+      discoSpostX[i].velocita += cosf(angolo) * forza;
+      discoSpostY[i].velocita += sinf(angolo) * forza;
+    }
+  }
+  float frequenza = VEGA_DISCO_SPARPAGLIA_DURATA_S > 0 ? 1.0f / VEGA_DISCO_SPARPAGLIA_DURATA_S : 10.0f;
+  float somma = 0;
+  for (int i = 0; i < discoNumero; i++) {
+    aggiornaMolla(discoSpostX[i], 0, frequenza, VEGA_DISCO_SPARPAGLIA_SMORZAMENTO, dt);
+    aggiornaMolla(discoSpostY[i], 0, frequenza, VEGA_DISCO_SPARPAGLIA_SMORZAMENTO, dt);
+    somma += sqrtf(discoSpostX[i].valore * discoSpostX[i].valore + discoSpostY[i].valore * discoSpostY[i].valore);
+  }
+  float media = discoNumero > 0 ? somma / discoNumero : 0;
+  float voluto = scossaRecente ? 1.0f : min(media / VEGA_DISCO_SPARPAGLIA_FERMO_PX, 1.0f);   // finché è lontana dal suo posto resta disordine
+  discoDisordine += (voluto - discoDisordine) * min(dt / VEGA_DISCO_DISORDINE_S, 1.0f);
+}
 
 // Inizio dell'anello: sceglie per ogni puntino il posto sull'anello, da dove arriva, quando parte, quanto è grande e quanto brilla
 void iniziaPolvereDisco() {
@@ -33,15 +61,18 @@ void iniziaPolvereDisco() {
     discoGrandezza[i] = casualeFra(VEGA_DISCO_GRANDEZZA_MIN_PX, VEGA_DISCO_GRANDEZZA_MAX_PX);
     discoAllargaProprio[i] = VEGA_DISCO_ALLARGA * casualeFra(1 - VEGA_DISCO_ALLARGA_VARIA, 1 + VEGA_DISCO_ALLARGA_VARIA);
     discoLuce[i] = 0;
+    discoSpostX[i] = {0, 0};                       // scossa: tutti al loro posto
+    discoSpostY[i] = {0, 0};
   }
   discoAngolo = 0;
+  discoDisordine = 0;
 }
 
 // Ogni fotogramma: dove sta ogni puntino (t = secondi dall'inizio dell'animazione) e quanto è acceso
 void aggiornaPolvereDisco(float t, float dt) {
   float t0 = VEGA_DISCO_DURATE_S[0], t2 = VEGA_DISCO_DURATE_S[2];
   float inizioDispersione = durataDiscoVega() - t2;
-  discoAngolo += VEGA_DISCO_VELOCITA_GRADI_S * PI / 180.0f * dt;   // l'anello gira sempre, anche mentre si forma
+  discoAngolo += VEGA_DISCO_VELOCITA_GRADI_S * PI / 180.0f * dt * (1 - discoDisordine);   // l'anello gira sempre, anche mentre si forma; si ferma mentre la polvere è sparpagliata
   float vortice = VEGA_DISCO_VORTICE_GRADI * PI / 180.0f;
   float inclinazione = VEGA_DISCO_INCLINAZIONE_GRADI * PI / 180.0f;
   float cosI = cosf(inclinazione), sinI = sinf(inclinazione);
@@ -63,6 +94,8 @@ void aggiornaPolvereDisco(float t, float dt) {
     discoDietro[i] = y < 0;                        // metà alta dell'anello: dietro Vega
     discoX[i] = x * cosI - y * sinI;               // l'anello è storto di VEGA_DISCO_INCLINAZIONE_GRADI
     discoY[i] = x * sinI + y * cosI;
+    discoX[i] += discoSpostX[i].valore;            // scossa: il puntino è spinto fuori dal suo posto
+    discoY[i] += discoSpostY[i].valore;
     discoLuce[i] = discoLucePropria[i] * arrivo * (1 - via);
   }
 }
@@ -91,6 +124,7 @@ void aggiornaDiscoVega(uint32_t ora, float dt) {
     fineVega(ora);
     return;
   }
+  aggiornaScossaDisco(ora, dt);                    // fase 2b: la scossa sparpaglia la polvere
   aggiornaPolvereDisco(t, dt);                     // fase 2: l'anello di polvere
   float andata = VEGA_DISCO_CENTRO_S > 0 ? min(t / VEGA_DISCO_CENTRO_S, 1.0f) : 1;               // all'inizio scivola al centro
   float ritorno = VEGA_DISCO_CENTRO_S > 0 ? min((durata - t) / VEGA_DISCO_CENTRO_S, 1.0f) : 1;   // alla fine torna dov'era
