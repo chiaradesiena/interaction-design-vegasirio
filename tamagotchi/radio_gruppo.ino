@@ -63,7 +63,7 @@ bool gruppoInRiposo() { return (int32_t)(gruppoRiposoFinoMs - millis()) > 0; }
 // La stella può invitare o accettare: in salute, non in Unisono a due, non nel riposo, Sirio non occupato
 bool gruppoPuoEntrare() {
   if (!radioOk || gruppoInRiposo()) return false;
-  if (unisonoFase != UNISONO_NO || sirioOccupato()) return false;
+  if (unisonoFase != UNISONO_NO || sirioOccupato() || vegaOccupato()) return false;
   if (malata || malataSfumatura > 0) return false;
   return bisogni.salute >= UNISONO_SALUTE_MINIMA;
 }

@@ -66,6 +66,30 @@ const float VEGA_SCIA_PARTENZA = 0.5;         // dove nasce, dietro al centro, r
 const float VEGA_SCIA_ALTEZZA = 0.35;         // quanto in alto/in basso può nascere, rispetto al raggio (più alto = scia più larga)
 const int   VEGA_SCIA_PUNTINO_PX = 2;         // raggio dei puntini della scia, in px
 const int   VEGA_SCIA_MAX = 48;               // non va tarato: quanti puntini possono esserci insieme
+const float VEGA_PROBABILITA_POLARE = 0.5;      // probabilità che tocchi "futura stella polare" invece della rotazione con scia (0.5 = metà e metà; 0 = mai; 1 = sempre)
+// Animazione "Vega, futura stella polare" (logica_vega_polare.ino): Vega ferma al centro, il cielo le gira intorno. Silenziosa. 4 parti:
+// 0 comparsa delle stelline, 1 rotazione (prende velocità in VEGA_POLARE_AVVIO_S), 2 rallentamento fino a fermarsi, 3 sparizione
+const int   VEGA_POLARE_PARTI = 4;              // non va tarato: quante parti ha l'animazione
+const float VEGA_POLARE_DURATE_S[VEGA_POLARE_PARTI] =   // durata di ogni parte, in secondi (somma = durata dell'animazione, ora 8 s)
+  { 1.5, 3.5, 1.5, 1.5 };
+const float VEGA_POLARE_AVVIO_S = 1.0;          // secondi in cui la rotazione prende velocità all'inizio della parte 1 (più alto = parte più piano)
+const float VEGA_POLARE_COMPARSA_STELLINA = 0.4;   // quanto ci mette ogni stellina ad accendersi, come parte della comparsa (0.4 = 40%; le stelline partono in momenti diversi)
+const int   VEGA_POLARE_MAX = 40;               // non va tarato: quante stelline possono esserci al massimo
+const int   VEGA_POLARE_STELLINE = 25;          // quante stelline compaiono (al massimo VEGA_POLARE_MAX)
+const float VEGA_POLARE_GRANDEZZA_MIN_PX = 1;   // raggio della stellina più piccola, in px
+const float VEGA_POLARE_GRANDEZZA_MAX_PX = 2.5; // raggio della stellina più grande, in px
+const float VEGA_POLARE_LUCE_MIN = 0.35;        // luce della stellina più tenue (0 = invisibile, 1 = bianco pieno)
+const float VEGA_POLARE_LUCE_MAX = 0.9;         // luce della stellina più brillante
+const float VEGA_POLARE_DISTANZA_MIN_PX = 80;   // distanza minima da Vega, in px (Vega è larga circa 64 px di raggio: sotto si nascondono dietro di lei)
+const float VEGA_POLARE_DISTANZA_MAX_PX = 200;  // distanza massima da Vega, in px (200 = fino agli angoli dello schermo)
+const float VEGA_POLARE_VELOCITA_GRADI_S = 40;  // velocità di rotazione, in gradi al secondo (più alto = gira più veloce e gli archi si allungano prima)
+const float VEGA_POLARE_VERSO = 1;              // 1 = gira in senso antiorario (come il cielo vero intorno al polo nord), -1 = orario
+const float VEGA_POLARE_ARCO_GRADI = 100;       // lunghezza massima degli archi, in gradi di cerchio (più alto = archi più lunghi; 360 = cerchio intero)
+const float VEGA_POLARE_ARCO_LUCE = 0.7;        // luce dell'arco vicino alla stellina, rispetto alla stellina (più basso = archi più tenui)
+const float VEGA_POLARE_ARCO_SFUMATURA = 1.5;   // come sfuma verso la coda (1 = in modo uniforme; più alto = la luce resta vicino alla stellina)
+const float VEGA_POLARE_ARCO_SPESSORE_PX = 1.5; // spessore degli archi, in px (più alto = archi più grossi)
+const float VEGA_POLARE_ARCO_PEZZO_PX = 10;     // non va tarato: lunghezza di ogni pezzetto di linea dell'arco, in px (più basso = più curvo ma più lento)
+const int   VEGA_POLARE_ARCO_PEZZI_MAX = 20;    // non va tarato: pezzetti al massimo per ogni arco
 const float VEGA_LARGHEZZA_MIN = 0.06;        // non va tarato: vista di taglio la stella resta una linea sottile invece di sparire
 
 // PROPRIO_SIRIO (nato per Sirio): ogni tanto, da solo, Sirio fa un'animazione (logica_sirio.ino).

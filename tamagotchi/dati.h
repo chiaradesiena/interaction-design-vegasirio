@@ -245,6 +245,15 @@ float sciaX[VEGA_SCIA_MAX], sciaY[VEGA_SCIA_MAX];   // dove sta ogni puntino del
 float sciaVel[VEGA_SCIA_MAX];             // velocità orizzontale di ogni puntino, in px al secondo
 uint32_t sciaNatoMs[VEGA_SCIA_MAX];       // quando è nato ogni puntino
 bool sciaViva[VEGA_SCIA_MAX];             // il puntino c'è ancora
+AnimazioneVega vegaQuale = VEGA_TROTTOLA; // quale animazione è in corso (la sceglie logica_vega.ino)
+// Stato proprio di Vega: "Vega, futura stella polare" (lo scrive logica_vega_polare.ino, lo disegna disegno_vega_polare.ino)
+int   polareNumero = 0;                   // quante stelline ci sono adesso (0 = animazione spenta)
+float polareRaggio[VEGA_POLARE_MAX];      // distanza di ogni stellina da Vega, in px (raggio del suo cerchio)
+float polareAngoloIniziale[VEGA_POLARE_MAX];   // dove sta ogni stellina sul suo cerchio all'inizio, in radianti
+float polareGrandezza[VEGA_POLARE_MAX];   // raggio di ogni stellina, in px
+float polareLuce[VEGA_POLARE_MAX];        // quanto è accesa adesso ogni stellina (0 = non si vede, 1 = bianca piena)
+float polareAngolo = 0;                   // quanto ha girato il cielo dall'inizio, in radianti
+float polareArco = 0;                     // lunghezza degli archi di luce, in radianti
 uint16_t sciaColore[VEGA_SCIA_MAX];       // colore della stella quando è nato
 int sciaProssimo = 0;                     // quale posto usare per il prossimo puntino
 

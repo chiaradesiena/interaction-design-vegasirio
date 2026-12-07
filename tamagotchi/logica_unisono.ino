@@ -13,6 +13,7 @@ bool stellaDisponibile(uint32_t ora) {
   if (unisonoFase == UNISONO_ANIMAZIONE) return false;
   if (gruppoFase != GRUPPO_LIBERO) return false;     // è in un Unisono di gruppo (radio_gruppo.ino)
   if (sirioOccupato()) return false;                 // Sirio finisce prima la sua animazione, poi entra (logica_sirio.ino)
+  if (vegaOccupato()) return false;                  // anche Vega finisce prima "stella polare" (logica_vega_polare.ino)
   if ((malata || malataSfumatura > 0) && !unisonoInvitata) return false;   // da malata (o mentre sta ancora guarendo) niente Unisono (logica_malata.ino), salvo da esplosa (logica_esplosione.ino)
   if (bisogni.salute < UNISONO_SALUTE_MINIMA && !unisonoInvitata) return false;
   if (unisonoFineMs != 0 && ora - unisonoFineMs < (uint32_t)(UNISONO_PAUSA_DOPO_S * 1000)) return false;

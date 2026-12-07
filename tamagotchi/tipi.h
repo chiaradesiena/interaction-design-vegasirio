@@ -155,6 +155,7 @@ enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: diseg
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
 enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA, PROPRIO_SIRIO };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega) / si guarda intorno (Sirio)
 enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA, SIRIO_COMPAGNA };   // stato proprio di Sirio: "si guarda intorno" / "illumina lo schermo" (logica_sirio.ino) / "Sirio e la sua compagna" (logica_sirio_compagna.ino)
+enum AnimazioneVega { VEGA_TROTTOLA, VEGA_POLARE };   // stato proprio di Vega: gira come una trottola con la scia (logica_vega.ino) / "futura stella polare" (logica_vega_polare.ino)
 enum TipoMusica   { MUSICA_RITMO, MUSICA_TRIOON };           // Unisono: il vecchio ritmo di 0 e 1 / Trioon I (vega_song.h e sirio_song.h)
 
 // Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Ora la stella è sempre a raggi (stileStella in dati.h).
