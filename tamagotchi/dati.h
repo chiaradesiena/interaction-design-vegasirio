@@ -275,3 +275,10 @@ bool stellaCadenteAttiva = false;            // c'è una stella cadente in viagg
 float stellaCadenteX = 0, stellaCadenteY = 0;     // dove è adesso la testa, in px
 float stellaCadenteDX = 0, stellaCadenteDY = 0;   // direzione del viaggio (lunga 1)
 float stellaCadenteLuce = 0;                 // luminosità della stella cadente (0-1): si accende e si spegne
+
+// Scia di carica della scossa (logica_scossa.ino -> disegno_scia_scossa.ino)
+float sciaScossaX[SCOSSA_SCIA_POSIZIONI], sciaScossaY[SCOSSA_SCIA_POSIZIONI];   // ultime posizioni della stella, in px sullo schermo
+int sciaScossaTesta = 0, sciaScossaNumero = 0;   // dove è la posizione più recente e quante ce ne sono
+float sciaScossaQuanto = 0;                      // lunghezza della scia (0 = niente, 1 = piena)
+float sciaScossaRaggio = 0;                      // raggio della stella, in px
+uint16_t sciaScossaColore = 0;                   // colore della stella

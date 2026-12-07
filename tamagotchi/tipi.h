@@ -45,6 +45,7 @@ struct Sensi {
   int   swipeDX, swipeDY;         // strada fatta dal dito nello swipe, in px (DX positivo = verso destra)
   float volumeVoce;               // volume sentito dal microfono, da 0 (silenzio) a 1 (fortissimo)
   float scossa;                   // quanto si sta scuotendo il dispositivo, in g oltre la gravità normale (0 = fermo)
+  float giuX, giuY;               // gravità sul piano dello schermo, in g (X positivo = destra, Y positivo = basso); durante una scossa contiene anche i colpi
   bool  orologioOk;               // l'orologio della board (RTC) risponde
   uint32_t orologioS;             // ora dell'orologio, in secondi dal 1° gennaio 2000 (va avanti anche da spento)
   int   batteriaPercento;         // carica della batteria, da 0 a 100
@@ -153,6 +154,7 @@ enum TipoAscolto  { ASCOLTO_PALLINO, ASCOLTO_RAGGI };        // voce: la stella 
 enum TipoCrescita { CRESCITA_TRATTI, CRESCITA_CONTINUA };    // carezza: cresce a tratti / cresce di continuo
 enum TipoOrbita   { ORBITA_OTTO, ORBITA_CASUALE };           // movimento: disegna un 8 / orbite casuali con profondità
 enum TipoFesta    { FESTA_SALTI_BORDO, FESTA_RIMBALZI };     // energia al 100%: salti lungo il bordo / rimbalzi fra alto e basso
+enum TipoScossa   { SCOSSA_NESSUNA, SCOSSA_RIMBALZA, SCOSSA_PARABOLE };   // mentre si scuote: niente / rimbalza (Vega) / parabole lente (Sirio), seguendo l'inclinazione (logica_scossa.ino)
 enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA, PROPRIO_SIRIO };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega) / si guarda intorno (Sirio)
 enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA, SIRIO_COMPAGNA };   // stato proprio di Sirio: "si guarda intorno" / "illumina lo schermo" (logica_sirio.ino) / "Sirio e la sua compagna" (logica_sirio_compagna.ino)
 enum AnimazioneVega { VEGA_TROTTOLA, VEGA_POLARE };   // stato proprio di Vega: gira come una trottola con la scia (logica_vega.ino) / "futura stella polare" (logica_vega_polare.ino)

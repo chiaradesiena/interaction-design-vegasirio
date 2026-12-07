@@ -30,6 +30,45 @@ const float ORBITA_SECONDA_ONDA_RAPPORTO = 0.618;   // durata della seconda osci
 const float ORBITA_SECONDA_ONDA_FASE = 1.7;    // sfasamento della seconda oscillazione (radianti)
 const float ORBITA_FASI[3] = { 0.0, 2.1, 4.2 };   // sfasamento di x, y e profondità, perché non vadano in sincrono
 
+// Risposta mentre si scuote (logica_scossa.ino): si sceglie con SCOSSA_TIPO. La forza minima è ENERGIA_SCOSSA_SOGLIA_G
+const float SCOSSA_INCLINAZIONE_FILTRO_S = 0.5;   // secondi per accorgersi che il dispositivo è stato girato (più alto = più stabile ma più lento)
+const float SCOSSA_INCLINAZIONE_MINIMA_G = 0.2;   // sotto questa inclinazione (quasi piatto) resta l'ultima direzione (0-1)
+const float SCOSSA_FORZA_PIENA_G = 2.5;           // scossa che dà la velocità massima, in g (più basso = basta scuotere meno)
+const float SCOSSA_FORZA_CALO_S = 0.5;            // quanto a lungo si "ricorda" un colpo forte, in secondi
+const float SCOSSA_ENTRATA = 8;                   // quanto in fretta lascia l'orbita quando si scuote (più alto = più secco)
+const float SCOSSA_USCITA = 2;                    // quanto in fretta riprende l'orbita dopo (più basso = più morbido)
+const float SCOSSA_RITORNO_FREQUENZA = 1.2;       // molla che la riporta al centro (più alto = torna più in fretta)
+const float SCOSSA_RITORNO_SMORZAMENTO = 0.45;    // quanto frena il ritorno (1 = senza oscillare, più basso = più elastico)
+const float SCOSSA_MALATA_FORZA = 0.5;            // da malata la velocità si riduce così (0.5 = metà)
+// SCOSSA_RIMBALZA (Vega)
+const float VEGA_SCOSSA_VELOCITA_MIN_PX_S = 300;  // velocità con una scossa leggera, in px al secondo
+const float VEGA_SCOSSA_VELOCITA_MAX_PX_S = 700;  // velocità con una scossa forte, in px al secondo
+const float VEGA_SCOSSA_PESO_GRAVITA = 0.25;      // quanto è più veloce scendendo che risalendo (0 = uguale)
+const float VEGA_SCOSSA_SVOLTA = 12;              // quanto in fretta cambia direzione quando si gira il dispositivo
+const float VEGA_SCOSSA_RICHIAMO = 3;             // quanto resta sulla linea che passa per il centro (0 = va dove capita)
+const float VEGA_SCOSSA_MARGINE_PX = 40;          // distanza del centro della stella dal bordo quando rimbalza, in px
+// SCOSSA_PARABOLE (Sirio)
+const float SIRIO_SCOSSA_GRAVITA_PX_S2 = 300;     // quanto "pesa" la stella (più basso = parabole più lente e lunari)
+const float SIRIO_SCOSSA_ALTEZZA_MIN = 0.6;       // altezza dei lanci con una scossa leggera, in parte dello spazio disponibile (0-1)
+const float SIRIO_SCOSSA_ALTEZZA_MAX = 0.95;      // altezza dei lanci con una scossa forte (0-1)
+const float SIRIO_SCOSSA_LATERALE_PX_S = 90;      // quanto in fretta si sposta di lato, in px al secondo (più alto = parabole più larghe)
+const float SIRIO_SCOSSA_SVOLTA = 3;              // quanto in fretta riprende lo spostamento di lato quando si gira il dispositivo
+const float SIRIO_SCOSSA_MARGINE_PX = 40;         // distanza minima del centro della stella dal bordo, in px
+const float SIRIO_SCOSSA_RITORNO_FREQUENZA = 0.7; // molla che riporta Sirio al centro, più lenta di quella di Vega
+// Lampo quando tocca il bordo (tutte e due)
+const uint16_t SCOSSA_LAMPO_MS = 150;             // durata del lampo, in ms
+const float SCOSSA_LAMPO_FORZA = 0.6;             // quanto diventa bianca (0 = niente lampo, 1 = tutta bianca)
+const float SCOSSA_LAMPO_VELOCITA_MIN_PX_S = 80;  // sotto questa velocità di urto non lampeggia, in px al secondo
+// Scia di carica (tutte e due): compare quando l'energia comincia a salire (dopo ENERGIA_SCOSSA_DURATA_MIN_S)
+const float SCOSSA_SCIA_CRESCITA_S = 4;           // secondi di scossa per arrivare alla lunghezza piena
+const float SCOSSA_SCIA_SPARIZIONE_S = 0.8;       // secondi per sparire quando si smette
+const float SCOSSA_SCIA_LUNGHEZZA_PX = 180;       // lunghezza piena della coda, in px
+const float SCOSSA_SCIA_PASSO_PX = 12;            // distanza fra un puntino e l'altro, in px (più basso = coda più fitta)
+const float SCOSSA_SCIA_PUNTINO_PX = 4;           // raggio dei puntini vicino alla stella, in px
+const float SCOSSA_SCIA_LARGHEZZA = 0.3;          // distanza fra le tre file, in parte del raggio della stella
+const float SCOSSA_SCIA_PARTENZA = 0.6;           // dove comincia la coda, in parte del raggio della stella
+const int   SCOSSA_SCIA_POSIZIONI = 60;           // quante posizioni passate si ricordano (una per fotogramma)
+
 // Festa quando l'energia arriva al 100% scuotendo: percorso, poi torna al centro, sta ferma, riparte. Si sceglie con FESTA_TIPO
 const float FESTA_RIARMO_SOGLIA = 90;          // dopo la festa l'energia deve scendere sotto questo valore prima che possa ripartire (0-100)
 const float FESTA_FERMO_S = 3;                 // secondi in cui la stella resta ferma al centro dopo il percorso

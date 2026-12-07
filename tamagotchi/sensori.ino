@@ -243,7 +243,12 @@ void leggiSensori() {
   sensi.imuOk = CoreS3.Imu.isEnabled() && CoreS3.Imu.getGyro(&gx, &gy, &gz);
   float ax, ay, az;                                                // scossa = quanto l'accelerazione si allontana dalla sola gravità (1 g)
   sensi.scossa = 0;
-  if (sensi.imuOk && CoreS3.Imu.getAccel(&ax, &ay, &az)) sensi.scossa = fabsf(sqrtf(ax * ax + ay * ay + az * az) - 1.0f);
+  sensi.giuX = 0; sensi.giuY = 0;
+  if (sensi.imuOk && CoreS3.Imu.getAccel(&ax, &ay, &az)) {
+    sensi.scossa = fabsf(sqrtf(ax * ax + ay * ay + az * az) - 1.0f);
+    sensi.giuX = -ax * SEGNO_GRAVITA_X;                            // assi come nella livella del professore (EsploratoreCoreS3)
+    sensi.giuY = ay * SEGNO_GRAVITA_Y;
+  }
   if (!sensi.imuOk) { sensi.giroX = sensi.giroY = sensi.giroZ = 0; return; }
   sensi.giroX = zonaMorta(gx - offsetX) * SEGNO_ASSE_X;
   sensi.giroY = zonaMorta(gy - offsetY) * SEGNO_ASSE_Y;
