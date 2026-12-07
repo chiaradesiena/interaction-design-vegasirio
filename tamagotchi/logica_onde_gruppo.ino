@@ -89,7 +89,8 @@ void applicaOndeGruppo(uint32_t ora, float dt) {
   // Le onde si allargano e si spengono; quando passano sopra una stella la illuminano (una volta sola per onda)
   for (int k = 0; k < GRUPPO_ONDA_MAX; k++) {
     if (!ondaViva[k]) continue;
-    float t = (ora - ondaInizioMs[k]) / 1000.0f;
+    int32_t passati = (int32_t)(ora - ondaInizioMs[k]);   // con segno: l'onda può essere nata un attimo dopo "ora" (stesso fotogramma)
+    float t = passati > 0 ? passati / 1000.0f : 0;        // prima veniva un numero enorme e l'onda spariva subito
     if (t >= GRUPPO_ONDA_DURATA_S) { ondaViva[k] = false; ondaLuce[k] = 0; continue; }
     ondaRaggio[k] = GRUPPO_ONDA_VELOCITA_PX_S * t;
     ondaLuce[k] = GRUPPO_ONDA_LUCE * (1 - t / GRUPPO_ONDA_DURATA_S);
