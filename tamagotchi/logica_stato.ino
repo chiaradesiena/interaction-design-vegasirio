@@ -38,11 +38,13 @@ void aggiornaStato() {
   aggiornaRespiroCielo(ora);
   aggiornaCarezza(ora, dt);
   fermaReazioniSirio();                              // durante l'animazione di Sirio la carezza non fa crescere la stella (logica_sirio.ino)
+  fermaReazioniVega();                               // durante "stella polare" carezza e voce non cambiano Vega (logica_vega_polare.ino)
   fermaReazioniEsplosione();                         // da esplosa i tocchi e la voce non fanno niente (logica_esplosione.ino)
   aggiornaNutrimento(dt);
   aggiornaSocialita(ora, dt);
   aggiornaEnergia(ora, dt);
   bloccaBisogniSirio();                              // durante l'animazione di Sirio i bisogni restano fermi (logica_sirio.ino)
+  bloccaBisogniVega();                               // durante "stella polare" nutrimento ed energia fermi, socialità sale solo parlando (logica_vega_polare.ino)
   bloccaBisogniEsplosione();                         // da esplosa i bisogni restano fermi (logica_esplosione.ino)
   aggiornaSalute();
   aggiornaCostellazione(ora, dt);

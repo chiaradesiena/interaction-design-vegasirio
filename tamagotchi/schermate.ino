@@ -7,6 +7,7 @@ void schermataHome(M5Canvas& c) {
   disegnaCielo(c, orientamento, orientamentoPrecedente);
   disegnaAloneSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY));   // l'alone di Sirio, sopra il cielo e sotto la stella (disegno_alone_sirio.ino)
   disegnaSciaVega(c);                                // la scia di Vega, dietro alla stella (disegno_scia_vega.ino)
+  disegnaVegaPolare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY));   // stelline e archi di "stella polare", dietro a Vega (disegno_vega_polare.ino)
   disegnaCostellazione(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspettoPiccola);
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), true);    // il puntino di Sirio quando è dietro: la stella lo copre (disegno_compagna_sirio.ino)
   disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);

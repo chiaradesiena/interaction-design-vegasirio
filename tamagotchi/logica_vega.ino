@@ -50,6 +50,8 @@ void iniziaVega(uint32_t ora) {
   vegaAttiva = true;
   vegaInizioMs = ora;
   vegaStrada = 0;
+  vegaQuale = casuale01() < VEGA_PROBABILITA_POLARE ? VEGA_POLARE : VEGA_TROTTOLA;   // seconda animazione: logica_vega_polare.ino
+  if (vegaQuale == VEGA_POLARE) { iniziaPolareVega(); Serial.println("vega: inizio, futura stella polare"); return; }
   Serial.println("vega: inizio");
 }
 
@@ -86,12 +88,14 @@ void aggiornaVega(uint32_t ora, float dt) {
   if (proprio && !statoProprio) programmaProssimaVega(ora);        // appena entrata nello stato proprio: parte l'attesa
   statoProprio = proprio;
   if (!vegaAttiva && statoProprio && (int32_t)(ora - prossimaVegaMs) >= 0 && vegaLibera()) iniziaVega(ora);
-  if (vegaAttiva) calcolaFaseVega(ora, dt);
+  if (vegaAttiva && vegaQuale == VEGA_POLARE) aggiornaPolareVega(ora, dt);   // logica_vega_polare.ino
+  else if (vegaAttiva) calcolaFaseVega(ora, dt);
 }
 
 // Applica l'animazione all'aspetto già calcolato: il giro attorno all'asse verticale e lo spostamento di lato
 void applicaVega() {
   if (!vegaAttiva) return;
+  if (vegaQuale == VEGA_POLARE) { applicaPolareVega(); return; }   // Vega ferma al centro (logica_vega_polare.ino)
   aspetto.giroVerticale = vegaGiro;
   aspetto.spostamentoX += vegaX;
 }
