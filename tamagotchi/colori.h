@@ -25,3 +25,6 @@ const uint16_t MALATA_COLORE_FONDO_GUARENDO = rgb(110, 0, 0);   // rosso attenua
 const uint16_t MALATA_COLORE_CIELO = rgb(110, 0, 0);   // rosso scuro dei puntini del cielo più luminosi (quelli più piccoli sono ancora più scuri)
 const uint16_t MALATA_COLORE_CIELO_GUARENDO = rgb(60, 0, 0);   // rosso dei puntini del cielo quando è quasi guarita (più scuro del fondo, come sopra)
 const uint16_t MALATA_COLORE_STELLA = NERO;            // colore della stella malata
+// Easter egg di Vega: sonde e occhio dell'universo (logica_sonde.ino, logica_occhio_universo.ino)
+const uint16_t SONDE_COLORE = rgb(70, 110, 255);       // blu della sonda in volo (la scia sfuma da questo verso il nero)
+const uint16_t OCCHIO_COLORE = rgb(70, 50, 200);       // blu scuro quasi viola della stella diventata occhio (più rosso = più viola)

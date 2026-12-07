@@ -25,7 +25,7 @@ uint32_t polareUltimaSpintaMs = 0;   // quando la scossa ha dato l'ultima spinta
 
 // Le altre parti del programma chiedono qui se Vega è nel mezzo di "stella polare" o "disco di polvere" (Unisono aspetta la fine)
 bool vegaOccupato() {
-  return vegaAttiva && (vegaQuale == VEGA_POLARE || vegaQuale == VEGA_DISCO);
+  return (vegaAttiva && (vegaQuale == VEGA_POLARE || vegaQuale == VEGA_DISCO)) || occhioAttivo;   // anche l'occhio dell'universo (logica_occhio_universo.ino)
 }
 
 // Durata di tutta l'animazione, in secondi (somma delle parti)

@@ -8,7 +8,7 @@
 void aggiornaIrradiare(float dt) {
   bool prima = irradiare;
   irradiare = !eGiorno() && sensi.luceOk && zonaLuce() == LUCE_OMBRA && bisogni.umore > IRRADIARE_SOGLIA_UMORE
-              && !malata && malataSfumatura <= 0 && !esplosioneInCorso() && giocoFase == GIOCO_NO;
+              && !malata && malataSfumatura <= 0 && !esplosioneInCorso() && giocoFase == GIOCO_NO && !occhioAttivo;
   if (irradiare != prima) Serial.printf("irradiare: %s\n", irradiare ? "entra (raggi)" : "esce");
   float passo = IRRADIARE_COMPARSA_S > 0 ? dt / IRRADIARE_COMPARSA_S : 1.0f;   // i raggi crescono e spariscono in IRRADIARE_COMPARSA_S secondi
   irradiareCrescita += irradiare ? passo : -passo;

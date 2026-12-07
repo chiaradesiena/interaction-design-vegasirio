@@ -14,7 +14,8 @@ void programmaProssimaVega(uint32_t ora) {
 // L'animazione non parte mentre succede già qualcos'altro: festa, stella ferma per poca energia, carezza, scossa, voce o malattia.
 // Una volta partita, invece, non si interrompe.
 bool vegaLibera() {
-  return !festaAttiva && !staticaEnergia && !carezzando && !scossaRecente && !voceAttiva && !malataVisibile() && giocoFase == GIOCO_NO;   // mentre chiede di giocare niente animazioni
+  return !festaAttiva && !staticaEnergia && !carezzando && !scossaRecente && !voceAttiva && !malataVisibile() && giocoFase == GIOCO_NO   // mentre chiede di giocare niente animazioni
+         && !occhioAttivo && !sondaAttiva;      // né durante l'occhio dell'universo o con una sonda in volo (logica_sonde.ino)
 }
 
 // Strada fatta (da 0 all'inizio a 1 alla fine) da qualcosa che prende velocità in "avvio" secondi,

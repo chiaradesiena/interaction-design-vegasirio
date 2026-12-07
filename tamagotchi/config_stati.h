@@ -300,3 +300,43 @@ const float IRRADIARE_LARGHEZZA = 2;            // larghezza alla base rispetto 
 const float IRRADIARE_LUCE = 0.6;               // colore dei raggi rispetto a quello della stella (1 = uguale, più basso = più tenue)
 const float IRRADIARE_SFUMATURA_INTENSITA = 1.0; // intensità della sfumatura dal basso sul bordo dello schermo (1 = 100%, colore pieno; più basso = più trasparente; a metà schermo è sempre 0)
 const int   IRRADIARE_SFUMATURA_FASCIA_PX = 4;  // altezza di ogni striscia della sfumatura, in px (più basso = più morbida ma più lenta da disegnare)
+
+// Easter egg (si accende con SONDE_ATTIVE in config_sirio.h / config_vega.h): con la costellazione completa la stella lancia
+// sonde; ogni tanto una trova l'occhio dell'universo e parte l'animazione segreta. Silenzioso. I colori sono in colori.h.
+// Sonde (logica_sonde.ino, disegno_sonde.ino)
+const float SONDE_ATTESA_MIN_S = 25;            // una sonda parte a caso fra questo numero di secondi...
+const float SONDE_ATTESA_MAX_S = 35;            // ...e questo (contati dalla sonda di prima o da quando la costellazione è completa)
+const float SONDE_PROBABILITA_OCCHIO = 0.10;    // probabilità che una sonda trovi l'occhio (0.10 = 10%; 1 = sempre, utile per le prove)
+const float SONDE_VELOCITA_PX_S = 80;           // velocità della sonda, in px al secondo (più alto = esce prima dallo schermo)
+const int   SONDE_PUNTINO_PX = 2;               // raggio del puntino della sonda, in px
+const int   SONDE_SCIA_PUNTINI = 3;             // quanti puntini ha la scia (più alto = scia più lunga)
+const float SONDE_SCIA_DISTANZA_PX = 3;         // distanza fra i puntini della scia, in px (più alto = scia più lunga e rada)
+const int   SONDE_SCIA_PUNTINO_PX = 1;          // raggio dei puntini della scia, in px
+const float SONDE_MARGINE_PX = 15;              // non va tarato: quanto oltre il bordo dello schermo la sonda è "uscita", in px
+// Occhio dell'universo (logica_occhio_universo.ino, disegno_occhio_universo.ino): forma copiata da docs/eye_of the universe.png
+const float OCCHIO_MUTAZIONE_S = 5;             // secondi in cui la stella diventa l'occhio
+const float OCCHIO_TENUTA_S = 20;               // secondi in cui resta occhio
+const float OCCHIO_RITORNO_S = 5;               // secondi in cui torna stella (al contrario della mutazione)
+const float OCCHIO_RAGGIO_PX = 150;             // lunghezza del raggio più lungo, in px: tutto l'occhio si misura su questo (più alto = occhio più grande; 160 = arriva al bordo destro)
+const float OCCHIO_ROTAZIONE_GRADI_S = 3;       // l'occhio gira piano, in gradi al secondo (0 = fermo; negativo = al contrario)
+const float OCCHIO_RITARDO_MAX = 0.4;           // i pezzi dell'occhio crescono in momenti diversi: il più lento parte dopo questa parte della mutazione (0 = tutti insieme)
+const float OCCHIO_BUCO = 0.08;                 // raggio del buco nero al centro, rispetto a OCCHIO_RAGGIO_PX
+const float OCCHIO_LABIRINTO_DENTRO = 0.10;     // dove comincia il labirinto, rispetto a OCCHIO_RAGGIO_PX (deve essere più di OCCHIO_BUCO)
+const float OCCHIO_LABIRINTO_FUORI = 0.32;      // dove finisce il labirinto, rispetto a OCCHIO_RAGGIO_PX (più alto = labirinto più largo)
+const int   OCCHIO_LABIRINTO_ANELLI = 4;        // in quanti anelli è diviso il labirinto (più alto = gradini più fitti)
+const int   OCCHIO_LABIRINTO_SETTORI = 20;      // in quanti spicchi è diviso ogni anello (più alto = trattini più corti)
+const float OCCHIO_LABIRINTO_PIENO = 0.55;      // probabilità che ogni pezzo del labirinto ci sia (0 = vuoto, 1 = una griglia piena)
+const int   OCCHIO_LABIRINTO_PUNTINO_PX = 1;    // raggio dei puntini del labirinto, in px
+const int   OCCHIO_SPINE_NUMERO = 28;           // quante spine corte stanno intorno al labirinto
+const float OCCHIO_SPINE_MIN = 0.18;            // lunghezza della spina più corta, rispetto a OCCHIO_RAGGIO_PX
+const float OCCHIO_SPINE_MAX = 0.38;            // lunghezza della spina più lunga, rispetto a OCCHIO_RAGGIO_PX
+const float OCCHIO_SPINE_DISORDINE_GRADI = 10;  // di quanto ogni spina è storta rispetto a un giro regolare, in gradi (0 = tutte alla stessa distanza)
+const float OCCHIO_SPINE_PUNTINO_PX = 1;        // raggio dei puntini alla base delle spine, in px (si assottigliano verso la punta)
+const float OCCHIO_RAGGI_PUNTINO_PX = 2;        // raggio dei puntini alla base dei raggi lunghi, in px (si assottigliano verso la punta)
+const float OCCHIO_PASSO_PUNTINI_PX = 3;        // distanza fra i puntini di raggi, spine e labirinto, in px (più basso = linee più piene ma più lente da disegnare)
+const int   OCCHIO_SEME = 7;                    // cambia il disegno del labirinto e delle spine (stesso numero = stessa forma)
+const int   OCCHIO_RAGGI_NUMERO = 17;           // quante righe ha la tabella qui sotto
+// Raggi lunghi dell'occhio, presi dall'immagine: { angolo in gradi (0 = destra, 90 = su), lunghezza rispetto a OCCHIO_RAGGIO_PX }
+const float OCCHIO_RAGGI[OCCHIO_RAGGI_NUMERO][2] = {
+  {  47, 1.00 }, {  91, 0.69 }, { 136, 0.63 }, { 181, 0.83 }, { 223, 0.78 }, { 270, 0.58 }, { 295, 0.84 }, { 334, 0.80 }, {   1, 1.00 },   // i più lunghi
+  {  64, 0.55 }, { 107, 0.47 }, { 122, 0.42 }, { 172, 0.40 }, { 217, 0.40 }, { 255, 0.42 }, { 284, 0.43 }, { 320, 0.57 } };               // quelli medi
