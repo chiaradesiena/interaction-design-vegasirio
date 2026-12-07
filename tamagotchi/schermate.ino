@@ -44,6 +44,7 @@ void schermataUnisono(M5Canvas& c) {
   c.fillScreen(NERO);
   disegnaCielo(c, orientamento, orientamentoPrecedente);
   if (unisonoInvitata) { disegnaStella(c, LARGHEZZA / 2, ALTEZZA / 2, aspetto); return; }   // da esplosa: solo la propria stella che rinasce (logica_esplosione.ino)
+  disegnaOndeGruppo(c);                              // Unisono di gruppo: le onde di chi suona, sotto le stelle (disegno_onde_gruppo.ino)
   disegnaGalassia(c);
 }
 

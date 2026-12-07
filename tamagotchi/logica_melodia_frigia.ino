@@ -3,7 +3,7 @@
 //  passa da una board all'altra: ogni nota va a una board estratta a sorte (la stessa estrazione su tutte). Ogni board
 //  sa da sola, dall'orologio comune (passoGruppo), quale nota è adesso e di chi è: suona solo le sue e illumina chi suona.
 //  Le note delle board TestSincronia le suona la stella che tiene l'orologio.
-//  Legge passoGruppo(), idsNelGruppo(); usa suonaOndaSuCanale(); scrive luceMia e la luce delle stelle della galassia.
+//  Legge passoGruppo(), idsNelGruppo(); usa suonaOndaSuCanale(); fa pulsare la stella che suona (logica_onde_gruppo.ino).
 // =====================================================================
 
 long melodiaUltimoPasso = 0;          // l'ultimo passo già controllato, per non suonare due volte la stessa nota
@@ -45,7 +45,7 @@ void aggiornaMelodiaFrigia() {
   uint8_t chi = ids[turnoEstratto(numeroNota, quante)];
   if (chi == mioIdGruppo() || suonoPerLaBoardTest(chi))
     suonaOndaSuCanale(frequenzaFrigia(grado), MELODIA_NOTA_MS, ORCHESTRA_CANALE_MIO, TRIOON_ONDA, sizeof(TRIOON_ONDA));
-  if (chi == mioIdGruppo()) luceMia = 1;
+  if (chi == mioIdGruppo()) pulsaMiaGruppo();    // la propria stella pulsa e lancia l'onda (logica_onde_gruppo.ino)
   else illuminaStellaGruppo(chi);
 }
 

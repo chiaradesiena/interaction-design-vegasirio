@@ -81,6 +81,22 @@ const float GRUPPO_ORBITA_VELOCITA_MIN_GRADI_S = 8;  // velocità dell'orbita pi
 const float GRUPPO_ORBITA_VELOCITA_MAX_GRADI_S = 25; // velocità dell'orbita più vicina, in gradi al secondo
 const float GRUPPO_ORBITA_VERSO = 1;             // 1 = girano in senso antiorario, -1 = orario
 
+// Unisono di gruppo — quando una stella suona (logica_onde_gruppo.ino): pulsa una volta, come una molla, e lancia
+// un'onda: un cerchio di puntini nel suo colore che si allarga e svanisce; le stelle che l'onda tocca si illuminano appena.
+// Vale anche per la propria stella al centro; nel gruppo le stelle non si ingrandiscono più né diventano bianche.
+const float GRUPPO_PULSA_FORZA = 0.5;            // quanto si gonfia la stella che suona (0.5 = circa 30% più grande; 0 = non pulsa)
+const float GRUPPO_PULSA_FREQUENZA = 3;          // rapidità del battito, in oscillazioni al secondo (più alto = battito più rapido e secco)
+const float GRUPPO_PULSA_SMORZAMENTO = 0.35;     // come si ferma (1 = senza rimbalzo, più basso = si gonfia e sgonfia più volte)
+const float GRUPPO_ONDA_VELOCITA_PX_S = 120;     // quanto in fretta si allarga l'onda, in px al secondo
+const float GRUPPO_ONDA_DURATA_S = 1.5;          // dopo quanti secondi l'onda è svanita del tutto (con la velocità decide fin dove arriva: 120 x 1.5 = 180 px)
+const float GRUPPO_ONDA_LUCE = 0.8;              // luce dei puntini quando l'onda parte (0 = invisibile, 1 = colore pieno); poi si spegne piano
+const float GRUPPO_ONDA_PASSO_PX = 8;            // px fra un puntino e l'altro dell'onda (più basso = cerchio più pieno, ma più lento da disegnare)
+const int   GRUPPO_ONDA_PUNTINO_PX = 1;          // raggio di ogni puntino dell'onda, in px (0 = un pixel, 1 = largo 3 px)
+const float GRUPPO_TOCCO_LUCE = 0.35;            // quanto diventa chiara una stella quando l'onda la tocca (0 = niente, 1 = bianca)
+const float GRUPPO_TOCCO_SPEGNIMENTO_S = 0.5;    // secondi in cui la stella toccata torna normale
+const int   GRUPPO_ONDA_MAX = 8;                 // non va tarato: quante onde possono esserci insieme (se sono troppe, la più vecchia sparisce)
+const int   GRUPPO_ONDA_PUNTINI_MAX = 140;       // non va tarato: puntini al massimo per ogni onda
+
 // Unisono di gruppo — radio (radio_gruppo.ino): l'orologio comune di riferimenti/TestSincronia
 const int   GRUPPO_MINIMO = 3;                   // quante board servono (compresa chi invita, contando anche quelle con TestSincronia) perché il gruppo parta
 const float GRUPPO_ATTESA_MAX_S = 30;            // secondi di raccolta: se intanto non si arriva a GRUPPO_MINIMO, l'invito scade
