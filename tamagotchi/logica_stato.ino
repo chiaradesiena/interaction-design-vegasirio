@@ -71,6 +71,8 @@ void aggiornaStato() {
   aggiornaRichiesta(ora, dt);                        // la stella chiede di giocare (logica_gioco.ino)
   aggiornaVega(ora, dt);                             // stato proprio di Vega: giro come una trottola e scivolata (logica_vega.ino)
   aggiornaSirio(ora, dt);                            // stato proprio di Sirio: le sue animazioni (logica_sirio.ino)
+  aggiornaOcchioUniverso(ora, dt);                   // easter egg: la stella diventa l'occhio dell'universo (logica_occhio_universo.ino)
+  aggiornaSonde(ora, dt);                            // easter egg: costellazione completa, Vega lancia sonde (logica_sonde.ino)
   aggiornaAttivita(dt);
   aggiornaMovimento(ora);
   aggiornaScossa(dt);                                // risposta visiva allo scuotimento (logica_scossa.ino)
@@ -87,6 +89,7 @@ void aggiornaStato() {
   applicaZoomCostellazione();                       // anche la stella principale rimpicciolisce con la scena
   applicaScossa();                                   // scossa: la stella si sposta col rimbalzo (logica_scossa.ino)
   applicaGioco();                                    // richiesta di gioco: la stella si avvicina (logica_gioco.ino)
+  applicaOcchioUniverso();                           // occhio dell'universo: blu-viola, ferma al centro (logica_occhio_universo.ino)
   applicaMalata();                                   // da malata la stella diventa nera (logica_malata.ino)
   applicaEsplosione();                               // durante l'esplosione ogni raggio lampeggia per conto suo (logica_esplosione.ino)
   aggiornaSciaVega(ora, dt);                         // dopo tutto il resto: la scia nasce dove la stella è davvero (logica_vega.ino)

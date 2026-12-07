@@ -14,6 +14,7 @@ const TipoFesta    FESTA_TIPO    = FESTA_SALTI_BORDO;   // energia al 100%: salt
 const TipoScossa   SCOSSA_TIPO   = SCOSSA_PARABOLE;     // mentre si scuote: parabole ampie e lente seguendo l'inclinazione (SCOSSA_RIMBALZA = come Vega, SCOSSA_NESSUNA = niente)
 const TipoStatoProprio STATO_PROPRIO_TIPO = PROPRIO_SIRIO;   // salute alta: ogni tanto, da solo, fa una sua animazione (PROPRIO_VEGA = come Vega, PROPRIO_NESSUNO = niente)
 const TipoMusica   MUSICA_TIPO   = MUSICA_TRIOON;       // Unisono: suona la parte di Sirio di Trioon I (MUSICA_RITMO = il vecchio ritmo qui sotto)
+const bool SONDE_ATTIVE = false;                        // easter egg di Vega: sonde e occhio dell'universo (true = anche Sirio)
 
 // Cielo
 const float MOTION_BLUR                = 0.5;   // lunghezza della scia (0 = niente scia, 2 = scia doppia)

@@ -15,7 +15,9 @@ void schermataHome(M5Canvas& c) {
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), true);    // il puntino di Sirio quando è dietro: la stella lo copre (disegno_compagna_sirio.ino)
   disegnaSfumaturaIrradiare(c, aspetto);             // IRRADIARE: luce dal basso nel colore dello stato (disegno_sfumatura_irradiare.ino)
   disegnaRaggiIrradiare(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);   // IRRADIARE: raggi dietro la stella (disegno_raggi_irradiare.ino)
-  disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
+  disegnaSonda(c);                                   // la sonda di Vega in volo, esce da sotto la stella (disegno_sonde.ino)
+  if (occhioForma > 0) disegnaStellaOcchio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);   // la stella che muta nell'occhio dell'universo (disegno_occhio_universo.ino)
+  else disegnaStella(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);
   disegnaInvitoGioco(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), aspetto);   // richiesta di gioco: i cerchi che invitano a toccare (disegno_invito_gioco.ino)
   disegnaVegaDisco(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // "disco di polvere": metà bassa dell'anello, davanti a Vega (disegno_vega_disco.ino)
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // il puntino di Sirio quando è davanti

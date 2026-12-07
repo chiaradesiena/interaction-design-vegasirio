@@ -308,3 +308,10 @@ float percorsoScia[PERCORSO_MAX_PUNTI];           // luce della scia del tratto 
 bool percorsoDito = false;                        // il dito è sullo schermo
 int percorsoDitoX = 0, percorsoDitoY = 0;
 uint16_t percorsoColore = 0;                      // colore della stella
+// Easter egg: sonde (logica_sonde.ino -> disegno_sonde.ino) e occhio dell'universo (logica_occhio_universo.ino -> disegno_occhio_universo.ino)
+bool sondaAttiva = false;                         // c'è una sonda in volo
+float sondaX = 0, sondaY = 0;                     // dove è la sonda, in px sullo schermo
+float sondaDX = 0, sondaDY = 0;                   // direzione del volo (lunga 1)
+bool occhioAttivo = false;                        // è in corso l'animazione dell'occhio dell'universo
+float occhioForma = 0;                            // quanto la stella è diventata occhio (0 = stella normale, 1 = occhio intero)
+float occhioRotazione = 0;                        // quanto ha girato l'occhio, in gradi

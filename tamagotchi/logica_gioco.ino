@@ -18,7 +18,7 @@ void programmaRichiesta(uint32_t ora) {
 bool giocoPossibile() {
   return schermataCorrente != UNISONO && schermataCorrente != UNISONO_GRUPPO && unisonoFase == UNISONO_NO
          && gruppoFase == GRUPPO_LIBERO && !invitoGruppoInArrivo()
-         && !festaAttiva && !vegaAttiva && !sirioOccupato() && !malataVisibile() && !esplosioneInCorso();
+         && !festaAttiva && !vegaAttiva && !occhioAttivo && !sirioOccupato() && !malataVisibile() && !esplosioneInCorso();
 }
 
 void fineRichiesta(uint32_t ora) {
