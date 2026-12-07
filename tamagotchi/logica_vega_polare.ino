@@ -20,13 +20,12 @@ float polareVelocita = 0;            // velocità di rotazione adesso, in radian
 float polareCentro = 0;              // quanto Vega è al centro (0 = dove la porta il suo movimento, 1 = ferma al centro)
 float polareNascita[VEGA_POLARE_MAX];   // quando compare ogni stellina, come frazione della parte 0 (0 = subito)
 float polareLucePropria[VEGA_POLARE_MAX];  // luce di ogni stellina quando è accesa del tutto (fra minima e massima)
-Bisogni vegaBisogni;                 // i bisogni com'erano all'inizio dell'animazione
 float polareStradaArco = 0;          // quanto ha girato il cielo dall'ultima volta che gli archi si sono spezzati, in radianti
 uint32_t polareUltimaSpintaMs = 0;   // quando la scossa ha dato l'ultima spinta alle stelline
 
-// Le altre parti del programma chiedono qui se Vega è nel mezzo di "stella polare" (Unisono aspetta la fine)
+// Le altre parti del programma chiedono qui se Vega è nel mezzo di "stella polare" o "disco di polvere" (Unisono aspetta la fine)
 bool vegaOccupato() {
-  return vegaAttiva && vegaQuale == VEGA_POLARE;
+  return vegaAttiva && (vegaQuale == VEGA_POLARE || vegaQuale == VEGA_DISCO);
 }
 
 // Durata di tutta l'animazione, in secondi (somma delle parti)

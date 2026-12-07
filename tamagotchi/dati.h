@@ -246,6 +246,7 @@ float sciaVel[VEGA_SCIA_MAX];             // velocità orizzontale di ogni punti
 uint32_t sciaNatoMs[VEGA_SCIA_MAX];       // quando è nato ogni puntino
 bool sciaViva[VEGA_SCIA_MAX];             // il puntino c'è ancora
 AnimazioneVega vegaQuale = VEGA_TROTTOLA; // quale animazione è in corso (la sceglie logica_vega.ino)
+Bisogni vegaBisogni;                      // i bisogni com'erano all'inizio di "stella polare" o "disco di polvere" (li tiene fermi bloccaBisogniVega)
 // Stato proprio di Vega: "Vega, futura stella polare" (lo scrive logica_vega_polare.ino, lo disegna disegno_vega_polare.ino)
 int   polareNumero = 0;                   // quante stelline ci sono adesso (0 = animazione spenta)
 float polareRaggio[VEGA_POLARE_MAX];      // distanza di ogni stellina da Vega, in px (raggio del suo cerchio)
