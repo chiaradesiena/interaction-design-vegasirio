@@ -196,6 +196,11 @@ float luceVisibile = 0;                   // 0 = braccio di luce spento, 1 = acc
 // Quello che si disegna (lo calcola la logica, lo usa il disegno)
 AspettoStella aspettoUnisono;             // la stella di questo dispositivo, al centro
 int unisonoCentroX = 0, unisonoCentroY = 0;   // dove sta, in px
+// Unisono di gruppo: le onde lanciate dalle stelle che suonano (le scrive logica_onde_gruppo.ino, le disegna disegno_onde_gruppo.ino)
+float ondaX[GRUPPO_ONDA_MAX], ondaY[GRUPPO_ONDA_MAX];   // centro di ogni onda: dove stava la stella quando ha suonato, in px
+float ondaRaggio[GRUPPO_ONDA_MAX];        // quanto si è allargata ogni onda, in px
+float ondaLuce[GRUPPO_ONDA_MAX];          // quanto è accesa ogni onda (0 = spenta o finita)
+uint16_t ondaColore[GRUPPO_ONDA_MAX];     // colore della stella che l'ha lanciata
 AspettoStella aspettiGalassia[UNISONO_MAX_STELLE];   // le altre stelle
 int galassiaX[UNISONO_MAX_STELLE], galassiaY[UNISONO_MAX_STELLE];   // dove stanno, in px
 

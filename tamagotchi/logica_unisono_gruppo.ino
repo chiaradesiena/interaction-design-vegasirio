@@ -17,6 +17,7 @@ void controllaInizioUnisonoGruppo(uint32_t ora) {
   unisonoInizioMs = ora;                         // calcolaGalassia lo usa come inizio del rimpicciolimento (unisonoFase resta UNISONO_NO)
   luceMia = 0;
   luceVisibile = 0;                              // il braccio di luce dell'Unisono a due qui non c'è
+  iniziaOndeGruppo();                            // niente onde, nessuna stella gonfia (logica_onde_gruppo.ino)
   iniziaMelodiaFrigia();
   iniziaGlitchGruppo();                          // sottofondo di click e impulsi (logica_glitch_gruppo.ino)
   Serial.println("gruppo: galassia");
@@ -40,10 +41,14 @@ void aggiungiStelleGruppo(uint32_t ora) {
   }
 }
 
-// Accende la stella della galassia con questo id (quando suona la sua nota)
+// La stella della galassia con questo id suona la sua nota: pulsa e lancia l'onda (logica_onde_gruppo.ino);
+// i puntini TestSincronia si accendono anche, come prima
 void illuminaStellaGruppo(uint8_t id) {
   for (int i = 0; i < numeroGalassia; i++)
-    if (gruppoIdGalassia[i] == id) illuminaStellaGalassia(i);
+    if (gruppoIdGalassia[i] == id) {
+      if (galassia[i].puntino) illuminaStellaGalassia(i);
+      pulsaStellaGruppo(i);
+    }
 }
 
 // Le stelle illuminate tornano piano normali
@@ -87,5 +92,6 @@ void aggiornaUnisonoGruppo(uint32_t ora, float dt) {
   aggiornaGlitchGruppo();
   calcolaGalassia(ora, dt);
   applicaOrbiteGruppo(ora, dt);                  // niente bracci: le stelle girano su orbite lente (logica_orbite_gruppo.ino)
+  applicaOndeGruppo(ora, dt);                    // chi suona pulsa e lancia un'onda (logica_onde_gruppo.ino)
   suonoInCorso = true;                          // il microfono resta spento per tutta la musica
 }
