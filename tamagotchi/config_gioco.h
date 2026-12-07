@@ -12,9 +12,16 @@ const float RICHIESTA_NUCLEO_PX = 160;        // larghezza del cerchio centrale 
 const float RICHIESTA_AVVICINA = 1.5;         // quanto in fretta si avvicina e si allontana (più alto = più rapida)
 const float RICHIESTA_RESPIRO = 0.04;         // quanto "respira" mentre aspetta (0 = ferma, 0.04 = 4%)
 
+// Invito a toccare: cerchi di puntini bianchi nel cerchio centrale mentre chiede di giocare (disegno_invito_gioco.ino)
+const int   RICHIESTA_ANELLI_NUMERO = 3;           // quanti cerchi uno dentro l'altro
+const float RICHIESTA_ANELLI_ESTERNO = 0.85;       // grandezza del cerchio piu grande rispetto al cerchio centrale (0-1)
+const float RICHIESTA_ANELLI_PERIODO_S = 1.6;      // secondi per un giro di luce dall'esterno al centro (piu basso = piu insistente)
+const float RICHIESTA_ANELLI_MOVIMENTO_PX = 9;     // di quanto ogni cerchio si stringe verso il centro e torna, in px (0 = fermi)
+const float RICHIESTA_ANELLI_LUCE_MIN = 0.15;      // quanto restano bianchi quando non tocca a loro (0 = quasi spariscono, 1 = sempre bianchi)
+const int   RICHIESTA_ANELLI_PASSO_PX = 7;         // distanza fra un puntino e l'altro sul cerchio, in px (piu basso = cerchio piu pieno)
+const int   RICHIESTA_ANELLI_PUNTINO_PX = 2;       // raggio di ogni puntino, in px
+
 // Gioco
-const uint16_t GIOCO_DOPPIO_TOCCO_MS = 500;   // due tocchi entro questo tempo = uscire dal gioco
-const int GIOCO_DOPPIO_TOCCO_PX = 40;          // i due tocchi devono essere vicini fra loro, in px (nel percorso si toccano punti diversi)
 const float GIOCO_PREMIO_SOCIALITA = 20;       // punti di socialita guadagnati vincendo un gioco (0-100; 0 = nessun premio)
 const float GIOCO_INATTIVITA_S = 30;          // senza tocchi per tanti secondi il gioco si chiude
 
