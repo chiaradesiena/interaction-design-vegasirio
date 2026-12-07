@@ -3,7 +3,7 @@
 //  Gli archi sono linee morbide e continue (non a puntini) che seguono il cerchio di ogni stellina e sfumano
 //  verso la coda. Si disegna sopra il cielo e sotto Vega.
 //  Legge polareNumero, polareRaggio, polareAngoloIniziale, polareAngolo, polareArco,
-//  polareGrandezza, polareLuce e coloreFondo.
+//  polareGrandezza, polareLuce, polareSpostX/Y, polareDisordine e coloreFondo.
 // =====================================================================
 
 // Punto del cerchio di raggio r all'angolo a, intorno a (cx, cy). L'angolo cresce in senso antiorario se VEGA_POLARE_VERSO = 1
@@ -19,7 +19,7 @@ void disegnaArcoPolare(M5Canvas& c, int cx, int cy, int i) {
   float testa = polareAngoloIniziale[i] + polareAngolo;
   int pezzi = (int)(r * polareArco / VEGA_POLARE_ARCO_PEZZO_PX) + 1;   // archi lunghi = più pezzi, così restano curvi
   if (pezzi > VEGA_POLARE_ARCO_PEZZI_MAX) pezzi = VEGA_POLARE_ARCO_PEZZI_MAX;
-  float luceTesta = polareLuce[i] * VEGA_POLARE_ARCO_LUCE;   // l'arco si accende e si spegne con la sua stellina
+  float luceTesta = polareLuce[i] * VEGA_POLARE_ARCO_LUCE * (1 - polareDisordine);   // si accende e si spegne con la sua stellina; con la scossa si spegne
   int x0, y0;
   puntoPolare(cx, cy, r, testa, x0, y0);
   for (int p = 1; p <= pezzi; p++) {
@@ -40,6 +40,8 @@ void disegnaVegaPolare(M5Canvas& c, int cx, int cy) {
     if (polareLuce[i] <= 0) continue;
     int x, y;
     puntoPolare(cx, cy, polareRaggio[i], polareAngoloIniziale[i] + polareAngolo, x, y);
+    x += (int)polareSpostX[i].valore;              // scossa: la stellina è spinta fuori dalla sua orbita
+    y += (int)polareSpostY[i].valore;
     c.fillCircle(x, y, (int)(polareGrandezza[i] + 0.5f), mescolaColori(coloreFondo, BIANCO, polareLuce[i]));
   }
 }

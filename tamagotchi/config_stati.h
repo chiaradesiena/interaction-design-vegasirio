@@ -72,6 +72,7 @@ const float VEGA_PROBABILITA_POLARE = 0.5;      // probabilità che tocchi "futu
 const int   VEGA_POLARE_PARTI = 4;              // non va tarato: quante parti ha l'animazione
 const float VEGA_POLARE_DURATE_S[VEGA_POLARE_PARTI] =   // durata di ogni parte, in secondi (somma = durata dell'animazione, ora 8 s)
   { 1.5, 3.5, 1.5, 1.5 };
+const float VEGA_POLARE_SVANISCE_S = 0.5;       // secondi in cui stelline e archi svaniscono all'inizio della sparizione (più basso = spariscono più in fretta; al massimo la durata della parte 3, in cui Vega torna dov'era)
 const float VEGA_POLARE_AVVIO_S = 1.0;          // secondi in cui la rotazione prende velocità all'inizio della parte 1 (più alto = parte più piano)
 const float VEGA_POLARE_COMPARSA_STELLINA = 0.4;   // quanto ci mette ogni stellina ad accendersi, come parte della comparsa (0.4 = 40%; le stelline partono in momenti diversi)
 const int   VEGA_POLARE_MAX = 40;               // non va tarato: quante stelline possono esserci al massimo
@@ -88,6 +89,13 @@ const float VEGA_POLARE_ARCO_GRADI = 100;       // lunghezza massima degli archi
 const float VEGA_POLARE_ARCO_LUCE = 0.7;        // luce dell'arco vicino alla stellina, rispetto alla stellina (più basso = archi più tenui)
 const float VEGA_POLARE_ARCO_SFUMATURA = 1.5;   // come sfuma verso la coda (1 = in modo uniforme; più alto = la luce resta vicino alla stellina)
 const float VEGA_POLARE_ARCO_SPESSORE_PX = 1.5; // spessore degli archi, in px (più alto = archi più grossi)
+// Scossa durante "futura stella polare": le stelline si sparpagliano, gli archi si spezzano, poi tutto torna in ordine
+const uint32_t VEGA_POLARE_SCOSSA_OGNI_MS = 120;     // finché si scuote, ogni tanti ms le stelline ricevono una spinta (più basso = più agitate)
+const float VEGA_POLARE_SPARPAGLIA_FORZA_PX_S = 250; // forza di ogni spinta, in px al secondo (più alto = si sparpagliano più lontano)
+const float VEGA_POLARE_SPARPAGLIA_DURATA_S = 1.2;   // circa quanti secondi ci mettono a tornare sulla loro orbita (più alto = ritorno più lento e morbido)
+const float VEGA_POLARE_SPARPAGLIA_SMORZAMENTO = 0.7;  // come arrivano sull'orbita (1 = senza rimbalzo, più basso = oscillano un po' prima di fermarsi)
+const float VEGA_POLARE_SPARPAGLIA_FERMO_PX = 6;     // la rotazione riprende del tutto quando le stelline sono, in media, a meno di tanti px dalla loro orbita
+const float VEGA_POLARE_DISORDINE_S = 0.15;          // non va tarato: secondi in cui archi e rotazione reagiscono alla scossa
 const float VEGA_POLARE_ARCO_PEZZO_PX = 10;     // non va tarato: lunghezza di ogni pezzetto di linea dell'arco, in px (più basso = più curvo ma più lento)
 const int   VEGA_POLARE_ARCO_PEZZI_MAX = 20;    // non va tarato: pezzetti al massimo per ogni arco
 const float VEGA_LARGHEZZA_MIN = 0.06;        // non va tarato: vista di taglio la stella resta una linea sottile invece di sparire

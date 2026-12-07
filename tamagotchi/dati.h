@@ -254,6 +254,8 @@ float polareGrandezza[VEGA_POLARE_MAX];   // raggio di ogni stellina, in px
 float polareLuce[VEGA_POLARE_MAX];        // quanto è accesa adesso ogni stellina (0 = non si vede, 1 = bianca piena)
 float polareAngolo = 0;                   // quanto ha girato il cielo dall'inizio, in radianti
 float polareArco = 0;                     // lunghezza degli archi di luce, in radianti
+Molla polareSpostX[VEGA_POLARE_MAX], polareSpostY[VEGA_POLARE_MAX];   // scossa: quanto ogni stellina è spinta fuori dalla sua orbita, in px
+float polareDisordine = 0;                // scossa: quanto sono sparpagliate (0 = in ordine, 1 = del tutto: rotazione ferma, archi spenti)
 uint16_t sciaColore[VEGA_SCIA_MAX];       // colore della stella quando è nato
 int sciaProssimo = 0;                     // quale posto usare per il prossimo puntino
 
