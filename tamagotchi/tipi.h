@@ -144,7 +144,7 @@ enum FaseEsplosione { ESPLOSIONE_NO,            // vita normale (o il minuto di 
                       ESPLOSIONE_SPARITA,       // la stella non c'è più: resta solo lo sfondo, aspetta l'invito di Unisono
                       ESPLOSIONE_RINASCITA };   // dopo Unisono: prima il nucleo, poi i raggi
 
-enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO };
+enum Schermata { HOME, ANIMAZIONE_COSTELLAZIONE, MENU, UNISONO, MENU_SINISTRA, UNISONO_GRUPPO, GIOCO };
 enum ZonaLuce { LUCE_OMBRA, LUCE_PENOMBRA, LUCE_NATURALE, LUCE_PIENA };   // quanta luce sente il sensore, dalla meno alla più forte (logica_umore.ino)
 enum ModalitaOrario { ORARIO_AUTOMATICO, ORARIO_GIORNO, ORARIO_NOTTE };   // giorno e notte: dall'orologio / sempre giorno / sempre notte (per le prove, dal menu)
 enum TastoMenu { TASTO_NESSUNO, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU, TASTO_STELLE_MENO, TASTO_STELLE_PIU };   // i tasti del menu delle impostazioni
@@ -158,6 +158,10 @@ enum TipoScossa   { SCOSSA_NESSUNA, SCOSSA_RIMBALZA, SCOSSA_PARABOLE };   // men
 enum TipoStatoProprio { PROPRIO_NESSUNO, PROPRIO_VEGA, PROPRIO_SIRIO };   // salute alta: nessuna animazione propria / gira come una trottola e scivola via (Vega) / si guarda intorno (Sirio)
 enum AnimazioneSirio { SIRIO_GUARDA, SIRIO_ILLUMINA, SIRIO_COMPAGNA };   // stato proprio di Sirio: "si guarda intorno" / "illumina lo schermo" (logica_sirio.ino) / "Sirio e la sua compagna" (logica_sirio_compagna.ino)
 enum AnimazioneVega { VEGA_TROTTOLA, VEGA_POLARE, VEGA_DISCO };   // stato proprio di Vega: gira come una trottola con la scia (logica_vega.ino) / "futura stella polare" (logica_vega_polare.ino) / "il disco di polvere" (logica_vega_disco.ino)
+enum FaseGioco { GIOCO_NO, GIOCO_RICHIESTA, GIOCO_IN_CORSO };   // niente / la stella chiede di giocare / si gioca (logica_gioco.ino)
+enum TipoGioco { GIOCO_NASCONDINO, GIOCO_PERCORSO };   // il gioco di Sirio (cercarla nel cielo) / di Vega (rifare il percorso)
+enum FaseNascondino { NASCONDINO_SCIVOLA, NASCONDINO_CERCA, NASCONDINO_TROVATA };
+enum FasePercorso { PERCORSO_PREPARA, PERCORSO_MOSTRA, PERCORSO_TOCCA, PERCORSO_ERRORE, PERCORSO_BRAVO, PERCORSO_FINE };
 enum TipoMusica   { MUSICA_RITMO, MUSICA_TRIOON };           // Unisono: il vecchio ritmo di 0 e 1 / Trioon I (vega_song.h e sirio_song.h)
 
 // Come si disegna la stella: a puntini (quella di sempre), a puntini fitti (più puntini, più piccoli) o a raggi di puntini. Ora la stella è sempre a raggi (stileStella in dati.h).

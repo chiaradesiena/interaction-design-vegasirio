@@ -60,7 +60,7 @@ void aggiornaCostellazione(uint32_t ora, float dt) {
   else costellazioneTenutaS = 0;
   bool completa = costellazioneStelle >= COSTELLAZIONE_NUMERO_STELLE;
   bool pausaFinita = secondiDallUltimaStella(ora) >= COSTELLAZIONE_PAUSA_S;
-  if (!completa && pausaFinita && !festaAttiva && !malataVisibile() && !sirioOccupato() && costellazioneTenutaS >= COSTELLAZIONE_TENUTA_S) {   // mentre guarisce niente stella nuova (logica_malata.ino)
+  if (!completa && pausaFinita && !festaAttiva && !malataVisibile() && !sirioOccupato() && giocoFase == GIOCO_NO && costellazioneTenutaS >= COSTELLAZIONE_TENUTA_S) {   // mentre guarisce niente stella nuova (logica_malata.ino)
     aggiungiStellaCostellazione(ora);
     costellazioneTenutaS = 0;
     iniziaAnimazioneCostellazione(ora);
@@ -81,7 +81,7 @@ void aggiornaCerchioCostellazione(uint32_t ora, float dt) {
   costellazioneAngolo = fmodf(costellazioneAngolo + 2 * PI * dt / COSTELLAZIONE_GIRO_S, 2 * PI);
   if (schermataCorrente != ANIMAZIONE_COSTELLAZIONE) costellazioneStelleMostrate = costellazioneStelle;   // appena partita l'animazione la stella nuova non si vede ancora
   else costellazioneStelleMostrate = costellazioneStelle - 1;
-  float bersaglio = (festaAttiva || vegaAttiva || sirioOccupato() || esplosioneInCorso()) ? 0.0f : 1.0f;   // nascoste anche durante lo stato proprio di Vega e Sirio e quando la stella esplode
+  float bersaglio = (festaAttiva || vegaAttiva || sirioOccupato() || esplosioneInCorso() || giocoFase != GIOCO_NO) ? 0.0f : 1.0f;   // nascoste anche durante lo stato proprio di Vega e Sirio e quando la stella esplode
   float k = COSTELLAZIONE_VELOCITA_SPARIZIONE * dt;
   if (k > 1.0f) k = 1.0f;
   costellazioneVisibile += (bersaglio - costellazioneVisibile) * k;

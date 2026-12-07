@@ -289,3 +289,17 @@ int sciaScossaTesta = 0, sciaScossaNumero = 0;   // dove è la posizione più re
 float sciaScossaQuanto = 0;                      // lunghezza della scia (0 = niente, 1 = piena)
 float sciaScossaRaggio = 0;                      // raggio della stella, in px
 uint16_t sciaScossaColore = 0;                   // colore della stella
+
+// Gioco (logica_gioco.ino)
+int giocoAloneX = 0, giocoAloneY = 0;             // dove disegnare l'alone durante il gioco, in px
+FaseGioco giocoFase = GIOCO_NO;                   // a che punto è il gioco
+float giocoVicino = 0;                            // quanto la stella si è avvicinata per chiedere di giocare (0-1)
+
+// Percorso di Vega (logica_percorso.ino -> disegno_percorso.ino)
+int percorsoNumero = 0;                           // quanti punti ci sono (0 = nessuno)
+int percorsoX[PERCORSO_MAX_PUNTI], percorsoY[PERCORSO_MAX_PUNTI];   // dove sono, nell'ordine da rifare
+int percorsoFatti = 0;                            // quanti punti sono stati rifatti giusti
+float percorsoScia[PERCORSO_MAX_PUNTI];           // luce della scia del tratto che arriva a ogni punto (0-1)
+bool percorsoDito = false;                        // il dito è sullo schermo
+int percorsoDitoX = 0, percorsoDitoY = 0;
+uint16_t percorsoColore = 0;                      // colore della stella

@@ -48,7 +48,7 @@ void programmaProssimaSirio(uint32_t ora) {
 // L'animazione non parte mentre succede già qualcos'altro: festa, stella ferma per poca energia, carezza, scossa,
 // voce, malattia, menu aperto, o la stella non è ancora tornata alla sua grandezza normale. Una volta partita, va fino in fondo.
 bool sirioLibera() {
-  return !festaAttiva && !staticaEnergia && !carezzando && !scossaRecente && !voceAttiva && !malataVisibile()
+  return giocoFase == GIOCO_NO && !festaAttiva && !staticaEnergia && !carezzando && !scossaRecente && !voceAttiva && !malataVisibile()
          && !menuAperto && schermataCorrente == HOME
          && fabsf(scalaCarezza.valore - 1) < SIRIO_PARTENZA_TOLLERANZA && ascolto < SIRIO_PARTENZA_TOLLERANZA;
 }

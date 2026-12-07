@@ -23,6 +23,15 @@ void schermataHome(M5Canvas& c) {
   disegnaInvitoGruppo(c);                            // "Accettare l'invito?" sotto la stella, se arriva un invito (disegno_invito_gruppo.ino)
 }
 
+// Gioco: il cielo, l'alone del nascondino e la stella (la logica è in logica_gioco.ino)
+void schermataGioco(M5Canvas& c) {
+  c.fillScreen(NERO);
+  disegnaCielo(c, orientamento, orientamentoPrecedente);
+  disegnaAloneSirio(c, giocoAloneX, giocoAloneY);
+  if (GIOCO_TIPO == GIOCO_PERCORSO) disegnaPercorso(c);   // i punti del gioco di Vega (disegno_percorso.ino)
+  disegnaStella(c, LARGHEZZA / 2 + (int)aspetto.spostamentoX, ALTEZZA / 2 + (int)aspetto.spostamentoY, aspetto);
+}
+
 // Menu delle impostazioni: mentre entra o esce si vede ancora la stella dietro, poi solo il pannello
 void schermataMenu(M5Canvas& c) {
   int x0 = (int)((1.0f - menuApertura.valore) * LARGHEZZA);

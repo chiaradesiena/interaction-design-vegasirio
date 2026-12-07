@@ -10,6 +10,7 @@
 #include "config_stella.h"
 #include "config_bisogni.h"
 #include "config_stati.h"
+#include "config_gioco.h"
 #include "config_suoni.h"
 #include "config_menu.h"
 #include "config_costellazione.h"
