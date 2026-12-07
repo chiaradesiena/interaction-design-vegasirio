@@ -51,6 +51,8 @@ void iniziaVega(uint32_t ora) {
   vegaInizioMs = ora;
   vegaStrada = 0;
   vegaQuale = casuale01() < VEGA_PROBABILITA_POLARE ? VEGA_POLARE : VEGA_TROTTOLA;   // seconda animazione: logica_vega_polare.ino
+  if (casuale01() < VEGA_PROBABILITA_DISCO) vegaQuale = VEGA_DISCO;   // terza animazione: logica_vega_disco.ino
+  if (vegaQuale == VEGA_DISCO) { iniziaDiscoVega(); Serial.println("vega: inizio, disco di polvere"); return; }
   if (vegaQuale == VEGA_POLARE) { iniziaPolareVega(); Serial.println("vega: inizio, futura stella polare"); return; }
   Serial.println("vega: inizio");
 }
@@ -89,6 +91,7 @@ void aggiornaVega(uint32_t ora, float dt) {
   statoProprio = proprio;
   if (!vegaAttiva && statoProprio && (int32_t)(ora - prossimaVegaMs) >= 0 && vegaLibera()) iniziaVega(ora);
   if (vegaAttiva && vegaQuale == VEGA_POLARE) aggiornaPolareVega(ora, dt);   // logica_vega_polare.ino
+  else if (vegaAttiva && vegaQuale == VEGA_DISCO) aggiornaDiscoVega(ora, dt);   // logica_vega_disco.ino
   else if (vegaAttiva) calcolaFaseVega(ora, dt);
 }
 
@@ -96,6 +99,7 @@ void aggiornaVega(uint32_t ora, float dt) {
 void applicaVega() {
   if (!vegaAttiva) return;
   if (vegaQuale == VEGA_POLARE) { applicaPolareVega(); return; }   // Vega ferma al centro (logica_vega_polare.ino)
+  if (vegaQuale == VEGA_DISCO) { applicaDiscoVega(); return; }     // Vega ferma al centro (logica_vega_disco.ino)
   aspetto.giroVerticale = vegaGiro;
   aspetto.spostamentoX += vegaX;
 }

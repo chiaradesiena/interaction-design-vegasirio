@@ -99,6 +99,13 @@ const float VEGA_POLARE_DISORDINE_S = 0.15;          // non va tarato: secondi i
 const float VEGA_POLARE_ARCO_PEZZO_PX = 10;     // non va tarato: lunghezza di ogni pezzetto di linea dell'arco, in px (più basso = più curvo ma più lento)
 const int   VEGA_POLARE_ARCO_PEZZI_MAX = 20;    // non va tarato: pezzetti al massimo per ogni arco
 const float VEGA_LARGHEZZA_MIN = 0.06;        // non va tarato: vista di taglio la stella resta una linea sottile invece di sparire
+// Animazione "Il disco di polvere" (logica_vega_disco.ino): Vega ferma al centro, intorno si forma un anello di polvere. Silenziosa. 3 parti:
+// 0 formazione dell'anello (intanto Vega scivola al centro), 1 rotazione, 2 dispersione (alla fine Vega torna dov'era)
+const float VEGA_PROBABILITA_DISCO = 0.333;     // probabilità che tocchi "il disco di polvere" (0.333 = una volta su tre; 0 = mai; 1 = sempre). Le altre volte si sceglie fra trottola e stella polare con VEGA_PROBABILITA_POLARE
+const int   VEGA_DISCO_PARTI = 3;               // non va tarato: quante parti ha l'animazione
+const float VEGA_DISCO_DURATE_S[VEGA_DISCO_PARTI] =   // durata di ogni parte, in secondi (somma = durata dell'animazione, ora 8 s)
+  { 2.5, 3.5, 2.0 };
+const float VEGA_DISCO_CENTRO_S = 1.0;          // secondi in cui Vega scivola al centro all'inizio e torna dov'era alla fine (più alto = più lenta e morbida)
 
 // PROPRIO_SIRIO (nato per Sirio): ogni tanto, da solo, Sirio fa un'animazione (logica_sirio.ino).
 // Durante l'animazione: niente Unisono (la chiamata aspetta la fine), bisogni fermi, carezza e voce non cambiano la stella.
