@@ -19,6 +19,7 @@ bool glitchSonoSirio() {
 
 // Ogni fotogramma durante la galassia: a ogni passo nuovo, se c'è un colpo e tocca a questa stella, lo suona
 void aggiornaGlitchGruppo() {
+  if (!GLITCH_ACCESO) return;                    // click spenti (config_unisono.h)
   long p = passoGruppo();
   if (p <= glitchUltimoPasso) return;            // "minore o uguale": se l'orologio torna un po' indietro, un colpo non si ripete
   glitchUltimoPasso = p;

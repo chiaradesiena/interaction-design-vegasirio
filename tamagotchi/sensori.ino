@@ -100,6 +100,25 @@ void suonaCampioni(const int16_t* campioni, size_t numero, uint32_t campioniAlSe
   fineSuonoMs = millis() + (uint32_t)(numero * 1000 / campioniAlSecondo);
 }
 
+// Suona su un canale scelto un suono lungo già pronto, fatto di numeri da 0 a 255 (la base dell'Unisono di gruppo).
+// Non tocca fineSuonoMs: così, se la base viene fermata prima, il microfono non resta spento ad aspettarla
+void suonaBaseSuCanale(const uint8_t* campioni, size_t numero, uint32_t campioniAlSecondo, int canale) {
+  if (altriSuoniBloccati()) return;               // mentre suona l'esplosione non parte nient'altro
+  if (micAttivo) {
+    CoreS3.Mic.end();
+    CoreS3.Speaker.begin();
+    micAttivo = false;
+    micHaDati = false;
+    volumeVoceLetto = 0;
+  }
+  CoreS3.Speaker.playRaw(campioni, numero, campioniAlSecondo, false, 1, canale, true);
+}
+
+// Ferma quello che suona su un solo canale (gli altri continuano)
+void fermaCanale(int canale) {
+  if (!micAttivo) CoreS3.Speaker.stop(canale);    // col microfono acceso l'altoparlante è già spento
+}
+
 // Misura il volume dell'ambiente (0-1, stessa scala della pagina Microfono dell'esploratore) senza fermare il loop
 void leggiMicrofono(uint32_t ora) {
   if (!micAttivo) {

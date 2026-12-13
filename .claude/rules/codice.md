@@ -10,13 +10,15 @@ paths:
 
 - Scheda **M5Stack CoreS3**, schermo 320×240, programmata da **Arduino IDE** (scheda "M5CoreS3", librerie M5CoreS3 + M5Unified + M5GFX). Monitor seriale a 115200 baud.
 
+- **Partition Scheme (OBBLIGATORIO)**: in Arduino IDE, Strumenti → Partition Scheme → "16M Flash (3MB APP/9.9MB FATFS)". Con quella di default lo sketch non entra (la base sonora `base_gruppo.h` occupa circa 1 MB). Ricordalo a chi carica sulla board da un PC nuovo o riceve l'errore "sketch too big".
+
 - Sensori/uscite disponibili: IMU (accelerometro, giroscopio, bussola), luce ambiente e prossimità (LTR553), microfoni stereo, touch, altoparlante, camera, batteria/RTC, Wi-Fi/BLE/**ESP-NOW** (la radio prevista per l'interazione fra più dispositivi), microSD.
 
 - Non posso provare sulla board (lo fa Chiara: le dico cosa controllare), ma **devo compilare** prima di consegnare il codice, con l'`arduino-cli` che sta dentro Arduino IDE:
 
   - Windows: `%LOCALAPPDATA%\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe`; macOS: `/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli`.
 
-  - Comando: `arduino-cli compile --fqbn m5stack:esp32:m5stack_cores3 --build-path <cartella fissa della stella> <cartella dello sketch>`.
+  - Comando: `arduino-cli compile --fqbn m5stack:esp32:m5stack_cores3:PartitionScheme=app3M_fat9M_16MB --build-path <cartella fissa della stella> <cartella dello sketch>`.
 
   - Compila **tutte e due le stelle**: Vega su una copia della cartella con `personaggio.h` cambiato, senza toccare l'originale.
 
@@ -29,9 +31,9 @@ case "$(uname -s)" in
 esac
 mkdir -p "$B/sirio" "$B/vega" "$B/copia-vega"
 rm -rf "$B/copia-vega/tamagotchi" && cp -R tamagotchi "$B/copia-vega/"
-sed -i.bak 's|^#define PERSONAGGIO_SIRIO|// #define PERSONAGGIO_SIRIO|; s|^// #define PERSONAGGIO_VEGA|#define PERSONAGGIO_VEGA|' "$B/copia-vega/tamagotchi/personaggio.h" && rm "$B/copia-vega/tamagotchi/personaggio.h.bak"
-echo "### SIRIO"; "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3 --build-path "$B/sirio" tamagotchi 2>&1 | tail -4
-echo "### VEGA";  "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3 --build-path "$B/vega" "$B/copia-vega/tamagotchi" 2>&1 | tail -4
+sed -i.bak 's|^ *#define PERSONAGGIO_SIRIO|// #define PERSONAGGIO_SIRIO|; s|^// #define PERSONAGGIO_VEGA|#define PERSONAGGIO_VEGA|' "$B/copia-vega/tamagotchi/personaggio.h" && rm "$B/copia-vega/tamagotchi/personaggio.h.bak"
+echo "### SIRIO"; "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3:PartitionScheme=app3M_fat9M_16MB --build-path "$B/sirio" tamagotchi 2>&1 | tail -4
+echo "### VEGA";  "$CLI" compile --fqbn m5stack:esp32:m5stack_cores3:PartitionScheme=app3M_fat9M_16MB --build-path "$B/vega" "$B/copia-vega/tamagotchi" 2>&1 | tail -4
 ```
 
   - Controlla che `personaggio.h` della copia abbia davvero `#define PERSONAGGIO_VEGA` attivo (se nell'originale è già attivo Vega, inverti la sostituzione). Usa un timeout lungo (10 minuti): la prima volta su un PC nuovo è lenta, poi è veloce. Due sessioni non devono compilare nello stesso momento nelle stesse cartelle.
