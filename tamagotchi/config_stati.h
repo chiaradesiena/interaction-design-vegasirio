@@ -302,7 +302,7 @@ const float IRRADIARE_SFUMATURA_INTENSITA = 1.0; // intensità della sfumatura d
 const int   IRRADIARE_SFUMATURA_FASCIA_PX = 4;  // altezza di ogni striscia della sfumatura, in px (più basso = più morbida ma più lenta da disegnare)
 
 // Easter egg (si accende con SONDE_ATTIVE in config_sirio.h / config_vega.h): con la costellazione completa la stella lancia
-// sonde; ogni tanto una trova l'occhio dell'universo e parte l'animazione segreta. Silenzioso. I colori sono in colori.h.
+// sonde; ogni tanto una trova l'occhio dell'universo e parte l'animazione segreta, con la sua musica. I colori sono in colori.h.
 // Sonde (logica_sonde.ino, disegno_sonde.ino)
 const float SONDE_ATTESA_MIN_S = 25;            // una sonda parte a caso fra questo numero di secondi...
 const float SONDE_ATTESA_MAX_S = 35;            // ...e questo (contati dalla sonda di prima o da quando la costellazione è completa)
@@ -313,30 +313,49 @@ const int   SONDE_SCIA_PUNTINI = 3;             // quanti puntini ha la scia (pi
 const float SONDE_SCIA_DISTANZA_PX = 3;         // distanza fra i puntini della scia, in px (più alto = scia più lunga e rada)
 const int   SONDE_SCIA_PUNTINO_PX = 1;          // raggio dei puntini della scia, in px
 const float SONDE_MARGINE_PX = 15;              // non va tarato: quanto oltre il bordo dello schermo la sonda è "uscita", in px
-// Occhio dell'universo (logica_occhio_universo.ino, disegno_occhio_universo.ino): forma copiata da docs/eye_of the universe.png
+// Occhio dell'universo (logica_occhio_universo.ino, disegno_occhio_universo.ino): la forma è in forma_occhio.h, ricavata da docs/eye_of the universe.png
 const float OCCHIO_MUTAZIONE_S = 5;             // secondi in cui la stella diventa l'occhio
 const float OCCHIO_TENUTA_S = 20;               // secondi in cui resta occhio
 const float OCCHIO_RITORNO_S = 5;               // secondi in cui torna stella (al contrario della mutazione)
-const float OCCHIO_RAGGIO_PX = 150;             // lunghezza del raggio più lungo, in px: tutto l'occhio si misura su questo (più alto = occhio più grande; 160 = arriva al bordo destro)
+// Musica dell'occhio (logica_musica_occhio.ino): parte con la trasformazione; il file audio è musica_occhio_privata.h (non è su GitHub: senza, niente musica)
+const uint8_t MUSICA_OCCHIO_VOLUME = 230;       // volume della musica (0-255), rispetto al volume scelto nel menu (più alto = più forte)
+const float MUSICA_OCCHIO_ENTRATA_S = 1;        // secondi in cui la musica sale dal silenzio (più alto = entra più piano; deve essere più di 0)
+const float MUSICA_OCCHIO_USCITA_S = 3;         // secondi in cui la musica sfuma alla fine (più alto = sfuma prima e più dolcemente; deve essere più di 0)
+const int   MUSICA_OCCHIO_CANALE = 2;           // non va tarato: canale dell'altoparlante (0-7) per la musica
+// TEMPORANEO: tasto "prova" nel menu delle impostazioni (si accende con OCCHIO_PULSANTE_PROVA in config_vega.h / config_sirio.h)
+const int   OCCHIO_PULSANTE_X = 292;            // px dal bordo sinistro, centro del tasto
+const int   OCCHIO_PULSANTE_Y = 218;            // px dal bordo alto, centro del tasto
+const int   OCCHIO_PULSANTE_RAGGIO_PX = 18;     // grandezza del cerchio del tasto, in px
+const float OCCHIO_RAGGIO_PX = 150;             // lunghezza della punta più lunga, in px: tutto l'occhio si misura su questo (più alto = occhio più grande; 160 = arriva al bordo)
 const float OCCHIO_ROTAZIONE_GRADI_S = 3;       // l'occhio gira piano, in gradi al secondo (0 = fermo; negativo = al contrario)
-const float OCCHIO_RITARDO_MAX = 0.4;           // i pezzi dell'occhio crescono in momenti diversi: il più lento parte dopo questa parte della mutazione (0 = tutti insieme)
-const float OCCHIO_BUCO = 0.08;                 // raggio del buco nero al centro, rispetto a OCCHIO_RAGGIO_PX
-const float OCCHIO_LABIRINTO_DENTRO = 0.10;     // dove comincia il labirinto, rispetto a OCCHIO_RAGGIO_PX (deve essere più di OCCHIO_BUCO)
-const float OCCHIO_LABIRINTO_FUORI = 0.32;      // dove finisce il labirinto, rispetto a OCCHIO_RAGGIO_PX (più alto = labirinto più largo)
-const int   OCCHIO_LABIRINTO_ANELLI = 4;        // in quanti anelli è diviso il labirinto (più alto = gradini più fitti)
-const int   OCCHIO_LABIRINTO_SETTORI = 20;      // in quanti spicchi è diviso ogni anello (più alto = trattini più corti)
-const float OCCHIO_LABIRINTO_PIENO = 0.55;      // probabilità che ogni pezzo del labirinto ci sia (0 = vuoto, 1 = una griglia piena)
-const int   OCCHIO_LABIRINTO_PUNTINO_PX = 1;    // raggio dei puntini del labirinto, in px
-const int   OCCHIO_SPINE_NUMERO = 28;           // quante spine corte stanno intorno al labirinto
-const float OCCHIO_SPINE_MIN = 0.18;            // lunghezza della spina più corta, rispetto a OCCHIO_RAGGIO_PX
-const float OCCHIO_SPINE_MAX = 0.38;            // lunghezza della spina più lunga, rispetto a OCCHIO_RAGGIO_PX
-const float OCCHIO_SPINE_DISORDINE_GRADI = 10;  // di quanto ogni spina è storta rispetto a un giro regolare, in gradi (0 = tutte alla stessa distanza)
-const float OCCHIO_SPINE_PUNTINO_PX = 1;        // raggio dei puntini alla base delle spine, in px (si assottigliano verso la punta)
-const float OCCHIO_RAGGI_PUNTINO_PX = 2;        // raggio dei puntini alla base dei raggi lunghi, in px (si assottigliano verso la punta)
-const float OCCHIO_PASSO_PUNTINI_PX = 3;        // distanza fra i puntini di raggi, spine e labirinto, in px (più basso = linee più piene ma più lente da disegnare)
-const int   OCCHIO_SEME = 7;                    // cambia il disegno del labirinto e delle spine (stesso numero = stessa forma)
-const int   OCCHIO_RAGGI_NUMERO = 17;           // quante righe ha la tabella qui sotto
-// Raggi lunghi dell'occhio, presi dall'immagine: { angolo in gradi (0 = destra, 90 = su), lunghezza rispetto a OCCHIO_RAGGIO_PX }
-const float OCCHIO_RAGGI[OCCHIO_RAGGI_NUMERO][2] = {
-  {  47, 1.00 }, {  91, 0.69 }, { 136, 0.63 }, { 181, 0.83 }, { 223, 0.78 }, { 270, 0.58 }, { 295, 0.84 }, { 334, 0.80 }, {   1, 1.00 },   // i più lunghi
-  {  64, 0.55 }, { 107, 0.47 }, { 122, 0.42 }, { 172, 0.40 }, { 217, 0.40 }, { 255, 0.42 }, { 284, 0.43 }, { 320, 0.57 } };               // quelli medi
+const float OCCHIO_LABIRINTO_FINE = 0.5;        // a che punto della mutazione il labirinto è completo e cominciano a spuntare le punte (0.5 = a metà; più alto = labirinto più lento e punte più veloci; fra 0.1 e 0.9)
+const float OCCHIO_RITARDO_MAX = 0.4;           // le punte crescono in momenti diversi (0 = tutte insieme; più alto = più sparse nel tempo; meno di 1)
+const int   OCCHIO_SEME = 7;                    // cambia quali punte spuntano prima (stesso numero = stesso ordine)
+const float OCCHIO_FONDO_NERO_PX = 55;          // fino a questa distanza dal centro i corridoi del labirinto sono neri e coprono il cielo (più alto = copre più cielo intorno)
+// Il cielo durante l'occhio (logica_cielo_occhio.ino): i secondi si contano dall'inizio dell'animazione
+const float OCCHIO_SCOSSA_PX = 9;               // quanto si spostano i puntini nelle scosse più forti, in px (più alto = terremoto più forte)
+const float OCCHIO_SCOSSA_HZ = 9;               // quante volte al secondo tremano (più alto = tremito più nervoso)
+const float OCCHIO_TREMITO = 0.15;              // tremito fra un colpo e l'altro, rispetto al colpo (0 = fermi, 1 = sempre al massimo)
+const float OCCHIO_SCOSSA_PAUSA_MIN_S = 0.5;    // i colpi arrivano a caso fra questo numero di secondi...
+const float OCCHIO_SCOSSA_PAUSA_MAX_S = 1.8;    // ...e questo (più bassi = colpi più fitti)
+const float OCCHIO_SCOSSA_SMORZA_S = 0.35;      // in quanti secondi si smorza un colpo (più alto = scosse più lunghe)
+const float OCCHIO_CIELO_RESTANO = 0.20;        // quanta parte dei puntini resta nel cielo dopo la caduta (0.20 = 20%)
+const float OCCHIO_CADUTA_INIZIO_S = 5;         // a che secondo si stacca il primo puntino
+const float OCCHIO_CADUTA_FINE_S = 20;          // a che secondo la caduta è finita e restano solo quelli
+const float OCCHIO_CADUTA_CRESCENDO = 0.7;      // ritmo delle cadute (1 = regolare; più basso = poche all'inizio e fitte alla fine)
+const float OCCHIO_CADUTA_GRAVITA_PX = 260;     // quanto accelerano cadendo, in px al secondo per secondo (più alto = cadono più in fretta)
+const float OCCHIO_CADUTA_SCIA_S = 0.05;        // scia di chi cade: più alto = più lunga (0 = niente)
+const float OCCHIO_CADUTA_SCIA_MAX_PX = 16;     // lunghezza massima della scia, in px
+const float OCCHIO_BUIO_INIZIO_S = 25;          // a che secondo il cielo comincia a spegnersi e compare il filo
+const float OCCHIO_BUIO_DURATA_S = 2;           // in quanti secondi si spengono i puntini rimasti
+const float OCCHIO_CIELO_RITORNO_S = 3;         // dopo la fine, in quanti secondi il cielo torna come prima
+// Il filo (disegno_filo_occhio.ino)
+const float OCCHIO_FILO_COMPARSA_S = 1.5;       // in quanti secondi attraversa lo schermo
+const float OCCHIO_FILO_ROTTURA_PRIMA_S = 2;    // si spezza a tanti secondi dalla fine dell'animazione
+const float OCCHIO_FILO_ROTTURA_S = 1.2;        // in quanti secondi i due pezzi si ritirano (meno di OCCHIO_FILO_ROTTURA_PRIMA_S)
+const float OCCHIO_FILO_ROTTURA_X = 0.74;       // dove si spezza (0 = bordo sinistro, 1 = bordo destro; vicino a 0.5 lo nasconde la stella)
+const float OCCHIO_FILO_FRUSTATA_PX = 26;       // quanto sbandano le punte spezzate, in px (0 = si ritirano dritte)
+const float OCCHIO_FILO_SPESSORE_PX = 1.6;      // spessore del filo, in px
+const float OCCHIO_FILO_AMPIEZZA_PX = 34;       // quanto sale e scende il filo, in px (più alto = più sinuoso)
+const float OCCHIO_FILO_ONDA_PX = 210;          // lunghezza di un'onda del filo, in px (più basso = più curve)
+const float OCCHIO_FILO_VELOCITA = 0.25;        // quanto in fretta scorrono le onde, in onde al secondo (0 = filo fermo)

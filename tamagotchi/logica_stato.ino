@@ -27,6 +27,7 @@ void aggiornaStato() {
   ultimoAggiornamento = ora;
   if (dt > 0.1) dt = 0.1;                            // evita salti se un fotogramma tarda
   aggiornaSuonoEsplosione(ora);                      // i suoni dell'esplosione vanno avanti in ogni schermata (logica_suono_esplosione.ino)
+  aggiornaCieloOcchio(ora);                          // il cielo che trema, cade e ritorna con l'occhio dell'universo, in ogni schermata (logica_cielo_occhio.ino)
   annullaRichiestaInUnisono(ora);                    // Unisono ha la precedenza sul gioco (logica_gioco.ino)
   if (schermataCorrente == ANIMAZIONE_COSTELLAZIONE) { aggiornaAnimazioneCostellazione(ora, dt); return; }   // tutto il resto aspetta
   if (schermataCorrente == UNISONO) { aggiornaUnisono(ora, dt); return; }   // anche durante Unisono
@@ -62,9 +63,10 @@ void aggiornaStato() {
   aggiornaMalata(ora, dt);                           // stato malata: fondo rosso, lampeggio affannoso, cielo rosso scuro (logica_malata.ino)
   aggiornaEsplosione(ora, dt);                       // salute a 0 per un minuto: la stella esplode (logica_esplosione.ino)
   controllaPulsanteProva(ora);                       // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)
+  controllaProvaOcchio(ora);                         // TEMPORANEO: tasto di prova dell'occhio dell'universo nel menu (logica_prova_occhio.ino)
   aggiornaBuco(dt);
   aggiornaColoreSalute(ora);
-  if (!esplosioneInCorso()) aggiornaSuonoNutrimento(ora);   // da esplosa niente richiamo della fame (logica_esplosione.ino)
+  if (!esplosioneInCorso() && !occhioAttivo) aggiornaSuonoNutrimento(ora);   // da esplosa (logica_esplosione.ino) e durante l'occhio dell'universo niente richiamo della fame
   aggiornaMelodiaPieno(ora);
   aggiornaSuonoCarezza(ora);
   aggiornaFesta(ora);

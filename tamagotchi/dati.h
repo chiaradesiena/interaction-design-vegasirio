@@ -315,3 +315,12 @@ float sondaDX = 0, sondaDY = 0;                   // direzione del volo (lunga 1
 bool occhioAttivo = false;                        // è in corso l'animazione dell'occhio dell'universo
 float occhioForma = 0;                            // quanto la stella è diventata occhio (0 = stella normale, 1 = occhio intero)
 float occhioRotazione = 0;                        // quanto ha girato l'occhio, in gradi
+// Il cielo durante l'occhio (logica_cielo_occhio.ino -> disegno_cielo.ino, disegno_filo_occhio.ino)
+bool cieloOcchioAttivo = false;                   // il cielo trema, cade o si sta riaccendendo
+float cieloOcchioX[PUNTI_SULLA_SFERA];            // di quanto è spostato ogni puntino dal suo posto, in px
+float cieloOcchioY[PUNTI_SULLA_SFERA];
+float cieloOcchioScia[PUNTI_SULLA_SFERA];         // lunghezza della scia di chi sta cadendo, in px (0 = niente)
+float cieloOcchioLuce[PUNTI_SULLA_SFERA];         // luce di ogni puntino (0 = spento, 1 = come sempre)
+float filoOcchioTempo = 0;                        // secondi dall'inizio dell'occhio: fa scorrere le onde del filo
+float filoOcchioLungo = 0;                        // quanto schermo ha attraversato il filo (0 = non c'è, 1 = tutto)
+float filoOcchioRottura = 0;                      // 0 = intero, poi i due pezzi si ritirano fino a 1 = spariti

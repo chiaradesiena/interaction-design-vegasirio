@@ -1,6 +1,6 @@
 // =====================================================================
 //  LOGICA OCCHIO DELL'UNIVERSO — animazione segreta di Vega, la fa partire una sonda fortunata (logica_sonde.ino).
-//  Silenziosa. 3 parti: mutazione (OCCHIO_MUTAZIONE_S: la stella diventa blu-viola, si stringe nel centro e
+//  Con la sua musica (logica_musica_occhio.ino). 3 parti: mutazione (OCCHIO_MUTAZIONE_S: la stella diventa blu-viola, si stringe nel centro e
 //  intanto crescono i raggi e il labirinto dell'occhio), tenuta (OCCHIO_TENUTA_S), ritorno (OCCHIO_RITORNO_S, al contrario).
 //  Durante l'animazione: Unisono aspetta (vegaOccupato), carezza, voce e scossa non fanno niente, bisogni fermi,
 //  stelline della costellazione nascoste, niente richiesta di gioco né IRRADIARE.
@@ -21,12 +21,15 @@ void iniziaOcchioUniverso(uint32_t ora) {
   occhioInizioMs = ora;
   occhioForma = 0;
   vegaBisogni = bisogni;                             // da qui i bisogni restano fermi (bloccaBisogniVega)
+  iniziaMusicaOcchio();                              // la musica parte con la trasformazione (logica_musica_occhio.ino)
+  iniziaCieloOcchio(ora);                            // terremoto e caduta dei puntini del cielo (logica_cielo_occhio.ino)
   Serial.println("occhio dell'universo: inizio");
 }
 
 void fineOcchioUniverso() {
   occhioAttivo = false;
   occhioForma = 0;
+  fineMusicaOcchio();
   Serial.println("occhio dell'universo: fine");
 }
 
@@ -36,6 +39,7 @@ void aggiornaOcchioUniverso(uint32_t ora, float dt) {
   float t = (ora - occhioInizioMs) / 1000.0f;
   float fineTenuta = OCCHIO_MUTAZIONE_S + OCCHIO_TENUTA_S;
   if (t >= fineTenuta + OCCHIO_RITORNO_S) { fineOcchioUniverso(); return; }
+  aggiornaMusicaOcchio(t);                           // volume della musica: sale, poi sfuma
   if (t < OCCHIO_MUTAZIONE_S) occhioForma = occhioDolce(t / OCCHIO_MUTAZIONE_S);
   else if (t < fineTenuta) occhioForma = 1;
   else occhioForma = 1 - occhioDolce((t - fineTenuta) / OCCHIO_RITORNO_S);
