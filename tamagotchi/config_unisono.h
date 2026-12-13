@@ -168,6 +168,7 @@ const uint32_t GRUPPO_DOPPIO_TOCCO_MS = 400;     // due tocchi sulla stella entr
 // a botta e risposta: le Vega suonano i passi pari, le Sirio i dispari (una sola a turno se ce n'è più d'una);
 // se nel gruppo c'è una sola stella suona lei tutti i passi. Le board TestSincronia non suonano glitch.
 // Le altezze dei suoni sono diverse per Sirio e Vega (GLITCH_CLICK_HZ, GLITCH_IMPULSO_HZ in config_sirio.h / config_vega.h)
+const bool  GLITCH_ACCESO = false;               // true = si sentono anche i click; false = spenti (il sottofondo è la base di base_gruppo.h)
 const int   GLITCH_NIENTE = 0, GLITCH_CLICK = 1, GLITCH_IMPULSO = 2, GLITCH_CLICK_DEBOLE = 3;   // non va tarato: i codici usati nel ritmo qui sotto
 const uint8_t GLITCH_RITMO[] = {                 // un codice per passo (sedicesimo); finito il ritmo si ricomincia. Si può riscrivere
   2, 1, 1, 0,  2, 1, 2, 0,  2, 0, 1, 0,  2, 0, 2, 0,     // battuta A
@@ -179,3 +180,9 @@ const uint32_t GLITCH_IMPULSO_MS = 40;           // durata dell'impulso, in ms
 const uint32_t GLITCH_CLICK_DEBOLE_MS = 10;      // durata del click debole, in ms
 const uint8_t GLITCH_VOLUME = 100;               // volume del glitch (0-255; 100 = circa il 40% della melodia): più alto = sottofondo più presente
 const float GLITCH_DEBOLE_FRAZIONE = 0.5;        // volume del click debole rispetto a GLITCH_VOLUME (0-1; 0.5 = metà)
+
+// Unisono di gruppo — base sonora (logica_base_gruppo.ino): l'audio di base_gruppo.h, suonato da tutte le stelle insieme sotto la melodia
+const uint8_t BASE_GRUPPO_VOLUME = 220;          // volume della base (0-255), rispetto al volume scelto nel menu (più alto = base più presente; la melodia è MELODIA_VOLUME)
+const float BASE_GRUPPO_SFUMATURA_S = 2;         // negli ultimi secondi la base si abbassa piano fino al silenzio (più alto = sfuma prima e più dolcemente)
+const int   BASE_GRUPPO_CANALE = 1;              // non va tarato: canale dell'altoparlante (0-7) solo per la base (0 = melodia, 7 = glitch)
+const float BASE_GRUPPO_RIALLINEA_MS = 80;       // se l'orologio comune si sposta di tanti ms, la base riparte dal punto giusto (più basso = più precisa, ma può fare piccoli salti)

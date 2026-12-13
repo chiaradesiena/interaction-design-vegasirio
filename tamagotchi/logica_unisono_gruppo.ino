@@ -20,6 +20,7 @@ void controllaInizioUnisonoGruppo(uint32_t ora) {
   iniziaOndeGruppo();                            // niente onde, nessuna stella gonfia (logica_onde_gruppo.ino)
   iniziaMelodiaFrigia();
   iniziaGlitchGruppo();                          // sottofondo di click e impulsi (logica_glitch_gruppo.ino)
+  iniziaBaseGruppo();                            // base sonora sotto la melodia (logica_base_gruppo.ino)
   Serial.println("gruppo: galassia");
 }
 
@@ -71,6 +72,7 @@ void fineUnisonoGruppo() {
   if (gruppoInRiposo()) bisogni.socialita = BISOGNO_MAX;
   ripristinaVolumiOrchestra();
   fineGlitchGruppo();
+  fineBaseGruppo();
   numeroGalassia = 0;
   schermataCorrente = HOME;
   Serial.println(gruppoInRiposo() ? "gruppo: finito, socialita al 100%" : "gruppo: finito");
@@ -90,6 +92,7 @@ void aggiornaUnisonoGruppo(uint32_t ora, float dt) {
   spegniLuciGruppo(dt);
   aggiornaMelodiaFrigia();
   aggiornaGlitchGruppo();
+  aggiornaBaseGruppo();
   calcolaGalassia(ora, dt);
   applicaOrbiteGruppo(ora, dt);                  // niente bracci: le stelle girano su orbite lente (logica_orbite_gruppo.ino)
   applicaOndeGruppo(ora, dt);                    // chi suona pulsa e lancia un'onda (logica_onde_gruppo.ino)
