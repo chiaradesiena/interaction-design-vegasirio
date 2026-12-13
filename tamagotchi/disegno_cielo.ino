@@ -62,6 +62,19 @@ void disegnaPunto(M5Canvas& c, int x, int y, int dim, uint16_t col) {
   else              c.fillRect(x - dim / 2, y - dim / 2, dim, dim, col);  // pari (2, 4 px): quadrato
 }
 
+// Durante l'occhio dell'universo: il puntino i, spostato dal suo posto, con la sua luce e la scia se sta cadendo
+void disegnaPuntoOcchio(M5Canvas& c, int i, int sx, int sy, int px, int py) {
+  if (cieloOcchioLuce[i] <= 0) return;
+  int x = sx + (int)lroundf(cieloOcchioX[i]), y = sy + (int)lroundf(cieloOcchioY[i]);
+  if (x < -5 || x > LARGHEZZA + 5 || y < -5 || y > ALTEZZA + 45) return;
+  uint16_t colore = mescolaColori(coloreFondo, cielo[i].colore, cieloOcchioLuce[i]);
+  if (px != sx || py != sy) disegnaScia(c, x, y, x + px - sx, y + py - sy, cielo[i].dimensione, mescolaColori(coloreFondo, cielo[i].coloreScia, cieloOcchioLuce[i]));
+  int scia = (int)cieloOcchioScia[i];
+  if (scia > 0) c.drawFastVLine(x, y - scia, scia, mescolaColori(coloreFondo, colore, 0.4f));
+  disegnaPunto(c, x, y, cielo[i].dimensione, colore);
+  puntiVisibili++;
+}
+
 // Ogni punto viene girato secondo l'orientamento del dispositivo e poi
 // proiettato guardando "dietro lo schermo" (verso -z).
 
@@ -72,6 +85,11 @@ void disegnaCielo(M5Canvas& c, const float m[3][3], const float mPrima[3][3]) {
     const PuntoCielo& p = cielo[i];
     int sx, sy, px, py;
     if (!proietta(m, p, sx, sy)) continue;
+    if (cieloOcchioAttivo) {                         // occhio dell'universo: il cielo trema e cade (logica_cielo_occhio.ino)
+      bool mosso = MOTION_BLUR > 0 && proietta(mPrima, p, px, py);
+      disegnaPuntoOcchio(c, i, sx, sy, mosso ? px : sx, mosso ? py : sy);
+      continue;
+    }
     if (sx < -45 || sx > LARGHEZZA + 45 || sy < -45 || sy > ALTEZZA + 45) continue;
     if (MOTION_BLUR > 0 && proietta(mPrima, p, px, py))
       disegnaScia(c, sx, sy, px, py, p.dimensione, p.coloreScia);

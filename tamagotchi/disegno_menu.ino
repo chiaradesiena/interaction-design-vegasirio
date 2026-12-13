@@ -63,5 +63,6 @@ void disegnaMenu(M5Canvas& c, int x0) {
   disegnaRigaPiuMeno(c, x0, MENU_VOLUME_Y, "volume", volumeLivello, VOLUME_NUMERO_LIVELLI, TASTO_VOLUME_MENO, TASTO_VOLUME_PIU);
   disegnaRigaPiuMeno(c, x0, MENU_STELLE_Y, "stelle", costellazioneStelle, COSTELLAZIONE_NUMERO_STELLE, TASTO_STELLE_MENO, TASTO_STELLE_PIU);
   disegnaParametriMenu(c, x0, bisogni);
+  disegnaTastoProvaOcchio(c, x0);                    // TEMPORANEO: tasto di prova dell'occhio dell'universo (logica_prova_occhio.ino)
   if (x0 > 0) c.drawFastVLine(x0, 0, ALTEZZA, GRIGIO_BORDO_MENU);   // il bordo, mentre entra o esce
 }

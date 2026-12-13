@@ -31,3 +31,5 @@
 #include "vega_song.h"    // Trioon I, la parte di Vega (non si modifica: viene dal MIDI)
 #include "sirio_song.h"   // Trioon I, la parte di Sirio (servono tutte e due: una si suona, l'altra illumina le stelle)
 #include "base_gruppo.h"  // la base sonora dell'Unisono di gruppo (non si modifica: viene da un MP3)
+#include "musica_occhio.h"  // la musica dell'occhio dell'universo (non si modifica: viene da un MP3)
+#include "forma_occhio.h"   // la forma dell'occhio dell'universo: labirinto e punte (non si modifica: viene dall'immagine)

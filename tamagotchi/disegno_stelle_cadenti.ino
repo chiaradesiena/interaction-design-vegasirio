@@ -4,6 +4,7 @@
 // =====================================================================
 
 void disegnaStellaCadente(M5Canvas& c) {
+  if (cieloOcchioAttivo) return;                     // durante l'occhio dell'universo cade già tutto il cielo
   if (!stellaCadenteAttiva || stellaCadenteLuce <= 0) return;
   for (int s = STELLE_CADENTI_SCIA_PX; s > 0; s -= STELLE_CADENTI_SCIA_PASSO_PX) {   // dalla coda verso la testa
     float luce = stellaCadenteLuce * (1.0f - s / (float)STELLE_CADENTI_SCIA_PX);
