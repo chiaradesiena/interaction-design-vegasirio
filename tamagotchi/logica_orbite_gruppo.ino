@@ -3,7 +3,7 @@
 //  alla propria stella, ognuna su un'orbita sua (un'ellisse un po' inclinata). Le orbite sono distribuite fra
 //  GRUPPO_ORBITA_RAGGIO_MIN_PX e _MAX_PX; quelle vicine al centro girano più veloci. Quando arriva una stella nuova
 //  le altre si spostano piano per farle posto. All'inizio ogni stella arriva da fuori dallo schermo, alla fine riparte.
-//  Vale anche per i puntini delle board TestSincronia. L'Unisono a due non cambia (bracci e braccio di luce restano).
+//  Vale anche per i puntini delle creature di altre specie. L'Unisono a due non cambia (bracci e braccio di luce restano).
 //  La chiama logica_unisono_gruppo.ino dopo calcolaGalassia; legge galassia, unisonoCentroX/Y;
 //  scrive galassiaX/Y (al posto dei bracci) e bracciVisibili (a 0).
 // =====================================================================

@@ -17,7 +17,7 @@ void programmaRichiesta(uint32_t ora) {
 // La stella non è impegnata in altro: quello che succede già ha la precedenza sul gioco
 bool giocoPossibile() {
   return schermataCorrente != UNISONO && schermataCorrente != UNISONO_GRUPPO && unisonoFase == UNISONO_NO
-         && gruppoFase == GRUPPO_LIBERO && !invitoGruppoInArrivo()
+         && gruppoFase == GRUPPO_LIBERO
          && !festaAttiva && !vegaAttiva && !occhioAttivo && !sirioOccupato() && !malataVisibile() && !esplosioneInCorso();
 }
 

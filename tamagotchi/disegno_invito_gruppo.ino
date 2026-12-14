@@ -1,6 +1,7 @@
 // =====================================================================
-//  DISEGNO INVITO GRUPPO — la scritta in basso sullo schermo quando arriva un invito all'Unisono di gruppo
-//  ("Accettare l'invito?") o quando è stato accettato. Legge scrittaInvitoGruppo(); la scritta sta ferma, non segue la stella.
+//  DISEGNO INVITO GRUPPO — la scritta in basso sullo schermo dell'Unisono di gruppo: "invito mandato" finché chi ha
+//  invitato è ancora sola, "tocca la stella per rientrare" dopo un'uscita col doppio tocco (UNISONO COMUNE: l'invito
+//  non si accetta più, si entra da sole). Legge scrittaInvitoGruppo(); la scritta sta ferma, non segue la stella.
 // =====================================================================
 
 // Centrata in orizzontale, all'altezza INVITO_TESTO_Y

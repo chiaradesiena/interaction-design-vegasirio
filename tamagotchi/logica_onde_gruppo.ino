@@ -3,7 +3,7 @@
 //  gonfia e la sgonfia, con un piccolo rimbalzo) e lancia un'onda: un cerchio di puntini nel suo colore che si allarga
 //  e svanisce. Quando l'onda passa sopra un'altra stella, quella si illumina appena. Vale anche per la propria stella
 //  al centro. Al posto dell'effetto di prima (la stella che suona si ingrandiva e diventava bianca).
-//  I puntini delle board TestSincronia si accendono come prima e lanciano un'onda bianca.
+//  I puntini delle creature di altre specie si accendono come prima e lanciano un'onda bianca.
 //  La fanno partire logica_melodia_frigia.ino (pulsaMiaGruppo) e logica_unisono_gruppo.ino (pulsaStellaGruppo);
 //  legge galassia, galassiaX/Y, unisonoCentroX/Y; scrive onda* (in dati.h), aspettoUnisono e aspettiGalassia.
 // =====================================================================
@@ -61,7 +61,7 @@ void pulsaMiaGruppo() {
   lanciaOndaGruppo(unisonoCentroX, unisonoCentroY, aspetto.colore, -1);
 }
 
-// Suona la stella numero i della galassia: pulsa (i puntini TestSincronia no: si accendono) e lancia l'onda
+// Suona la stella numero i della galassia: pulsa (i puntini delle altre creature no: si accendono) e lancia l'onda
 void pulsaStellaGruppo(int i) {
   if (i < 0 || i >= numeroGalassia) return;
   if (!galassia[i].puntino) pulsazione[i].velocita += spintaPulsazioneGruppo();
@@ -81,7 +81,7 @@ void toccaStellaGruppo(int k, int chi) {
   float quanto = GRUPPO_ONDA_LUCE > 0 ? GRUPPO_TOCCO_LUCE * ondaLuce[k] / GRUPPO_ONDA_LUCE : 0;
   if (chi < 0) { toccoMia = max(toccoMia, quanto); return; }
   tocco[chi] = max(tocco[chi], quanto);
-  if (galassia[chi].puntino) galassia[chi].luce = max(galassia[chi].luce, quanto);   // il puntino TestSincronia si accende un po'
+  if (galassia[chi].puntino) galassia[chi].luce = max(galassia[chi].luce, quanto);   // il puntino di un'altra creatura si accende un po'
 }
 
 // Ogni fotogramma, dopo le orbite: onde che si allargano, stelle toccate, molle; poi ritocca l'aspetto delle stelle

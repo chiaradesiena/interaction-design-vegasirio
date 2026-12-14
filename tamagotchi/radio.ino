@@ -2,32 +2,30 @@
 //  RADIO — parla con la radio ESP-NOW (come sensori.ino parla con i sensori).
 //  Ogni UNISONO_CHIAMATA_S secondi manda a tutti una richiesta di unisono e ascolta
 //  sempre quelle delle altre stelle. Scrive l'elenco stelleVicine; non disegna.
+//  UNISONO COMUNE: la radio la accende unisono::inizia() (unisono_comune.h: Wi-Fi, canale 1, ESP-NOW, broadcast).
+//  Qui resta l'Unisono di coppia Sirio-Vega, che è una cosa delle stelle: i suoi messaggi cominciano con "UNIS"
+//  (letti come numero fanno 0x4E55, diverso dalla firma comune 0xC7EA), quindi non si confondono con quelli comuni.
+//  La radio ha una sola funzione di arrivo: riceviMessaggioUnisono passa a unisono::ricevi i pacchetti comuni e tiene i propri.
 // =====================================================================
 
 const uint8_t INDIRIZZO_TUTTI[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };   // "broadcast": il messaggio va a chiunque ascolti
 
 // Accende la radio. Se qualcosa non va lo scrive sul Monitor seriale e la stella va avanti senza radio.
 void avviaRadio() {
-  WiFi.mode(WIFI_STA);
-  WiFi.disconnect();
-  esp_wifi_set_channel(UNISONO_CANALE_RADIO, WIFI_SECOND_CHAN_NONE);
-  if (esp_now_init() != ESP_OK) { Serial.println("radio: ESP-NOW non partito"); return; }
-  esp_now_register_recv_cb(riceviMessaggioUnisono);
-  esp_now_peer_info_t tutti = {};
-  memcpy(tutti.peer_addr, INDIRIZZO_TUTTI, 6);
-  tutti.channel = 0;            // il canale corrente
-  tutti.ifidx = WIFI_IF_STA;
-  tutti.encrypt = false;
-  radioOk = esp_now_add_peer(&tutti) == ESP_OK;
-  esp_wifi_get_mac(WIFI_IF_STA, mioMac);   // il proprio indirizzo: serve a scegliere il "direttore" dell'orchestra
-  Serial.println(radioOk ? "radio: pronta" : "radio: errore nell'aggiungere il broadcast");
+  radioOk = unisono::inizia();                         // UNISONO COMUNE: Wi-Fi, canale, ESP-NOW e indirizzo "a tutti" li prepara il file comune
+  if (!radioOk) { Serial.println("radio: ESP-NOW non partito"); return; }
+  esp_now_register_recv_cb(riceviMessaggioUnisono);    // UNISONO COMUNE: al posto di quella del file comune, che riceve i suoi pacchetti da qui sotto
+  unisono::suAnnuncio = leggiAnnuncioGruppo;           // UNISONO COMUNE: l'aspetto delle altre stelle arriva con gli annunci (radio_gruppo.ino)
+  memcpy(mioMac, unisono::mioMac, 6);                  // il proprio indirizzo: serve a scegliere il "direttore" dell'orchestra
+  Serial.println("radio: pronta");
 }
 
 // Arriva un messaggio. Questa funzione gira "di nascosto", fuori dal loop:
 // fa solo copie veloci, chiuse dal lucchetto.
 void riceviMessaggioUnisono(const esp_now_recv_info_t* info, const uint8_t* dati, int lunghezza) {
-  if (riceviPacchettoGruppo(info, dati, lunghezza)) return;   // un pacchetto dell'Unisono di gruppo (radio_gruppo.ino)
-  if (riceviPacchettoTest(info, dati, lunghezza)) return;     // un pacchetto di una board TestSincronia (radio_testsincronia.ino)
+  // UNISONO COMUNE: i pacchetti con la firma comune (i primi due byte, dal meno importante) vanno al file comune,
+  // che per prima cosa segna l'istante d'arrivo; gli altri sono dell'Unisono di coppia
+  if (lunghezza >= 2 && dati[0] == (uint8_t)(unisono::MAGIC & 0xFF) && dati[1] == (uint8_t)(unisono::MAGIC >> 8)) { unisono::ricevi(info, dati, lunghezza); return; }
   if (lunghezza != sizeof(MessaggioUnisono) || memcmp(dati, "UNIS", 4) != 0) return;
   MessaggioUnisono m;
   memcpy(&m, dati, sizeof(m));

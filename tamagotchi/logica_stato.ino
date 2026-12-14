@@ -28,6 +28,7 @@ void aggiornaStato() {
   if (dt > 0.1) dt = 0.1;                            // evita salti se un fotogramma tarda
   aggiornaSuonoEsplosione(ora);                      // i suoni dell'esplosione vanno avanti in ogni schermata (logica_suono_esplosione.ino)
   aggiornaCieloOcchio(ora);                          // il cielo che trema, cade e ritorna con l'occhio dell'universo, in ogni schermata (logica_cielo_occhio.ino)
+  controllaInizioUnisonoGruppo(ora);                 // UNISONO COMUNE: in una sessione con altre creature si entra nella galassia da qualsiasi schermata (logica_unisono_gruppo.ino)
   annullaRichiestaInUnisono(ora);                    // Unisono ha la precedenza sul gioco (logica_gioco.ino)
   if (schermataCorrente == ANIMAZIONE_COSTELLAZIONE) { aggiornaAnimazioneCostellazione(ora, dt); return; }   // tutto il resto aspetta
   if (schermataCorrente == UNISONO) { aggiornaUnisono(ora, dt); return; }   // anche durante Unisono
@@ -35,8 +36,8 @@ void aggiornaStato() {
   if (schermataCorrente == GIOCO) { aggiornaGioco(ora, dt); return; }   // durante il gioco il resto aspetta (logica_gioco.ino)
   aggiornaMenuSinistra(ora, dt);                     // menu di sinistra, Unisono di gruppo (logica_menu_sinistra.ino)
   aggiornaMenu(ora, dt);                             // prima di tutto: col menu aperto i tocchi non arrivano alla stella
+  aggiornaInvitoGruppo();                            // UNISONO COMUNE: un tocco sulla stella rientra nel gruppo lasciato (logica_invito_gruppo.ino); prima dell'uscita, così il tocco che esce non fa rientrare
   controllaUscitaGruppoHome(ora);                    // due tocchi sulla stella: si esce dall'Unisono di gruppo (logica_uscita_gruppo.ino)
-  aggiornaInvitoGruppo();                         // un tocco sulla stella accetta l'invito all'Unisono di gruppo (logica_invito_gruppo.ino)
   aggiornaOrientamento(dt);
   aggiornaDragStella(dt);
   aggiornaRespiroCielo(ora);
@@ -58,7 +59,6 @@ void aggiornaStato() {
   aggiornaSalute();
   aggiornaCostellazione(ora, dt);
   controllaIncontroUnisono(ora);
-  controllaInizioUnisonoGruppo(ora);                 // il gruppo è partito: si entra nella galassia (logica_unisono_gruppo.ino)
   aggiornaLampeggio(ora);
   aggiornaMalata(ora, dt);                           // stato malata: fondo rosso, lampeggio affannoso, cielo rosso scuro (logica_malata.ino)
   aggiornaEsplosione(ora, dt);                       // salute a 0 per un minuto: la stella esplode (logica_esplosione.ino)

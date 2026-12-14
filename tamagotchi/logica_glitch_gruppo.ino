@@ -1,7 +1,7 @@
 // =====================================================================
 //  LOGICA GLITCH GRUPPO — il sottofondo dell'Unisono di gruppo: click e impulsi brevi (GLITCH_RITMO, da "Aurora")
 //  sempre accesi sotto la melodia, sul canale GLITCH_CANALE. Botta e risposta: le Vega suonano i passi pari, le Sirio
-//  i dispari, una sola a turno se ce n'è più d'una; una stella da sola suona tutto. Le board TestSincronia non suonano.
+//  i dispari, una sola a turno se ce n'è più d'una; una stella da sola suona tutto. Le creature delle altre specie non suonano.
 //  Legge passoGruppo(), idsNelGruppo(), aspettoStellaGruppo(); usa suonaOndaSuCanale(), impostaVolumeCanale().
 // =====================================================================
 
@@ -47,7 +47,7 @@ bool toccaAMeIlGlitch(long p) {
     if (ids[i] == mio) sirio = glitchSonoSirio();
     else {
       AspettoGruppo a = aspettoStellaGruppo(ids[i]);
-      if (a.test) continue;                      // le board TestSincronia non suonano glitch
+      if (a.altraSpecie) continue;               // le creature delle altre specie non suonano glitch
       sirio = a.sirio;
     }
     stelle++;

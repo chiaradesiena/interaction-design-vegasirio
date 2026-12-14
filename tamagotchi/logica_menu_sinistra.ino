@@ -1,7 +1,8 @@
 // =====================================================================
 //  LOGICA MENU SINISTRA — il menu dell'Unisono di gruppo: entra da sinistra con uno swipe verso destra
 //  e si chiude con uno swipe verso sinistra, con la stessa molla del menu delle impostazioni.
-//  Dentro c'è il tasto "Invito", che manda l'invito alle altre stelle (invitaGruppo, radio_gruppo.ino).
+//  Dentro c'è il tasto "Invito" (invitaGruppo, radio_gruppo.ino). UNISONO COMUNE: il tasto apre subito una sessione
+//  (unisono::proponi, senza attesa né numero minimo) oppure, dopo un'uscita col doppio tocco, fa rientrare (unisono::rientra).
 //  Legge "sensi" (swipe e tocchi); scrive menuSinistraAperto, menuSinistraApertura, menuSinistraTastoMs e schermataCorrente.
 // =====================================================================
 
@@ -16,7 +17,7 @@ bool dentroTastoInvito(int x, int y) {
   return dx * dx + dy * dy <= MENU_INVITO_AREA_PX * MENU_INVITO_AREA_PX;
 }
 
-// Un tocco sul tasto: si manda l'invito (se adesso si può) e il tasto si illumina per un attimo
+// Un tocco sul tasto: si apre la sessione o si rientra (se adesso si può) e il tasto si illumina per un attimo
 void aggiornaTastoInvito(uint32_t ora) {
   if (!menuSinistraAperto || !sensi.cliccato) return;
   if (!dentroTastoInvito(sensi.toccoX, sensi.toccoY)) return;

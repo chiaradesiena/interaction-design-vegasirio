@@ -2,7 +2,8 @@
 //  LOGICA MELODIA FRIGIA — la musica dell'Unisono di gruppo: la melodia MELODIA_FRIGIA (scala frigia di Do)
 //  passa da una board all'altra: ogni nota va a una board estratta a sorte (la stessa estrazione su tutte). Ogni board
 //  sa da sola, dall'orologio comune (passoGruppo), quale nota è adesso e di chi è: suona solo le sue e illumina chi suona.
-//  Le note delle board TestSincronia le suona la stella che tiene l'orologio.
+//  UNISONO COMUNE: l'orologio è quello di unisono_comune.h (chi entra a metà è già al punto giusto della melodia).
+//  Le note delle creature di altre specie (non sanno questa melodia) le suona la stella con l'id più basso.
 //  Legge passoGruppo(), idsNelGruppo(); usa suonaOndaSuCanale(); fa pulsare la stella che suona (logica_onde_gruppo.ino).
 // =====================================================================
 
@@ -42,8 +43,9 @@ void aggiornaMelodiaFrigia() {
   long numeroNota = giri * noteVerePrima(MELODIA_LUNGHEZZA) + noteVerePrima(indice);
   uint8_t ids[UNISONO_MAX_STELLE + 1];
   int quante = idsNelGruppo(ids, UNISONO_MAX_STELLE + 1);
+  if (quante == 0) return;                       // nessuna voce (questa stella è esplosa e non sente nessun'altra creatura)
   uint8_t chi = ids[turnoEstratto(numeroNota, quante)];
-  if (chi == mioIdGruppo() || suonoPerLaBoardTest(chi))
+  if (chi == mioIdGruppo() || suonoPerAltraCreatura(chi, ids[0]))
     suonaOndaSuCanale(frequenzaFrigia(grado), MELODIA_NOTA_MS, ORCHESTRA_CANALE_MIO, TRIOON_ONDA, sizeof(TRIOON_ONDA));
   if (chi == mioIdGruppo()) pulsaMiaGruppo();    // la propria stella pulsa e lancia l'onda (logica_onde_gruppo.ino)
   else illuminaStellaGruppo(chi);
@@ -52,14 +54,16 @@ void aggiornaMelodiaFrigia() {
 // Chi suona questa nota, estratto a sorte. Tutte le board fanno la stessa estrazione senza parlarsi:
 // il risultato dipende solo dal numero del gruppo e dal numero della nota (mescolati con dei calcoli fissi)
 int turnoEstratto(long numeroNota, int quante) {
-  uint32_t x = ((uint32_t)gruppoSessione << 16) ^ (uint32_t)numeroNota;
+  uint32_t x = ((uint32_t)unisono::sessione << 16) ^ (uint32_t)numeroNota;   // UNISONO COMUNE: il numero della sessione comune
   x ^= x >> 16; x *= 0x7feb352dUL;               // numeri fissi del "mescolatore": non vanno tarati
   x ^= x >> 15; x *= 0x846ca68bUL;
   x ^= x >> 16;
   return (int)(x % (uint32_t)quante);
 }
 
-// Le board TestSincronia non sanno suonare: la loro nota la suona la stella che tiene l'orologio
-bool suonoPerLaBoardTest(uint8_t chi) {
-  return gruppoSonoOrigine && aspettoStellaGruppo(chi).test;
+// UNISONO COMUNE: le creature delle altre specie non suonano questa melodia: la loro nota la suona una stella sola,
+// la prima dell'elenco delle voci (la stella con l'id più basso: tutte arrivano alla stessa conclusione).
+// Prima era la stella che teneva l'orologio, ma ora l'orologio può tenerlo anche una creatura di un'altra specie
+bool suonoPerAltraCreatura(uint8_t chi, uint8_t primaVoce) {
+  return aspettoStellaGruppo(chi).altraSpecie && primaVoce == mioIdGruppo();
 }
