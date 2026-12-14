@@ -76,6 +76,8 @@ const int COSTELLAZIONE_NUMERO_STELLE = 10;     // quante stelle ha la costellaz
 const bool COSTELLAZIONE_DISEGNATA = true;      // true = stelle ai posti della tabella qui sotto; false = su un cerchio, unite a catena (come Vega)
 const bool COSTELLAZIONE_PALLINI = true;        // true = stelle piccole come pallini con un anello di puntini intorno; false = stelline a puntini (halftone)
 const float COSTELLAZIONE_SCALA_PX = 1.5;       // px sullo schermo per ogni unità della tabella, finché la scena non rimpicciolisce (più alto = stelle più lontane da Sirio)
+const float COSTELLAZIONE_SPAZIO_PX = 106;      // distanza massima dal centro della stella più lontana, in px (120 = bordo alto e basso; più basso = scena più piccola, con più margine)
+const float COSTELLAZIONE_ALLARGA_VICINE = 1.0; // 1 = forma fedele al disegno; sotto 1 (es. 0.7) le stelle vicine a Sirio si allontanano, la più lontana resta dov'è
 // Posto di ogni stella piccola rispetto a Sirio, in unità del disegno (x verso destra, y verso il basso), nell'ordine in cui compaiono
 const float COSTELLAZIONE_POSIZIONI[COSTELLAZIONE_NUMERO_STELLE - 1][2] = {
   { -58, -21 },    // 1 gamma (in alto a sinistra)

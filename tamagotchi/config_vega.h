@@ -73,7 +73,9 @@ const uint16_t FESTA_DURATE_MS[FESTA_NUMERO_NOTE] =   // durata di ogni nota in 
 const int COSTELLAZIONE_NUMERO_STELLE = 6;      // quante stelle ha la costellazione, Vega compresa (deve essere 1 + le righe della tabella)
 const bool COSTELLAZIONE_DISEGNATA = true;      // true = stelle ai posti della tabella qui sotto; false = su un cerchio, unite a catena
 const bool COSTELLAZIONE_PALLINI = true;        // true = stelle piccole come pallini con un anello di puntini intorno; false = stelline a puntini (halftone)
-const float COSTELLAZIONE_SCALA_PX = 1.5;       // px sullo schermo per ogni unità della tabella, finché la scena non rimpicciolisce (più alto = stelle più lontane da Vega)
+const float COSTELLAZIONE_SCALA_PX = 1.8;       // px sullo schermo per ogni unità della tabella, finché la scena non rimpicciolisce (più alto = stelle più lontane da Vega)
+const float COSTELLAZIONE_SPAZIO_PX = 118;      // distanza massima dal centro della stella più lontana, in px (120 = bordo alto e basso; più basso = scena più piccola, con più margine)
+const float COSTELLAZIONE_ALLARGA_VICINE = 0.7; // 1 = forma fedele al disegno; sotto 1 (es. 0.7) le stelle vicine a Vega si allontanano, la più lontana resta dov'è (più basso = bracci più lunghi, forma meno fedele)
 // Posto di ogni stella piccola rispetto a Vega, in unità del disegno (x verso destra, y verso il basso), nell'ordine in cui compaiono
 const float COSTELLAZIONE_POSIZIONI[COSTELLAZIONE_NUMERO_STELLE - 1][2] = {
   { -28,  33 },    // 1 sotto Vega, dove parte il parallelogramma

@@ -20,7 +20,7 @@ const float COSTELLAZIONE_RAGGIO_CERCHIO_PX = 95;   // distanza delle stelle pic
 const float COSTELLAZIONE_GIRO_S = 60;           // secondi per un giro completo del cerchio (più alto = più lento; negativo = gira al contrario)
 const float COSTELLAZIONE_LUCE_TRATTO = 0.6;     // luminosità dei tratti rispetto al colore della stella (0-1)
 // Costellazione disegnata (COSTELLAZIONE_DISEGNATA = true, per ora Sirio): più stelle ci sono, più la scena rimpicciolisce
-const float COSTELLAZIONE_SPAZIO_PX = 106;       // distanza massima dal centro della stella più lontana, in px (120 = bordo alto e basso; più basso = scena più piccola, con più margine)
+// (la distanza massima COSTELLAZIONE_SPAZIO_PX e l'allargamento COSTELLAZIONE_ALLARGA_VICINE sono ora in config_sirio.h / config_vega.h)
 const float COSTELLAZIONE_ZOOM_VELOCITA = 1.5;   // quanto in fretta la scena rimpicciolisce quando cambia il numero di stelle dal menu (più alto = più rapido)
 // Stelle piccole a pallino (COSTELLAZIONE_PALLINI = true, per ora Sirio): un pallino pieno e intorno un anello fermo di puntini
 const int   COSTELLAZIONE_PALLINO_PX = 5;        // raggio del pallino delle stelle più grandi (grandezza 1 in COSTELLAZIONE_GRANDEZZE), in px; le altre in proporzione

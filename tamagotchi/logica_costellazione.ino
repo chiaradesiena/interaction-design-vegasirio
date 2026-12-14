@@ -111,12 +111,33 @@ void posizioneStellaPiccola(int i, int n, int cx, int cy, int& x, int& y) {
 
 // ---- Costellazione disegnata (COSTELLAZIONE_DISEGNATA = true): posti e tratti presi dalle tabelle in config_sirio.h / config_vega.h ----
 
+// Posto della stella i della tabella, con le stelle vicine un po' più lontane dal centro (COSTELLAZIONE_ALLARGA_VICINE):
+// la direzione resta quella del disegno, la distanza diventa  lontana * (distanza / lontana)^ALLARGA,  dove "lontana" è la stella
+// più lontana di tutta la tabella (che quindi non si muove). Con ALLARGA = 1 non cambia niente.
+void distanzaTabella(int i, float& px, float& py) {
+  px = COSTELLAZIONE_POSIZIONI[i][0];
+  py = COSTELLAZIONE_POSIZIONI[i][1];
+  if (COSTELLAZIONE_ALLARGA_VICINE >= 0.999f) return;
+  float lontana = 0;
+  for (int k = 0; k < COSTELLAZIONE_NUMERO_STELLE - 1; k++) {
+    float d = sqrtf(COSTELLAZIONE_POSIZIONI[k][0] * COSTELLAZIONE_POSIZIONI[k][0] + COSTELLAZIONE_POSIZIONI[k][1] * COSTELLAZIONE_POSIZIONI[k][1]);
+    if (d > lontana) lontana = d;
+  }
+  float d = sqrtf(px * px + py * py);
+  if (d < 0.001f || lontana < 0.001f) return;
+  float nuova = lontana * powf(d / lontana, COSTELLAZIONE_ALLARGA_VICINE);
+  px *= nuova / d;
+  py *= nuova / d;
+}
+
 // Dove sta la stella piccola numero i della tabella: il suo posto, ingrandito di COSTELLAZIONE_SCALA_PX,
 // rimpicciolito con la scena (costellazioneZoom) e girato attorno alla principale insieme a tutta la costellazione
 void posizioneStellaDisegnata(int i, int cx, int cy, int& x, int& y) {
   float s = COSTELLAZIONE_SCALA_PX * (costellazioneZoom > 0 ? costellazioneZoom : 1.0f);
-  float px = COSTELLAZIONE_POSIZIONI[i][0] * s;
-  float py = COSTELLAZIONE_POSIZIONI[i][1] * s;
+  float px, py;
+  distanzaTabella(i, px, py);
+  px *= s;
+  py *= s;
   float ca = cosf(costellazioneAngolo), sa = sinf(costellazioneAngolo);
   x = cx + (int)(px * ca - py * sa);
   y = cy + (int)(px * sa + py * ca);
@@ -143,8 +164,9 @@ float zoomGiustoCostellazione(int n) {
   if (!COSTELLAZIONE_DISEGNATA) return 1.0f;
   float lontana = 0;
   for (int i = 0; i < n - 1 && i < COSTELLAZIONE_NUMERO_STELLE - 1; i++) {
-    float d = COSTELLAZIONE_SCALA_PX * sqrtf(COSTELLAZIONE_POSIZIONI[i][0] * COSTELLAZIONE_POSIZIONI[i][0]
-                                             + COSTELLAZIONE_POSIZIONI[i][1] * COSTELLAZIONE_POSIZIONI[i][1]);
+    float px, py;
+    distanzaTabella(i, px, py);
+    float d = COSTELLAZIONE_SCALA_PX * sqrtf(px * px + py * py);
     if (d > lontana) lontana = d;
   }
   if (lontana <= COSTELLAZIONE_SPAZIO_PX) return 1.0f;
