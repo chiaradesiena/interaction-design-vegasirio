@@ -164,6 +164,10 @@ const uint8_t MELODIA_VOLUME = 255;              // volume della melodia (0-255)
 const float MELODIA_FINE_PRIMA_S = 0.6;          // melodia e glitch smettono tanti secondi prima della fine, mentre le stelle ripartono (fino a 0.6 l'ultima nota del giro si sente ancora)
 const uint32_t GRUPPO_DOPPIO_TOCCO_MS = 400;     // due tocchi sulla stella entro tanti ms = uscire dall'Unisono di gruppo (più alto = più facile, ma anche per sbaglio)
 
+// Unisono di coppia — uscita con due tocchi al centro dello schermo, durante la galassia (logica_uscita_coppia.ino)
+const uint32_t USCITA_COPPIA_DOPPIO_TOCCO_MS = 400;   // due tocchi entro tanti ms = uscire dall'Unisono di coppia (più alto = più facile, ma anche per sbaglio)
+const float USCITA_COPPIA_RAGGIO_PX = 60;             // raggio della zona al centro dello schermo che conta per il tocco, in px (più alto = zona più larga; lo schermo è 320x240)
+
 // Unisono di gruppo — glitch di sottofondo (logica_glitch_gruppo.ino): click e impulsi brevi sempre accesi sotto la melodia,
 // a botta e risposta: le Vega suonano i passi pari, le Sirio i dispari (una sola a turno se ce n'è più d'una);
 // se nel gruppo c'è una sola stella suona lei tutti i passi. Le board TestSincronia non suonano glitch.
