@@ -123,6 +123,7 @@ uint32_t inizioGalassiaComune() {
 // Ogni fotogramma durante Unisono (al posto del solito aggiornaStato): cielo, colore, aspetto e galassia;
 // i bisogni restano fermi e tocchi, voce e scosse non contano
 void aggiornaUnisono(uint32_t ora, float dt) {
+  if (controllaUscitaUnisonoCoppia(ora)) return;                    // due tocchi al centro: si esce (logica_uscita_coppia.ino)
   aggiornaOrientamento(dt);
   aggiornaRespiroCielo(ora);
   aggiornaColoreSalute(ora);
