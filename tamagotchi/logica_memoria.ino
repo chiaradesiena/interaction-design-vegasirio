@@ -41,6 +41,7 @@ void caricaStato() {
   livelloSalvato = calcolaLivelloSalute(bisogni.salute);
   caricaCostellazione((AZZERA_CON_RESET && resetPremuto) || toccoAvvio);   // anche la costellazione (logica_costellazione.ino)
   caricaVolume((AZZERA_CON_RESET && resetPremuto) || toccoAvvio);          // e il volume (logica_menu.ino)
+  caricaCoppia((AZZERA_CON_RESET && resetPremuto) || toccoAvvio);          // e l'interruttore dell'Unisono di coppia (logica_menu_sinistra.ino)
 }
 
 float differenzaMassima(const Bisogni& a, const Bisogni& b) {

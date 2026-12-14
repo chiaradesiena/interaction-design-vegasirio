@@ -32,13 +32,40 @@ uint16_t ponteSessioneDi[256];
 uint32_t ponteCopiataMs[256];
 portMUX_TYPE lucchettoPonte = portMUX_INITIALIZER_UNLOCKED;
 
+// Gli inviti delle board TestSincronia: il loro SYNC vale da invito e il loro FINE chiude la sessione.
+// La radio (fuori dal loop) mette qui l'ultimo SYNC e l'ultimo FINE sentiti, il loop li legge (con lo stesso lucchetto).
+//   ponteSyncSentito, ponteSyncArrivoUs, ponteSyncNuovo: l'ultimo SYNC, quando è arrivato (microsecondi) e se non è ancora stato letto
+//   ponteFineSentito, ponteFineNuovo: l'ultimo FINE e se non è ancora stato letto
+//   ponteUltimoSeqDi, ponteVistoSeqMs: per id, l'ultimo SYNC già letto (serve a scartare le copie inoltrate)
+SyncTest ponteSyncSentito;
+int64_t ponteSyncArrivoUs = 0;
+bool ponteSyncNuovo = false;
+FineTest ponteFineSentito;
+bool ponteFineNuovo = false;
+uint16_t ponteUltimoSeqDi[256];
+uint32_t ponteVistoSeqMs[256];
+
 // ---------------------------------------------------------------- ricezione
 // La chiama riceviMessaggioUnisono (radio.ino): se il pacchetto è di TestSincronia risponde true.
-// Servono solo gli annunci delle board TestSincronia (specie 0); quelli delle stelle (specie 1) si ignorano
+// Delle board TestSincronia (specie 0) servono gli annunci, il SYNC (vale da invito) e il FINE; quelli delle stelle (specie 1) si ignorano
 bool riceviPacchettoTest(const esp_now_recv_info_t* info, const uint8_t* dati, int lunghezza) {
+  int64_t tempoUs = esp_timer_get_time();           // l'istante d'arrivo si prende per primo: da lui dipende la precisione dell'orologio
   if (lunghezza < (int)sizeof(IntestazioneTest)) return false;
   const IntestazioneTest* h = (const IntestazioneTest*)dati;
   if (h->firma != PONTE_FIRMA || h->versione != PONTE_VERSIONE) return false;
+  if (h->tipo == 3 && lunghezza == (int)sizeof(SyncTest) && h->specie != PONTE_SPECIE_STELLA) {
+    portENTER_CRITICAL(&lucchettoPonte);
+    memcpy(&ponteSyncSentito, dati, sizeof(SyncTest));
+    ponteSyncArrivoUs = tempoUs;
+    ponteSyncNuovo = true;
+    portEXIT_CRITICAL(&lucchettoPonte);
+  }
+  if (h->tipo == 5 && lunghezza == (int)sizeof(FineTest) && h->specie != PONTE_SPECIE_STELLA) {
+    portENTER_CRITICAL(&lucchettoPonte);
+    memcpy(&ponteFineSentito, dati, sizeof(FineTest));
+    ponteFineNuovo = true;
+    portEXIT_CRITICAL(&lucchettoPonte);
+  }
   if (h->tipo == 1 && lunghezza == (int)sizeof(AnnuncioTest) && h->specie != PONTE_SPECIE_STELLA) {
     const AnnuncioTest* a = (const AnnuncioTest*)dati;
     uint32_t ora = millis();
@@ -149,11 +176,63 @@ void inviaFineTest(uint8_t motivo) {
   for (int i = 0; i < 3; i++) inviaGruppo(&f, sizeof(f));
 }
 
+// ---------------------------------------------------------------- inviti delle board TestSincronia
+// TestSincronia non ha un invito: quando una board apre una sessione, il suo primo SYNC vale da invito.
+// Qui il SYNC si traduce nel formato del gruppo e passa a gestisciSyncGruppo (radio_gruppo.ino): da libera la stella
+// lo tiene come invito (e lo accetta da sola, logica_invito_gruppo.ino), da dentro lo usa per correggere l'orologio
+
+// Il loop prende l'ultimo SYNC di una board TestSincronia e lo gestisce come un SYNC del gruppo
+void ascoltaSyncTest(uint32_t ora) {
+  SyncTest s;
+  int64_t arrivoUs;
+  bool nuovo;
+  portENTER_CRITICAL(&lucchettoPonte);
+  nuovo = ponteSyncNuovo;
+  s = ponteSyncSentito;
+  arrivoUs = ponteSyncArrivoUs;
+  ponteSyncNuovo = false;
+  portEXIT_CRITICAL(&lucchettoPonte);
+  if (!nuovo) return;
+  if (s.h.id == gruppoMioId || s.origine == gruppoMioId) return;   // i propri, tornati indietro da un inoltro
+  if (s.durata == 0) return;                                        // sessione senza durata (firmware vecchio)
+  // copia già letta? (con 10 s di silenzio si riparte: un riavvio azzera seq)
+  if (ponteVistoSeqMs[s.h.id] && ora - ponteVistoSeqMs[s.h.id] < 10000 && (int16_t)(s.h.seq - ponteUltimoSeqDi[s.h.id]) <= 0) return;
+  ponteUltimoSeqDi[s.h.id] = s.h.seq;
+  ponteVistoSeqMs[s.h.id] = ora == 0 ? 1 : ora;
+  SyncGruppo g = {};
+  g.sessione = s.sessione; g.origine = s.origine; g.hop = s.hop;
+  g.trascorso = (int32_t)s.trascorso;
+  g.durataS = s.durata;
+  gestisciSyncGruppo(g, arrivoUs / 1000.0);
+}
+
+// Il FINE di una board TestSincronia: se è la nostra sessione la stella esce, altrimenti non ci entra più
+void ascoltaFineTest() {
+  FineTest f;
+  bool nuovo;
+  portENTER_CRITICAL(&lucchettoPonte);
+  nuovo = ponteFineNuovo;
+  f = ponteFineSentito;
+  ponteFineNuovo = false;
+  portEXIT_CRITICAL(&lucchettoPonte);
+  if (!nuovo || f.h.id == gruppoMioId) return;
+  if (f.sessione == gruppoSessioneChiusa) return;
+  if (gruppoFase != GRUPPO_LIBERO && f.sessione == gruppoSessione) {
+    if (f.motivo == 1) finisciGruppo("FINE ricevuto da una board TestSincronia");
+    else annullaRaccoltaGruppo("chi invitava ha annullato");
+  } else {
+    gruppoSessioneChiusa = f.sessione;              // non ci si era dentro, ma non ci si entra più
+    if (gruppoInvitoSentito.sessione == f.sessione) gruppoInvitoSentitoMs = 0;
+  }
+}
+
 // ---------------------------------------------------------------- ogni giro del loop
-// La chiama aggiornaRadioGruppo: copia gli annunci sentiti; chi tiene l'orologio manda il SYNC TestSincronia,
-// e tutte le stelle del gruppo si annunciano anche nella lingua di TestSincronia
+// La chiama aggiornaRadioGruppo: legge gli inviti e i FINE delle board TestSincronia, copia i loro annunci;
+// chi tiene l'orologio manda il SYNC TestSincronia, e tutte le stelle del gruppo si annunciano anche nella lingua di TestSincronia
 void aggiornaPonteTest(uint32_t ora) {
   if (!PONTE_TEST_ACCESO) return;
+  ascoltaSyncTest(ora);
+  ascoltaFineTest();
   copiaBoardTest();
   preparaOrologioTest(ora);
   if (gruppoFase == GRUPPO_LIBERO) return;

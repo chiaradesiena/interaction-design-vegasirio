@@ -55,12 +55,18 @@ const uint16_t VOLUME_NOTA_PROVA_MS = 120;      // durata della nota di prova, i
 // Swipe, velocità, elasticità, puntini di fondo e lampo del tasto sono gli stessi del menu delle impostazioni (MENU_* qui sopra)
 const int   MENU_INVITO_TITOLO_Y = 30;          // px dal bordo alto, altezza della scritta "unisono di gruppo"
 const int   MENU_INVITO_X = 160;                // px dal bordo sinistro, centro del tasto "invito"
-const int   MENU_INVITO_Y = 115;                // px dal bordo alto, centro del tasto "invito"
+const int   MENU_INVITO_Y = 95;                 // px dal bordo alto, centro del tasto "invito" (più alto = il tasto sale e lascia più spazio all'interruttore sotto)
 const int   MENU_INVITO_RAGGIO_PX = 42;         // grandezza del cerchio del tasto, in px
 const int   MENU_INVITO_AREA_PX = 55;           // zona sensibile attorno al centro del tasto, in px (più alto = più facile da toccare)
 const int   MENU_INVITO_ANELLO_PX = 8;          // px fra il tasto e il cerchio che compare quando l'invito è partito
 const int   MENU_INVITO_TESTO = 2;              // grandezza della scritta "invito" (1 = piccola, 2 = doppia)
-const int   MENU_INVITO_STATO_Y = 195;          // px dal bordo alto, altezza della riga sotto il tasto (es. "stelle 2 di 3")
+const int   MENU_INVITO_STATO_Y = 152;          // px dal bordo alto, altezza della riga sotto il tasto (es. "stelle 2 di 3")
+// Interruttore "unisono di coppia" (sotto il tasto invito)
+const int   MENU_COPPIA_TESTO_Y = 182;          // px dal bordo alto, altezza della scritta "unisono di coppia"
+const int   MENU_COPPIA_Y = 208;                // px dal bordo alto, centro dell'interruttore
+const int   MENU_COPPIA_LARGHEZZA_PX = 56;      // larghezza dell'interruttore, in px (più alto = più lungo)
+const int   MENU_COPPIA_ALTEZZA_PX = 24;        // altezza dell'interruttore, in px (la pallina è un po' più piccola)
+const int   MENU_COPPIA_MARGINE_TOCCO_PX = 14;  // px in più attorno all'interruttore dove il tocco conta (più alto = più facile da prendere)
 
 // Pagina giorno/notte: fra il menu delle impostazioni e la batteria (swipe verso sinistra dal menu). Serve per le prove
 const int   ORARIO_TITOLO_Y = 30;               // px dal bordo alto, altezza della scritta "giorno e notte"
