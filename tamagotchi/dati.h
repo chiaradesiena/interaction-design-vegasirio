@@ -209,13 +209,9 @@ int galassiaX[UNISONO_MAX_STELLE], galassiaY[UNISONO_MAX_STELLE];   // dove stan
 // Stato esplosione (logica_esplosione.ino)
 FaseEsplosione faseEsplosione = ESPLOSIONE_NO;   // a che punto è l'esplosione
 float esplosioneOndaPx = 0;                       // lampo bianco: fin dove arriva l'onda dal centro, in px (0 = nessuna onda)
-// Unisono di gruppo (radio_gruppo.ino): lo leggono anche Unisono a due, menu e galassia
-FaseGruppo gruppoFase = GRUPPO_LIBERO;    // a che punto è il gruppo per questa stella
-bool gruppoSonoOrigine = false;           // vero = è questa stella a tenere l'orologio del gruppo
-uint16_t gruppoSessione = 0;              // numero del gruppo (lo sceglie a caso chi invita)
-double gruppoInizioMusicaMs = 0;          // quando parte (o è partita) la musica, nel proprio orologio, in ms con i decimali
-uint32_t gruppoRiposoFinoMs = 0;          // fino a quando dura il riposo dopo la fine (millis)
-bool gruppoAppenaFinito = false;          // vero per un giro di loop quando il gruppo finisce per la durata raggiunta
+// Unisono di gruppo (radio_gruppo.ino): lo leggono anche Unisono a due, menu e galassia.
+// UNISONO COMUNE: sessione, origine, orologio e riposo non stanno più qui: si leggono da unisono_comune.h (unisono::sessione, ruolo, t0, inRiposo...)
+FaseGruppo gruppoFase = GRUPPO_LIBERO;    // a che punto è il gruppo per questa stella (segue unisono::attivo())
 
 // Stato malata (logica_malata.ino)
 bool malata = false;                      // la stella è malata (salute scesa sotto MALATA_SOGLIA_ENTRATA, non ancora tornata a MALATA_SOGLIA_USCITA)

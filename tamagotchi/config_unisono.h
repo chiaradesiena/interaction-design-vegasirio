@@ -13,7 +13,6 @@ const float UNISONO_SILENZIO_MAX_S = 45;         // se una stella tace per tanti
 const float UNISONO_ATTESA_S = 10;               // dopo l'incontro si aspetta tanto, in secondi, per vedere se arrivano altre stelle
 const float UNISONO_SALUTE_MINIMA = 20;          // la stella è "in salute" (disponibile per Unisono) da questa salute in su (0-100)
 const int   UNISONO_MAX_STELLE = 8;              // quante stelle vicine si possono ricordare insieme
-const uint8_t UNISONO_CANALE_RADIO = 1;          // canale radio: deve essere uguale su tutti i dispositivi (1-13)
 const uint8_t UNISONO_VERSIONE_MESSAGGIO = 3;    // non va tarato: cambia solo se cambia la forma del messaggio (3 = dice anche se la stella è esplosa; le due board devono avere lo stesso numero)
 
 // Unisono — lo stato: attesa di UNISONO_ATTESA_S, galassia per UNISONO_DURATA_S, poi socialità al 100% e pausa
@@ -97,57 +96,37 @@ const float GRUPPO_TOCCO_SPEGNIMENTO_S = 0.5;    // secondi in cui la stella toc
 const int   GRUPPO_ONDA_MAX = 8;                 // non va tarato: quante onde possono esserci insieme (se sono troppe, la più vecchia sparisce)
 const int   GRUPPO_ONDA_PUNTINI_MAX = 140;       // non va tarato: puntini al massimo per ogni onda
 
-// Unisono di gruppo — radio (radio_gruppo.ino): l'orologio comune di riferimenti/TestSincronia
-const int   GRUPPO_MINIMO = 3;                   // quante board servono (compresa chi invita, contando anche quelle con TestSincronia) perché il gruppo parta
-const float GRUPPO_ATTESA_MAX_S = 30;            // secondi di raccolta: se intanto non si arriva a GRUPPO_MINIMO, l'invito scade
-const float GRUPPO_DURATA_S = 64;                // secondi di musica del gruppo (64 = 3 giri interi della melodia a 90 bpm, così finisce a fine giro; la specifica dice 180)
-const float GRUPPO_RIPOSO_S = 30;                // secondi dopo la fine in cui non si invita e non si accetta
-const uint32_t GRUPPO_PARTENZA_MS = 3000;        // ms fra "siamo abbastanza" e la prima nota: tutti ricevono l'orologio prima che inizi
-const uint32_t GRUPPO_RESIDUA_MIN_MS = 10000;    // ms: se al gruppo in corso ne mancano meno di tanti, non si entra più
-const float GRUPPO_BPM = 90;                     // battiti al minuto della musica del gruppo
-const int   GRUPPO_GRIGLIA = 4;                  // passi per battito (4 = sedicesimi; a 90 bpm un passo dura 167 ms)
+// Unisono di gruppo — radio (radio_gruppo.ino). UNISONO COMUNE: canale, firma, 90 bpm, griglia 4, durata (60 s), riposo (10 s),
+// SYNC, inoltro ed elezione sono costanti di unisono_comune.h, uguali per tutte le specie: qui non ci sono più e non si tarano
+const uint8_t UNISONO_SPECIE_STELLA = 9;         // non va tarato: il codice della specie "stella" nei pacchetti comuni (provvisorio, lo conferma il docente); uguale per Sirio e Vega
+const uint8_t ANNUNCIO_STATO_NORMALE = 0, ANNUNCIO_STATO_MALATA = 1, ANNUNCIO_STATO_ESPLOSA = 2;   // non va tarato: lo stato che la stella scrive nell'annuncio comune
+const uint8_t ANNUNCIO_FLAG_SIRIO = 0x02;        // non va tarato: nel flag dell'annuncio, bit 1 acceso = Sirio, spento = Vega (il bit 0 è del file comune)
+const float ANNUNCIO_VITA_PASSO = 0.01;          // non va tarato: la vita della stella viaggia in un byte, a passi di tanto (arriva fino a 2.55)
+const float ANNUNCIO_AFFILATURA_PASSO = 0.1;     // non va tarato: l'affilatura viaggia in un byte, a passi di tanto (arriva fino a 25.5)
 const bool  GRUPPO_CLIC_PROVA = false;           // true = un clic a ogni battito (acuto sul primo della battuta): serve a sentire se le board vanno a tempo
-const uint32_t GRUPPO_OGNI_ANNUNCIO_MS = 1000;   // ogni quanti ms una stella in gruppo dice "ci sono"
-const uint32_t GRUPPO_OGNI_INVITO_MS = 1000;     // ogni quanti ms l'origine ripete l'invito durante la raccolta
-const uint32_t GRUPPO_OGNI_SYNC_MS = 2000;       // ogni quanti ms l'origine manda l'orologio
-const uint32_t GRUPPO_VIVA_MS = 3000;            // una stella che non si annuncia da tanti ms non conta più nel gruppo
-const uint32_t GRUPPO_INVITO_VALIDO_MS = 3000;   // per quanti ms dopo l'ultimo invito sentito lo si può ancora accettare
-const uint32_t GRUPPO_SILENZIO_ELEZIONE_MS = 6000;   // origine muta da tanti ms durante la musica: l'id più basso prende l'orologio
-const int   GRUPPO_HOP_MAX = 2;                  // quante volte al massimo si inoltra l'orologio (arriva anche a chi non sente l'origine)
-const uint32_t GRUPPO_RITARDO_INOLTRO_MIN_MS = 50, GRUPPO_RITARDO_INOLTRO_MAX_MS = 300;   // l'inoltro aspetta un tempo a caso fra questi due, così non si coprono
-const float GRUPPO_CORREZIONE_MS_AL_S = 10;      // al massimo tanti ms di correzione dell'orologio per ogni secondo (più alto = si riallinea prima ma a scatti)
-const float GRUPPO_SALTO_MS = 150;               // oltre questo errore l'orologio si corregge subito, in un colpo
-const float GRUPPO_LATENZA_MS = 2;               // ms stimati che un pacchetto passa in aria (non serve cambiarlo)
-const uint16_t GRUPPO_FIRMA = 0x5747;            // non va tarato: riconosce i pacchetti del gruppo (diversa da Test Sincronia, così non si mescolano)
-const uint8_t GRUPPO_VERSIONE = 2;               // non va tarato: cambia solo se cambia la forma dei pacchetti (2 = annuncio con l'aspetto della stella)
 const float GRUPPO_CLIC_HZ = 880;                // nota del clic di prova sui battiti (più alto = più acuto)
 const float GRUPPO_CLIC_ACUTO_HZ = 1760;         // nota del clic sul primo battito della battuta
 const uint32_t GRUPPO_CLIC_MS = 40;              // durata del clic di prova, in ms
 
-// Unisono di gruppo — ponte verso le board con TestSincronia (radio_testsincronia.ino): parlano un'altra "lingua" radio,
-// e la stella che tiene l'orologio parla anche quella. Le board TestSincronia libere entrano da sole appena sentono l'orologio
-const bool  PONTE_TEST_ACCESO = true;            // false = la stella non parla con le board TestSincronia (il gruppo è fatto solo di stelle)
-const int   PONTE_BATTITI_PER_BATTUTA = 4;       // non va tarato: TestSincronia fa il lampo giallo ogni 4 battiti; la musica parte a battute intere, così i lampi cadono a tempo
-const uint16_t PONTE_FIRMA = 0xC7EA;             // non va tarato: la firma dei pacchetti di TestSincronia (MAGIC nel suo codice)
-const uint8_t PONTE_VERSIONE = 1;                // non va tarato: la versione del protocollo di TestSincronia
-const uint8_t PONTE_SPECIE_STELLA = 1;           // non va tarato: le stelle si firmano "specie 1" (TestSincronia usa 0), così fra stelle non si scambiano per board TestSincronia
-const uint8_t PONTE_TONICA = 60;                // non va tarato: nota di base scritta nell'orologio (60 = Do; TestSincronia la riceve ma non la usa)
-const int   PUNTINO_TEST_RAGGIO_PX = 3;          // raggio del puntino di una board TestSincronia nella galassia, in px (più alto = puntino più grande)
+// Unisono di gruppo — le creature delle altre specie (ectoplasma, ozzy, granello, lucciola, harduino, TestSincronia...):
+// non mandano colore né forma, nella galassia sono puntini (disegno_puntino_test.ino)
+const int   PUNTINO_TEST_RAGGIO_PX = 3;          // raggio del puntino di un'altra creatura nella galassia, in px (più alto = puntino più grande)
 const float PUNTINO_TEST_LUCE = 0.55;            // luminosità del puntino quando non suona (0-1; più basso = più spento)
 const float PUNTINO_TEST_CRESCITA = 0.8;         // quanto si gonfia il puntino quando suona la sua nota (0 = non cambia, 1 = raggio doppio)
 
-// Unisono di gruppo — invito sulla stella (logica_invito_gruppo.ino): in basso compare "Accettare l'invito?", un tocco sulla stella accetta
+// Unisono di gruppo — scritta in basso e tocchi sulla stella (logica_invito_gruppo.ino, logica_uscita_gruppo.ino)
 const float INVITO_TOCCO_MARGINE = 1.3;          // zona sensibile al tocco rispetto al raggio della stella (1 = solo la stella, più alto = più facile)
 const int   INVITO_TESTO_Y = 222;                // px dal bordo alto, altezza della scritta (ferma in basso; lo schermo è alto 240)
 const int   INVITO_TESTO_GRANDEZZA = 1;          // grandezza della scritta (1 = piccola, 2 = doppia)
 
 // Unisono di gruppo — melodia (logica_melodia_frigia.ino): scala frigia di Do. Le note della melodia passano da una stella
-// all'altra: ogni nota va a una board estratta a sorte, e la board che suona si illumina. Il tempo è GRUPPO_BPM.
+// all'altra: ogni nota va a una board estratta a sorte, e la board che suona si illumina. Il tempo è quello comune (90 bpm).
 // Melodia e ritmo del glitch: da "Aurora" di Alva Noto & Ryuichi Sakamoto (album "Insen", 2005).
 const float SCALA_FRIGIA_HZ[7] = { 523.25, 554.37, 622.25, 698.46, 783.99, 830.61, 932.33 };   // Do, Re bemolle, Mi bemolle, Fa, Sol, La bemolle, Si bemolle (Hz, un'ottava sopra la centrale: si sente meglio sull'altoparlante)
 // La melodia: un numero per nota, 0 = Do, 1 = Re bemolle ... 6 = Si bemolle, 7 = Do un'ottava sopra, 8 = Re bemolle sopra...; -1 = pausa.
 // Ogni numero dura MELODIA_PASSI_PER_NOTA passi; finita la melodia si ricomincia. Si può riscrivere liberamente (anche più lunga).
-// Un giro = 8 battute da 8 ottavi (21,3 s a 90 bpm); ogni nota ha la sua "eco" un quarto dopo, che rimbalza su un'altra board
+// Un giro = 8 battute da 8 ottavi (21,3 s a 90 bpm); ogni nota ha la sua "eco" un quarto dopo, che rimbalza su un'altra board.
+// UNISONO COMUNE: la sessione dura 60 s (non più 64): sono 2 giri interi e 6 battute del terzo, che finisce sul Do della sesta battuta
 const int8_t MELODIA_FRIGIA[] = {
    7, -1,  7, -1,  6, -1,  6, -1,     // Do . Do . Sib . Sib .
    5, -1,  5, -1, -1, -1, -1, -1,     // Lab . Lab . . . . .
@@ -161,7 +140,7 @@ const int   MELODIA_LUNGHEZZA = sizeof(MELODIA_FRIGIA) / sizeof(MELODIA_FRIGIA[0
 const int   MELODIA_PASSI_PER_NOTA = 2;          // passi (sedicesimi) per ogni nota: 2 = ottavi, 4 = quarti (più alto = melodia più lenta)
 const uint32_t MELODIA_NOTA_MS = 180;            // durata di ogni nota suonata, in ms (più basso = note più staccate, più silenzio fra l'una e l'altra)
 const uint8_t MELODIA_VOLUME = 130;             // volume della melodia (0-255), rispetto al volume scelto nel menu
-const float MELODIA_FINE_PRIMA_S = 0.6;          // melodia e glitch smettono tanti secondi prima della fine, mentre le stelle ripartono (fino a 0.6 l'ultima nota del giro si sente ancora)
+const float MELODIA_FINE_PRIMA_S = 1.4;          // melodia e glitch smettono tanti secondi prima della fine, mentre le stelle ripartono (UNISONO COMUNE: con la sessione di 60 s, 1.4 fa finire la melodia a battuta intera, sul Do; più basso = si sentono anche le prime note della battuta dopo, tagliata a metà)
 const uint32_t GRUPPO_DOPPIO_TOCCO_MS = 400;     // due tocchi sulla stella entro tanti ms = uscire dall'Unisono di gruppo (più alto = più facile, ma anche per sbaglio)
 
 // Unisono di coppia — uscita con due tocchi al centro dello schermo, durante la galassia (logica_uscita_coppia.ino)
@@ -170,7 +149,7 @@ const float USCITA_COPPIA_RAGGIO_PX = 60;             // raggio della zona al ce
 
 // Unisono di gruppo — glitch di sottofondo (logica_glitch_gruppo.ino): click e impulsi brevi sempre accesi sotto la melodia,
 // a botta e risposta: le Vega suonano i passi pari, le Sirio i dispari (una sola a turno se ce n'è più d'una);
-// se nel gruppo c'è una sola stella suona lei tutti i passi. Le board TestSincronia non suonano glitch.
+// se nel gruppo c'è una sola stella suona lei tutti i passi. Le creature delle altre specie non suonano glitch.
 // Le altezze dei suoni sono diverse per Sirio e Vega (GLITCH_CLICK_HZ, GLITCH_IMPULSO_HZ in config_sirio.h / config_vega.h)
 const bool  GLITCH_ACCESO = false;               // true = si sentono anche i click; false = spenti (il sottofondo è la base di base_gruppo.h)
 const int   GLITCH_NIENTE = 0, GLITCH_CLICK = 1, GLITCH_IMPULSO = 2, GLITCH_CLICK_DEBOLE = 3;   // non va tarato: i codici usati nel ritmo qui sotto

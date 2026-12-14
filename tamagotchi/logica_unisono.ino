@@ -12,7 +12,7 @@ bool stellaDisponibile(uint32_t ora) {
   if (unisonoFase == UNISONO_ATTESA) return true;
   if (unisonoFase == UNISONO_ANIMAZIONE) return false;
   if (!unisonoCoppiaAttiva && !unisonoInvitata) return false;   // interruttore "unisono di coppia" spento nel menu di sinistra (da esplosa serve comunque, per rinascere)
-  if (gruppoFase != GRUPPO_LIBERO) return false;     // è in un Unisono di gruppo (radio_gruppo.ino)
+  if (gruppoFase != GRUPPO_LIBERO) return false;     // è in un Unisono di gruppo (radio_gruppo.ino): UNISONO COMUNE, anche mentre ha invitato ed è ancora sola
   if (sirioOccupato()) return false;                 // Sirio finisce prima la sua animazione, poi entra (logica_sirio.ino)
   if (vegaOccupato()) return false;                  // anche Vega finisce prima "stella polare" (logica_vega_polare.ino)
   if ((malata || malataSfumatura > 0) && !unisonoInvitata) return false;   // da malata (o mentre sta ancora guarendo) niente Unisono (logica_malata.ino), salvo da esplosa (logica_esplosione.ino)
@@ -62,7 +62,7 @@ void aggiungiStellaGalassia(const uint8_t* mac, const char* nome, uint16_t color
   s.posto = 1;                                   // arriva in fondo al braccio
   s.luce = 0;
   s.esplosa = false;
-  s.puntino = false;                             // stella vera; le board TestSincronia lo mettono a true in logica_unisono_gruppo.ino
+  s.puntino = false;                             // stella vera; le creature di altre specie lo mettono a true in logica_unisono_gruppo.ino
   copiaRitmo(s.ritmo, ritmo);
   numeroGalassia++;
   Serial.printf("unisono: si aggiunge %s (%d stelle)\n", s.nome, numeroGalassia + 1);

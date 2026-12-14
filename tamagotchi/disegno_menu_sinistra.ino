@@ -1,11 +1,11 @@
 // =====================================================================
 //  DISEGNO MENU SINISTRA — il pannello dell'Unisono di gruppo: nero con la griglia di puntini del menu,
 //  il tasto rotondo "invito" al centro e sotto una riga che dice a che punto è il gruppo.
-//  Legge menuSinistraApertura, menuSinistraTastoMs, gruppoFase e il riposo; non legge i sensori.
+//  Legge menuSinistraApertura, menuSinistraTastoMs, gruppoFase e, da unisono_comune.h, riposo e rientro; non legge i sensori.
 // =====================================================================
 
 // Il tasto: un cerchio con la scritta dentro. Appena toccato si riempie di bianco per un attimo;
-// mentre si raccolgono le stelle ha un secondo cerchio più largo, per dire che l'invito è partito
+// finché la stella è in una sessione ha un secondo cerchio più largo, per dire che l'invito è partito
 void disegnaTastoInvito(M5Canvas& c, int x, int y, bool acceso) {
   if (acceso) c.fillCircle(x, y, MENU_INVITO_RAGGIO_PX, BIANCO);
   else { c.fillCircle(x, y, MENU_INVITO_RAGGIO_PX, NERO); c.drawCircle(x, y, MENU_INVITO_RAGGIO_PX, GRIGIO_BORDO_MENU); }
@@ -19,10 +19,12 @@ void disegnaTastoInvito(M5Canvas& c, int x, int y, bool acceso) {
 // La riga sotto il tasto (senza accenti): cosa succede adesso
 void disegnaStatoInvito(M5Canvas& c, int x, int y) {
   char testo[32];
-  if (gruppoFase == GRUPPO_RACCOLTA) snprintf(testo, sizeof(testo), "stelle %d di %d", stelleNelGruppo(), GRUPPO_MINIMO);
+  // UNISONO COMUNE: niente più "stelle 2 di 3" (non c'è un numero minimo); il riposo è quello comune (10 s)
+  if (gruppoFase == GRUPPO_INVITO) snprintf(testo, sizeof(testo), "invito mandato, sei sola");
   else if (gruppoFase == GRUPPO_IN_CORSO) snprintf(testo, sizeof(testo), "il gruppo suona");
-  else if (gruppoInRiposo()) snprintf(testo, sizeof(testo), "riposo %d s", (int)((gruppoRiposoFinoMs - millis()) / 1000) + 1);
-  else if (!gruppoPuoEntrare()) snprintf(testo, sizeof(testo), "ora non si puo invitare");
+  else if (unisono::puoRientrare()) snprintf(testo, sizeof(testo), "tocca per rientrare");
+  else if (gruppoInRiposo()) snprintf(testo, sizeof(testo), "riposo %d s", (int)(unisono::riposoResiduoMs() / 1000) + 1);
+  else if (!gruppoPuoProporre()) snprintf(testo, sizeof(testo), "ora non si puo invitare");
   else snprintf(testo, sizeof(testo), "tocca per invitare");
   c.setTextColor(COLORE_VALORI);
   c.setTextSize(1);

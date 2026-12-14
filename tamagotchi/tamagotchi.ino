@@ -27,6 +27,12 @@
 #include "colori.h"
 #include "dati.h"
 
+// UNISONO COMUNE: il protocollo radio uguale per tutte le specie (unisono v2). Si include SOLO qui, dopo i tipi
+// e prima di ogni funzione: così tutti i moduli (.ino) vedono unisono::... Il file non si modifica mai.
+// Il #define serve al file comune (eccezione alla regola "niente #define"): il numero sta in config_unisono.h
+#define UNISONO_SPECIE UNISONO_SPECIE_STELLA
+#include "unisono_comune.h"
+
 uint32_t ultimaStampa = 0;
 int fotogrammi = 0;
 
@@ -66,7 +72,7 @@ void loop() {
 
   leggiSensori();
   aggiornaRadio();
-  aggiornaRadioGruppo();   // Unisono di gruppo: inviti e orologio comune (radio_gruppo.ino)
+  aggiornaRadioGruppo();   // UNISONO COMUNE: unisono::aggiorna() e fase del gruppo, prima della macchina a stati (radio_gruppo.ino)
   aggiornaStato();
 
   switch (schermataCorrente) {
@@ -102,7 +108,7 @@ void loop() {
     stampaEsplosione(millis());
     stampaUmore();
     stampaRadio();
-    stampaGruppo();
+    stampaGruppo();          // UNISONO COMUNE: la riga di debug uguale per tutte le specie (radio_gruppo.ino)
     Serial.printf("stato proprio %d\n", statoProprio);
     if (STATO_PROPRIO_TIPO == PROPRIO_VEGA)
       Serial.printf("vega attiva %d   giro %.0f gradi   spostamento %.0f px   prossima fra %d s\n",

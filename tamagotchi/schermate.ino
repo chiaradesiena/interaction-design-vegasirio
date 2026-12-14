@@ -24,7 +24,7 @@ void schermataHome(M5Canvas& c) {
   disegnaCompagnaSirio(c, LARGHEZZA / 2 + (int)(dragX.valore + aspetto.spostamentoX), ALTEZZA / 2 + (int)(dragY.valore + aspetto.spostamentoY), false);   // il puntino di Sirio quando è davanti
   disegnaOndaEsplosione(c);                          // l'onda bianca quando la stella è appena sparita (disegno_esplosione.ino)
   disegnaPulsanteProva(c);                           // TEMPORANEO: pulsante di prova per far rinascere la stella (logica_prova_esplosione.ino)
-  disegnaInvitoGruppo(c);                            // "Accettare l'invito?" sotto la stella, se arriva un invito (disegno_invito_gruppo.ino)
+  disegnaInvitoGruppo(c);                            // la scritta in basso dell'Unisono di gruppo: invito mandato, o come rientrare (disegno_invito_gruppo.ino)
 }
 
 // Gioco: il cielo, l'alone del nascondino e la stella (la logica è in logica_gioco.ino)
@@ -56,7 +56,7 @@ void schermataMenuSinistra(M5Canvas& c) {
 void schermataUnisono(M5Canvas& c) {
   c.fillScreen(NERO);
   disegnaCielo(c, orientamento, orientamentoPrecedente);
-  if (unisonoInvitata) { disegnaStella(c, LARGHEZZA / 2, ALTEZZA / 2, aspetto); return; }   // da esplosa: solo la propria stella che rinasce (logica_esplosione.ino)
+  if (unisonoInvitata && schermataCorrente == UNISONO) { disegnaStella(c, LARGHEZZA / 2, ALTEZZA / 2, aspetto); return; }   // da esplosa nell'Unisono di coppia: solo la propria stella che rinasce (logica_esplosione.ino). UNISONO COMUNE: nel gruppo, dove entra anche da esplosa, si vede la galassia
   disegnaOndeGruppo(c);                              // Unisono di gruppo: le onde di chi suona, sotto le stelle (disegno_onde_gruppo.ino)
   disegnaGalassia(c);
 }
