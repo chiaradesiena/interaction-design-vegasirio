@@ -143,6 +143,8 @@ uint32_t ultimaLetturaBatteriaMs = 0;          // quando si è letta la batteria
 bool menuSinistraAperto = false;               // vero = il menu di sinistra deve stare sullo schermo (dopo lo swipe verso destra)
 Transizione menuSinistraApertura = {0, 0};           // 0 = menu fuori dallo schermo, 1 = menu al suo posto (easy-out)
 uint32_t menuSinistraTastoMs = 0;              // quando è stato toccato il tasto "invito" (0 = non è illuminato)
+bool unisonoCoppiaAttiva = true;               // interruttore "unisono di coppia" del menu di sinistra: falso = la stella non entra in Unisono a due (si salva in memoria)
+Transizione coppiaSwitch = {1, 1, 0, 1};             // dove sta la pallina dell'interruttore: 0 = spento (a sinistra), 1 = acceso (a destra)
 
 // Suoni
 int suonoNotaCorrente = -1;               // -1 = fermo, altrimenti numero della prossima nota

@@ -24,6 +24,31 @@ void aggiornaTastoInvito(uint32_t ora) {
   if (!invitaGruppo()) Serial.println("menu sinistra: ora non si puo invitare");
 }
 
+// Il dito ha toccato l'interruttore "unisono di coppia"? (la zona sensibile è un po' più grande dell'interruttore)
+bool dentroSwitchCoppia(int x, int y) {
+  int mezzaL = MENU_COPPIA_LARGHEZZA_PX / 2 + MENU_COPPIA_MARGINE_TOCCO_PX;
+  int mezzaA = MENU_COPPIA_ALTEZZA_PX / 2 + MENU_COPPIA_MARGINE_TOCCO_PX;
+  return abs(x - MENU_INVITO_X) <= mezzaL && abs(y - MENU_COPPIA_Y) <= mezzaA;
+}
+
+// Un tocco sull'interruttore: l'Unisono di coppia si accende o si spegne, e si ricorda anche da spenta
+void aggiornaSwitchCoppia() {
+  if (!menuSinistraAperto || !sensi.cliccato) return;
+  if (!dentroSwitchCoppia(sensi.toccoX, sensi.toccoY)) return;
+  unisonoCoppiaAttiva = !unisonoCoppiaAttiva;
+  memoria.putUChar("coppia", unisonoCoppiaAttiva ? 1 : 0);
+  Serial.printf("menu sinistra: unisono di coppia %s\n", unisonoCoppiaAttiva ? "acceso" : "spento");
+}
+
+// All'accensione: riprende dalla memoria se l'Unisono di coppia era acceso o spento.
+// Se non c'è nulla di salvato, o c'è stato un reset (azzera), resta acceso
+void caricaCoppia(bool azzera) {
+  if (azzera) memoria.remove("coppia");
+  unisonoCoppiaAttiva = memoria.isKey("coppia") ? memoria.getUChar("coppia", 1) != 0 : true;
+  coppiaSwitch = {unisonoCoppiaAttiva ? 1.0f : 0.0f, unisonoCoppiaAttiva ? 1.0f : 0.0f, 0, unisonoCoppiaAttiva ? 1.0f : 0.0f};
+  Serial.printf("unisono di coppia: %s\n", unisonoCoppiaAttiva ? "acceso" : "spento");
+}
+
 // Ogni fotogramma: guarda gli swipe e il tasto, muove la molla e decide quale schermata si vede.
 // La stella intanto continua a vivere, come col menu delle impostazioni
 void aggiornaMenuSinistra(uint32_t ora, float dt) {
@@ -38,6 +63,8 @@ void aggiornaMenuSinistra(uint32_t ora, float dt) {
   }
   if (schermataCorrente != MENU_SINISTRA) return;
   aggiornaTastoInvito(ora);
+  aggiornaSwitchCoppia();
+  aggiornaTransizione(coppiaSwitch, unisonoCoppiaAttiva ? 1.0f : 0.0f, dt);   // la pallina scorre da un lato all'altro
   if (menuSinistraTastoMs != 0 && ora - menuSinistraTastoMs >= MENU_LAMPO_TASTO_MS) menuSinistraTastoMs = 0;
   aggiornaTransizione(menuSinistraApertura, menuSinistraAperto ? 1.0f : 0.0f, dt);
   if (!menuSinistraAperto && menuSinistraApertura.valore < 0.01f) {   // finito di uscire

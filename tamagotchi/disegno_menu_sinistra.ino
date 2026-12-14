@@ -30,6 +30,24 @@ void disegnaStatoInvito(M5Canvas& c, int x, int y) {
   c.drawString(testo, x, y);
 }
 
+// L'interruttore dell'Unisono di coppia: una pillola con una pallina che scorre. Acceso = pillola bianca e pallina nera a destra;
+// spento = pillola nera col bordo grigio e pallina grigia a sinistra
+void disegnaSwitchCoppia(M5Canvas& c, int x, int y) {
+  int l = MENU_COPPIA_LARGHEZZA_PX, a = MENU_COPPIA_ALTEZZA_PX;
+  float t = coppiaSwitch.valore;
+  uint16_t fondo = t > 0.5f ? BIANCO : NERO;
+  c.fillRoundRect(x - l / 2, y - a / 2, l, a, a / 2, fondo);
+  c.drawRoundRect(x - l / 2, y - a / 2, l, a, a / 2, t > 0.5f ? BIANCO : GRIGIO_BORDO_MENU);
+  int raggio = a / 2 - 4;
+  int corsa = l - a;                                                  // quanto può scorrere il centro della pallina
+  int pallinaX = x - corsa / 2 + (int)(corsa * t);
+  c.fillCircle(pallinaX, y, raggio, t > 0.5f ? NERO : GRIGIO_BORDO_MENU);
+  c.setTextColor(COLORE_VALORI);
+  c.setTextSize(1);
+  c.setTextDatum(middle_center);
+  c.drawString("unisono di coppia", x, MENU_COPPIA_TESTO_Y);
+}
+
 // Il pannello entra da sinistra: x0 è dove sta il suo bordo sinistro (da -LARGHEZZA a 0).
 // Se la molla va un po' oltre (x0 > 0) il fondo resta nero e si spostano solo i puntini: si vede il rimbalzo.
 void disegnaMenuSinistra(M5Canvas& c, int x0) {
@@ -45,5 +63,6 @@ void disegnaMenuSinistra(M5Canvas& c, int x0) {
   c.drawString("unisono di gruppo", x0 + LARGHEZZA / 2, MENU_INVITO_TITOLO_Y);
   disegnaTastoInvito(c, x0 + MENU_INVITO_X, MENU_INVITO_Y, menuSinistraTastoMs != 0);
   disegnaStatoInvito(c, x0 + MENU_INVITO_X, MENU_INVITO_STATO_Y);
+  disegnaSwitchCoppia(c, x0 + MENU_INVITO_X, MENU_COPPIA_Y);
   if (x0 + LARGHEZZA < LARGHEZZA) c.drawFastVLine(x0 + LARGHEZZA - 1, 0, ALTEZZA, GRIGIO_BORDO_MENU);   // il bordo, mentre entra o esce
 }

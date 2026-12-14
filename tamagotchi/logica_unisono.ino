@@ -11,6 +11,7 @@
 bool stellaDisponibile(uint32_t ora) {
   if (unisonoFase == UNISONO_ATTESA) return true;
   if (unisonoFase == UNISONO_ANIMAZIONE) return false;
+  if (!unisonoCoppiaAttiva && !unisonoInvitata) return false;   // interruttore "unisono di coppia" spento nel menu di sinistra (da esplosa serve comunque, per rinascere)
   if (gruppoFase != GRUPPO_LIBERO) return false;     // è in un Unisono di gruppo (radio_gruppo.ino)
   if (sirioOccupato()) return false;                 // Sirio finisce prima la sua animazione, poi entra (logica_sirio.ino)
   if (vegaOccupato()) return false;                  // anche Vega finisce prima "stella polare" (logica_vega_polare.ino)
