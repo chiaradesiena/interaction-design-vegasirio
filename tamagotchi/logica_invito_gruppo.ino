@@ -1,7 +1,7 @@
 // =====================================================================
-//  LOGICA INVITO GRUPPO — la stella che riceve un invito all'Unisono di gruppo: in basso sullo schermo compare
-//  "Accettare l'invito?" e un tocco sulla stella lo accetta (accettaInvitoGruppo, radio_gruppo.ino).
-//  Legge sensi (tocco breve), la posizione della stella e lo stato del gruppo; scrive solo il gruppo (tramite radio_gruppo.ino).
+//  LOGICA INVITO GRUPPO — la stella che riceve un invito all'Unisono di gruppo lo accetta da sola,
+//  senza tocco e con qualsiasi salute (accettaInvitoGruppo, radio_gruppo.ino); da esplosa no.
+//  Legge la posizione della stella e lo stato del gruppo; scrive solo il gruppo (tramite radio_gruppo.ino).
 // =====================================================================
 
 // Dove sta adesso il centro della stella sullo schermo, in px (come in schermataHome)
@@ -23,9 +23,9 @@ const char* scrittaInvitoGruppo() {
   return nullptr;
 }
 
-// Ogni fotogramma sulla schermata della stella: un tocco breve sulla stella, con un invito in arrivo, lo accetta
+// Ogni fotogramma sulla schermata della stella: un invito in arrivo si accetta da solo, senza tocco
+// (da qualsiasi salute; da esplosa no: lo decide gruppoPuoEntrare in radio_gruppo.ino)
 void aggiornaInvitoGruppo() {
-  if (schermataCorrente != HOME || !sensi.cliccato) return;
-  if (!invitoGruppoInArrivo() || !toccoSullaStella(sensi.toccoX, sensi.toccoY)) return;
+  if (schermataCorrente != HOME || !invitoGruppoInArrivo()) return;
   accettaInvitoGruppo();
 }

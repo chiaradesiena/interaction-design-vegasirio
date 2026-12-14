@@ -60,12 +60,12 @@ double oraGruppoMs() { return esp_timer_get_time() / 1000.0; }
 
 bool gruppoInRiposo() { return (int32_t)(gruppoRiposoFinoMs - millis()) > 0; }
 
-// La stella può invitare o accettare: in salute, non in Unisono a due, non nel riposo, Sirio non occupato
+// La stella può invitare o accettare con qualsiasi salute (malata compresa), ma non se è esplosa, né in Unisono a due,
+// né nel riposo, né se Sirio o Vega sono occupati
 bool gruppoPuoEntrare() {
   if (!radioOk || gruppoInRiposo()) return false;
   if (unisonoFase != UNISONO_NO || sirioOccupato() || vegaOccupato() || schermataCorrente == GIOCO) return false;
-  if (malata || malataSfumatura > 0) return false;
-  return bisogni.salute >= UNISONO_SALUTE_MINIMA;
+  return !esplosioneInCorso();                     // da esplosa non può né invitare né accettare (logica_esplosione.ino)
 }
 
 // A che passo della musica si è adesso (negativo prima della partenza). Due board con lo stesso inizio
