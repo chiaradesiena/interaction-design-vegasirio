@@ -160,7 +160,7 @@ const int8_t MELODIA_FRIGIA[] = {
 const int   MELODIA_LUNGHEZZA = sizeof(MELODIA_FRIGIA) / sizeof(MELODIA_FRIGIA[0]);   // non va tarato: si conta da solo
 const int   MELODIA_PASSI_PER_NOTA = 2;          // passi (sedicesimi) per ogni nota: 2 = ottavi, 4 = quarti (più alto = melodia più lenta)
 const uint32_t MELODIA_NOTA_MS = 180;            // durata di ogni nota suonata, in ms (più basso = note più staccate, più silenzio fra l'una e l'altra)
-const uint8_t MELODIA_VOLUME = 255;              // volume della melodia (0-255), rispetto al volume scelto nel menu
+const uint8_t MELODIA_VOLUME = 130;             // volume della melodia (0-255), rispetto al volume scelto nel menu
 const float MELODIA_FINE_PRIMA_S = 0.6;          // melodia e glitch smettono tanti secondi prima della fine, mentre le stelle ripartono (fino a 0.6 l'ultima nota del giro si sente ancora)
 const uint32_t GRUPPO_DOPPIO_TOCCO_MS = 400;     // due tocchi sulla stella entro tanti ms = uscire dall'Unisono di gruppo (più alto = più facile, ma anche per sbaglio)
 
@@ -186,7 +186,7 @@ const uint8_t GLITCH_VOLUME = 100;               // volume del glitch (0-255; 10
 const float GLITCH_DEBOLE_FRAZIONE = 0.5;        // volume del click debole rispetto a GLITCH_VOLUME (0-1; 0.5 = metà)
 
 // Unisono di gruppo — base sonora (logica_base_gruppo.ino): l'audio di base_gruppo.h, suonato da tutte le stelle insieme sotto la melodia
-const uint8_t BASE_GRUPPO_VOLUME = 220;          // volume della base (0-255), rispetto al volume scelto nel menu (più alto = base più presente; la melodia è MELODIA_VOLUME)
+const uint8_t BASE_GRUPPO_VOLUME = 255;         // volume della base (0-255), rispetto al volume scelto nel menu (più alto = base più presente; la melodia è MELODIA_VOLUME)
 const float BASE_GRUPPO_SFUMATURA_S = 2;         // negli ultimi secondi la base si abbassa piano fino al silenzio (più alto = sfuma prima e più dolcemente)
 const int   BASE_GRUPPO_CANALE = 1;              // non va tarato: canale dell'altoparlante (0-7) solo per la base (0 = melodia, 7 = glitch)
 const float BASE_GRUPPO_RIALLINEA_MS = 80;       // se l'orologio comune si sposta di tanti ms, la base riparte dal punto giusto (più basso = più precisa, ma può fare piccoli salti)
